@@ -1,547 +1,442 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Vixi TV — 3D Global</title>
-    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
-    <style>
-      :root {
-        --bg: #040711;
-        --panel: #0b1222;
-        --panel-2: #121d36;
-        --border: #23365e;
-        --text: #f8fafc;
-        --muted: #94a3b8;
-        --blue: #0ea5e9;
-        --blue-2: #2563eb;
-        --amber: #d97706;
-      }
-      * { box-sizing: border-box; }
-      body {
-        margin: 0;
-        font-family: system-ui, -apple-system, sans-serif;
-        background:
-          radial-gradient(circle at 20% 0%, rgba(37, 99, 235, 0.25), transparent 45%),
-          radial-gradient(circle at 80% 10%, rgba(14, 165, 233, 0.18), transparent 45%),
-          var(--bg);
-        color: var(--text);
-        min-height: 100vh;
-        padding-bottom: 86px;
-        overflow-x: hidden;
-      }
-      .shell {
-        max-width: 1020px;
-        margin: 12px auto;
-        padding: 0 12px;
-        display: grid;
-        gap: 16px;
-        perspective: 1400px;
-      }
-      .glass {
-        background: linear-gradient(160deg, rgba(18, 29, 54, 0.92), rgba(11, 18, 34, 0.96));
-        border: 1px solid var(--border);
-        border-radius: 24px;
-        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-      }
-      header.glass {
-        padding: 12px 16px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        flex-wrap: wrap;
-      }
-      .brand { display: flex; align-items: center; gap: 12px; }
-      .brand img {
-        width: 48px;
-        height: 48px;
-        border-radius: 16px;
-        object-fit: cover;
-        border: 1px solid rgba(125, 211, 252, 0.35);
-        box-shadow: 0 10px 24px rgba(14, 165, 233, 0.25);
-      }
-      .brand h1 { margin: 0; font-size: 1.35rem; }
-      .brand h1 span { color: var(--blue); }
-      .sub { font-size: 0.7rem; letter-spacing: 0.16em; color: #7dd3fc; font-weight: 800; }
-      .top-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-      select {
-        background: var(--panel-2);
-        color: var(--text);
-        border: 1px solid var(--border);
-        border-radius: 999px;
-        padding: 9px 14px;
-        font-weight: 700;
-        cursor: pointer;
-      }
-      .btn {
-        border: 1px solid var(--border);
-        background: var(--panel-2);
-        color: var(--text);
-        border-radius: 999px;
-        padding: 9px 14px;
-        font-weight: 700;
-        font-size: 0.84rem;
-        cursor: pointer;
-        transition: transform 0.18s ease, box-shadow 0.18s ease;
-      }
-      .btn:hover { transform: translateY(-2px); }
-      .btn.active, .btn.primary {
-        background: linear-gradient(135deg, var(--blue), var(--blue-2));
-        border-color: transparent;
-        color: #fff;
-        box-shadow: 0 10px 24px rgba(37, 99, 235, 0.38);
-      }
-      .btn.amber { background: rgba(217, 119, 6, 0.22); border-color: #f59e0b; color: #fde68a; }
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vixi TV — 3D Global</title>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: #0f172a;
+      --card: #131f36;
+      --accent: #38bdf8;
+      --accent2: #f59e0b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #13223d, var(--bg) 65%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      background: rgba(15, 23, 42, 0.9);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand { font-weight: 800; font-size: 1.2rem; letter-spacing: 0.5px; }
+    .brand span { color: var(--accent); }
+    .controls { display: flex; gap: 8px; flex: 1; max-width: 520px; }
+    input, select {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.95rem;
+    }
+    input { flex: 1; }
 
-      /* Visor 3D */
-      .stage-3d {
-        overflow: hidden;
-        transform-style: preserve-3d;
-        transition: transform 0.15s ease-out;
-      }
-      video { width: 100%; aspect-ratio: 16 / 9; display: block; background: #000; }
-      .player-bar {
-        padding: 12px 16px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        flex-wrap: wrap;
-        border-top: 1px solid var(--border);
-      }
-      .live-pill {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        background: #dc2626;
-        color: #fff;
-        font-size: 0.72rem;
-        font-weight: 800;
-        padding: 4px 10px;
-        border-radius: 999px;
-      }
-      .audio-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-      .audio-wrap input[type="range"] { width: 110px; accent-color: var(--blue); }
+    /* Solapas 3D */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 14px 18px 6px;
+    }
+    .tab-3d {
+      appearance: none;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: linear-gradient(180deg, #1e3358, #0f1b33);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #060b16, 0 10px 18px rgba(0,0,0,0.45);
+      transform: translateY(0);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.15s ease;
+    }
+    .tab-3d:hover { transform: translateY(-2px); box-shadow: 0 7px 0 #060b16, 0 14px 22px rgba(0,0,0,0.55); }
+    .tab-3d.active {
+      background: linear-gradient(180deg, #0284c7, #0369a1);
+      border-color: #7dd3fc;
+      box-shadow: 0 2px 0 #082f49, 0 6px 14px rgba(2,132,199,0.45);
+      transform: translateY(3px);
+    }
 
-      /* Catálogo arriba */
-      .catalog-section { padding: 16px; display: grid; gap: 14px; }
-      .cat-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-      .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
-      .grid-3d {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-        gap: 14px;
-      }
-      .card-3d {
-        position: relative;
-        text-align: left;
-        padding: 0;
-        border: 1px solid var(--border);
-        border-radius: 22px;
-        overflow: hidden;
-        background: var(--panel);
-        color: var(--text);
-        cursor: pointer;
-        transform-style: preserve-3d;
-        transition: transform 0.16s ease-out, border-color 0.2s ease, box-shadow 0.2s ease;
-        box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
-      }
-      .card-3d::after {
-        content: "";
-        position: absolute;
-        inset: 0;
-        background: radial-gradient(circle at var(--mx, 50%) var(--my, 20%), rgba(255, 255, 255, 0.18), transparent 55%);
-        pointer-events: none;
-      }
-      .card-3d.active, .card-3d:hover {
-        border-color: #38bdf8;
-        box-shadow: 0 22px 46px rgba(14, 165, 233, 0.25);
-      }
-      .thumb {
-        padding: 18px;
-        min-height: 116px;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        background: linear-gradient(135deg, #1d4ed8, #090d16);
-      }
-      .thumb.cinema { background: linear-gradient(135deg, #9a3412, #1e1b4b); }
-      .thumb.kids { background: linear-gradient(135deg, #4f46e5, #090d16); }
-      .thumb.news { background: linear-gradient(135deg, #0f766e, #090d16); }
-      .thumb.radio { background: linear-gradient(135deg, #b45309, #090d16); }
-      .card-body { padding: 12px 14px; display: grid; gap: 4px; }
-      .card-body small { color: var(--muted); }
+    .layout {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 16px;
+      padding: 12px 18px 28px;
+    }
+    @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
 
-      /* Publicidad abajo */
-      .promo-bottom {
-        padding: 18px;
-        border-color: rgba(245, 158, 11, 0.55);
-        background: linear-gradient(155deg, rgba(120, 53, 15, 0.35), rgba(11, 18, 34, 0.96));
-        display: grid;
-        gap: 10px;
-      }
+    .player-box {
+      background: var(--panel);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 14px 30px rgba(0,0,0,0.45);
+      position: sticky;
+      top: 76px;
+      align-self: start;
+    }
+    video, audio {
+      width: 100%;
+      border-radius: 12px;
+      background: #000;
+      max-height: 420px;
+    }
+    .now { margin-top: 10px; display: flex; justify-content: space-between; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .badge { background: #dc2626; color: #fff; font-size: 0.75rem; font-weight: 800; padding: 3px 8px; border-radius: 999px; }
+    .actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.16);
+      padding: 7px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .status { color: var(--muted); font-size: 0.85rem; margin-top: 8px; }
 
-      /* Barra inferior */
-      .bottom-nav {
-        position: fixed;
-        left: 50%;
-        bottom: 10px;
-        transform: translateX(-50%);
-        width: calc(100% - 20px);
-        max-width: 640px;
-        background: rgba(11, 18, 34, 0.96);
-        border: 1px solid var(--border);
-        border-radius: 24px;
-        display: grid;
-        grid-template-columns: repeat(5, 1fr);
-        padding: 6px;
-        z-index: 40;
-        backdrop-filter: blur(10px);
-      }
-      .nav-btn {
-        background: none;
-        border: none;
-        color: var(--muted);
-        display: grid;
-        place-items: center;
-        gap: 2px;
-        font-size: 0.72rem;
-        font-weight: 700;
-        padding: 6px 4px;
-        border-radius: 16px;
-        cursor: pointer;
-      }
-      .nav-btn.active { background: var(--panel-2); color: #fff; }
-
-      /* Modal */
-      .modal-bg {
-        position: fixed;
-        inset: 0;
-        background: rgba(2, 6, 23, 0.85);
-        display: none;
-        place-items: center;
-        padding: 14px;
-        z-index: 60;
-      }
-      .modal-bg.open { display: grid; }
-      .modal {
-        width: 100%;
-        max-width: 560px;
-        max-height: 90vh;
-        overflow-y: auto;
-        padding: 18px;
-        display: grid;
-        gap: 12px;
-      }
-      .modal input {
-        width: 100%;
-        padding: 10px 12px;
-        border-radius: 12px;
-        border: 1px solid var(--border);
-        background: var(--bg);
-        color: var(--text);
-      }
-      .pay-box {
-        background: var(--bg);
-        border: 1px solid var(--border);
-        border-radius: 14px;
-        padding: 12px;
-        display: grid;
-        gap: 6px;
-        font-size: 0.82rem;
-      }
-      .pay-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-      .mono { font-family: ui-monospace, monospace; word-break: break-all; }
-      .ok { color: #4ade80; font-size: 0.84rem; min-height: 18px; }
-    </style>
-  </head>
-  <body>
-    <div class="shell">
-      <header class="glass">
-        <div class="brand">
-          <img src="./logo.jpeg" alt="Vixi TV" />
-          <div>
-            <h1>Vixi <span>TV</span></h1>
-            <div class="sub">MOTOR 3D • GLOBAL</div>
-          </div>
-        </div>
-        <div class="top-actions">
-          <select id="langSelect" aria-label="Idioma">
-            <option value="es">🇦🇷 ES</option>
-            <option value="en">🇺🇸 EN</option>
-            <option value="pt">🇧🇷 PT</option>
-            <option value="fr">🇫🇷 FR</option>
-            <option value="de">🇩🇪 DE</option>
-            <option value="it">🇮🇹 IT</option>
-            <option value="ru">🇷🇺 RU</option>
-            <option value="zh">🇨🇳 ZH</option>
-            <option value="id">🇮🇩 ID</option>
-            <option value="ja">🇯🇵 JA</option>
-            <option value="ar">🇸🇦 AR</option>
-          </select>
-          <button id="installBtn" class="btn" type="button">⬇️ Bajar app</button>
-          <button id="openMemberBtn" class="btn amber" type="button">💳 Membresía</button>
-        </div>
-      </header>
-
-      <section id="stage3d" class="glass stage-3d">
-        <video id="video" controls autoplay playsinline></video>
-        <div class="player-bar">
-          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-            <span class="live-pill">● EN VIVO</span>
-            <strong id="nowTitle">Cargando...</strong>
-            <span id="nowNote" style="font-size:0.82rem;color:var(--muted);"></span>
-          </div>
-          <div class="audio-wrap">
-            <button id="muteBtn" class="btn" type="button">🔊</button>
-            <input id="volSlider" type="range" min="0" max="1" step="0.01" value="1" />
-            <span id="volLabel" style="font-size:0.8rem;color:var(--muted);min-width:38px;">100%</span>
-            <button id="fsBtn" class="btn" type="button">⛶</button>
-          </div>
-        </div>
-      </section>
-
-      <section class="glass catalog-section">
-        <div class="cat-top">
-          <div id="tabs" class="tabs"></div>
-          <span id="countLabel" class="btn">0</span>
-        </div>
-        <div id="grid" class="grid-3d"></div>
-      </section>
-
-      <section class="glass promo-bottom">
-        <div class="live-pill" style="background:#b45309;">📢 PUBLICIDAD Y MARCAS</div>
-        <strong style="font-size:1.08rem;">Publicá tu marca o video en Vixi TV</strong>
-        <span style="font-size:0.86rem;color:var(--muted);">
-          Espacio comercial al pie del catálogo. Activá tu membresía y cargá tu video de marca.
-        </span>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button id="openSponsorBtn" class="btn primary" type="button">Subir video de marca</button>
-          <button id="openPayBtn" class="btn amber" type="button">Datos de pago</button>
-        </div>
-      </section>
+    .list-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 10px;
+      max-height: 72vh;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .card {
+      background: linear-gradient(160deg, #172744, #0d1629);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 14px;
+      padding: 12px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #050912;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .card:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .card.playing { border-color: var(--accent2); box-shadow: 0 0 0 1px var(--accent2), 0 4px 0 #050912; }
+    .card-title { font-weight: 700; font-size: 0.92rem; line-height: 1.25; }
+    .card-meta { font-size: 0.78rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">VIXI <span>TV</span> · 3D</div>
+    <div class="controls">
+      <input id="search" type="search" placeholder="Buscar canal, país, peli, anime..." />
+      <select id="countryFilter">
+        <option value="">Todo el mundo</option>
+      </select>
     </div>
+  </header>
 
-    <nav class="bottom-nav">
-      <button class="nav-btn active" data-cat="Todos" type="button">🏠<span>Inicio</span></button>
-      <button class="nav-btn" data-cat="Noticias" type="button">📡<span>Canales</span></button>
-      <button class="nav-btn" data-cat="Dibujos" type="button">🧸<span>Dibujos</span></button>
-      <button class="nav-btn" data-cat="Radios" type="button">📻<span>Radios</span></button>
-      <button class="nav-btn" id="navAccount" type="button">👤<span>Cuenta</span></button>
-    </nav>
+  <nav class="tabs" id="tabs">
+    <button class="tab-3d active" data-tab="live">Canales en Vivo</button>
+    <button class="tab-3d" data-tab="news">Noticias</button>
+    <button class="tab-3d" data-tab="kids">Dibujos</button>
+    <button class="tab-3d" data-tab="sports">Deportes</button>
+    <button class="tab-3d" data-tab="culture">Arte y Cultura</button>
+    <button class="tab-3d" data-tab="radio">Radios</button>
+    <button class="tab-3d" data-tab="movies">Películas</button>
+    <button class="tab-3d" data-tab="series">Series</button>
+    <button class="tab-3d" data-tab="manga">Manga</button>
+    <button class="tab-3d" data-tab="anime">Anime</button>
+  </nav>
 
-    <div id="memberModal" class="modal-bg" role="dialog" aria-modal="true">
-      <div class="glass modal">
-        <div class="cat-top">
-          <h2 style="margin:0;">Membresía y Pagos</h2>
-          <button id="closeModalBtn" class="btn" type="button">✕</button>
+  <main class="layout">
+    <section class="player-box">
+      <video id="video" controls autoplay playsinline></video>
+      <audio id="audio" controls style="display:none; margin-top:8px;"></audio>
+      <div class="now">
+        <div>
+          <span class="badge">EN VIVO</span>
+          <strong id="nowTitle">Elegí un canal de la lista</strong>
         </div>
-        <form id="memberForm" style="display:grid;gap:8px;">
-          <input id="mNombre" type="text" placeholder="Nombre" required />
-          <input id="mApellido" type="text" placeholder="Apellido" required />
-          <input id="mEmail" type="email" placeholder="Correo electrónico" required />
-          <input id="mDoc" type="text" placeholder="DNI / ID / Pasaporte" required />
-          <input id="mVideoUrl" type="url" placeholder="URL de video de tu marca (.mp4 / .m3u8)" />
-          <button class="btn primary" type="submit">Guardar cuenta</button>
-        </form>
-        <div id="memberMsg" class="ok"></div>
-
-        <div class="pay-box">
-          <strong>Lemon (USD digitales, Bitcoin, ARS)</strong>
-          <div class="pay-row"><span>$lemontag: <span class="mono">norber2212</span></span><button class="btn copy-btn" data-copy="norber2212">Copiar</button></div>
-          <div class="pay-row"><span>Alias: <span class="mono">njv2026</span></span><button class="btn copy-btn" data-copy="njv2026">Copiar</button></div>
-          <div class="pay-row"><span>CVU: <span class="mono">0000168300000015976372</span></span><button class="btn copy-btn" data-copy="0000168300000015976372">Copiar</button></div>
-        </div>
-
-        <div class="pay-box">
-          <strong>GrabrFi — EE. UU. / SWIFT (Lead Bank)</strong>
-          <div>Titular: NORBERTO JOSE VILLARREAL</div>
-          <div class="pay-row"><span>Cuenta: <span class="mono">210701218425</span></span><button class="btn copy-btn" data-copy="210701218425">Copiar</button></div>
-          <div class="pay-row"><span>ABA: <span class="mono">101019644</span></span><button class="btn copy-btn" data-copy="101019644">Copiar</button></div>
-          <div class="pay-row"><span>SWIFT: <span class="mono">LEADUS49</span></span><button class="btn copy-btn" data-copy="LEADUS49">Copiar</button></div>
-        </div>
-
-        <div class="pay-box">
-          <strong>GrabrFi — Blockchain (0% tarifa)</strong>
-          <div>USDC (Polygon) • USDT (Polygon) • OUSD (Ethereum ERC20)</div>
-          <div class="pay-row">
-            <span class="mono">0x55c8d3f03304d6bbbdde62cdfe0e7667c84a0dee</span>
-            <button class="btn copy-btn" data-copy="0x55c8d3f03304d6bbbdde62cdfe0e7667c84a0dee">Copiar</button>
-          </div>
-        </div>
+        <span id="nowMeta" class="card-meta"></span>
       </div>
-    </div>
+      <div class="actions">
+        <a id="openExternal" class="btn" href="#" target="_blank" rel="noopener">Abrir en pestaña</a>
+        <button id="copyUrl" class="btn" type="button">Copiar enlace</button>
+        <button id="nextBtn" class="btn" type="button">Siguiente ▶</button>
+      </div>
+      <div id="status" class="status">Cargando grilla mundial...</div>
+    </section>
 
-    <script>
-      const TABS = ["Todos", "Películas y Series", "Dibujos", "Deportes", "Noticias", "Arte y Cultura", "Radios"];
-      const ITEMS = [
-        { title: "Big Buck Bunny", cat: "Dibujos", region: "Global", theme: "kids", url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" },
-        { title: "Sintel", cat: "Películas y Series", region: "Global", theme: "cinema", url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4" },
-        { title: "Tears of Steel", cat: "Películas y Series", region: "Global", theme: "cinema", url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4" },
-        { title: "For Bigger Blazes", cat: "Deportes", region: "Demo", theme: "", url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4" },
-        { title: "Test HLS (Mux)", cat: "Arte y Cultura", region: "HLS", theme: "", url: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8" },
-        { title: "DW Español", cat: "Noticias", region: "Alemania", theme: "news", url: "https://dwamdstream104.akamaized.net/hls/live/2015530/dwstream104/index.m3u8" },
-        { title: "Radio Nacional AR", cat: "Radios", region: "Argentina", theme: "radio", url: "https://sa.mp3.icecast.magma.edge-access.net/sc_rad1" },
-        { title: "Cadena 3", cat: "Radios", region: "Argentina", theme: "radio", url: "https://playerservices.streamtheworld.com/api/livestream-redirect/CADENA3.mp3" }
-      ];
+    <section>
+      <div class="list-header">
+        <h2 id="sectionTitle" style="margin:0; font-size:1.1rem;">Canales en Vivo</h2>
+        <span id="countLabel" class="card-meta">0 canales</span>
+      </div>
+      <div id="grid" class="grid"></div>
+    </section>
+  </main>
 
-      let activeTab = "Todos";
-      let hls = null;
-      const video = document.getElementById("video");
-      const nowTitle = document.getElementById("nowTitle");
-      const nowNote = document.getElementById("nowNote");
-      const tabsEl = document.getElementById("tabs");
-      const gridEl = document.getElementById("grid");
-      const countLabel = document.getElementById("countLabel");
-      const volSlider = document.getElementById("volSlider");
-      const volLabel = document.getElementById("volLabel");
-      const muteBtn = document.getElementById("muteBtn");
+  <script>
+    const SUPABASE_URL = "https://optlexpimacnbutjyvc.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_fIL_yabOuNlZT4QTkgwWjg_jBRXoM7n";
 
-      function loadSponsor() {
-        const s = JSON.parse(localStorage.getItem("vixi_member") || "{}");
-        if (s.videoUrl && !ITEMS.some((x) => x.sponsor)) {
-          ITEMS.unshift({ title: `${s.nombre || "Marca"} • Spot`, cat: "Arte y Cultura", region: "Sponsor", theme: "cinema", url: s.videoUrl, sponsor: true });
+    const FALLBACK = {
+      live: [
+        { name: "DW Español", country: "DE", url: "https://dwamdstream104.akamaized.net/hls/live/2015530/dwstream104/index.m3u8" },
+        { name: "France 24 Español", country: "FR", url: "https://stream.france24.com/hls/live/2037280/F24_ES_HI_HLS/master.m3u8" },
+        { name: "NASA TV Public", country: "US", url: "https://ntv1.akamaized.net/hls/live/2014075/NASA-NTV1-HLS/master.m3u8" }
+      ],
+      news: [
+        { name: "DW Español Noticias", country: "DE", url: "https://dwamdstream104.akamaized.net/hls/live/2015530/dwstream104/index.m3u8" },
+        { name: "France 24 EN", country: "FR", url: "https://stream.france24.com/hls/live/2037272/F24_EN_HI_HLS/master.m3u8" }
+      ],
+      kids: [
+        { name: "Cartoon / Kids Stream", country: "INT", url: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8" }
+      ],
+      sports: [
+        { name: "Red Bull TV", country: "AT", url: "https://rbmn-live.akamaized.net/hls/live/590964/BoRB-AT/master.m3u8" }
+      ],
+      culture: [
+        { name: "NASA TV Media", country: "US", url: "https://ntv2.akamaized.net/hls/live/2013923/NASA-NTV2-HLS/master.m3u8" }
+      ],
+      radio: [
+        { name: "Radio Paradise Main", country: "US", url: "https://stream.radioparadise.com/aac-320", isAudio: true }
+      ],
+      movies: [
+        { name: "Big Buck Bunny (Demo)", country: "INT", url: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8" }
+      ],
+      series: [
+        { name: "Tears of Steel (Demo)", country: "INT", url: "https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8" }
+      ],
+      manga: [
+        { name: "MangaDex (Portal)", country: "INT", url: "https://mangadex.org", externalOnly: true }
+      ],
+      anime: [
+        { name: "Anime Demo Stream", country: "JP", url: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8" }
+      ]
+    };
+
+    const PLAYLIST_MAP = {
+      live: "https://iptv-org.github.io/iptv/index.m3u",
+      news: "https://iptv-org.github.io/iptv/categories/news.m3u",
+      kids: "https://iptv-org.github.io/iptv/categories/kids.m3u",
+      sports: "https://iptv-org.github.io/iptv/categories/sports.m3u",
+      culture: "https://iptv-org.github.io/iptv/categories/culture.m3u",
+      movies: "https://iptv-org.github.io/iptv/categories/movies.m3u",
+      series: "https://iptv-org.github.io/iptv/categories/series.m3u",
+      anime: "https://iptv-org.github.io/iptv/categories/animation.m3u"
+    };
+
+    let currentTab = "live";
+    let items = [];
+    let currentIndex = -1;
+    let hls = null;
+
+    const video = document.getElementById("video");
+    const audio = document.getElementById("audio");
+    const grid = document.getElementById("grid");
+    const statusEl = document.getElementById("status");
+    const searchEl = document.getElementById("search");
+    const countryEl = document.getElementById("countryFilter");
+
+    function parseM3U(text) {
+      const lines = text.split(/\r?\n/);
+      const out = [];
+      let pending = null;
+      for (const raw of lines) {
+        const line = raw.trim();
+        if (line.startsWith("#EXTINF:")) {
+          const tvAttrs = line.match(/tvg-country="([^"]*)"/i);
+          const title = line.split(",").pop()?.trim() || "Canal";
+          pending = { name: title, country: tvAttrs ? tvAttrs[1] : "INT" };
+        } else if (line && !line.startsWith("#") && pending) {
+          out.push({ ...pending, url: line });
+          pending = null;
         }
       }
+      return out.slice(0, 600);
+    }
 
-      function playItem(item, fallbackIdx = 0) {
-        if (!item || !item.url) return;
-        if (hls) { hls.destroy(); hls = null; }
-        nowTitle.textContent = item.title;
-        nowNote.textContent = "Cargando en app...";
-        const onFail = () => {
-          const next = ITEMS.find((x, i) => i > fallbackIdx && x.url && x.url.endsWith(".mp4"));
-          if (next) {
-            nowNote.textContent = "Stream bloqueado; pasando a respaldo...";
-            playItem(next, ITEMS.indexOf(next));
-          } else {
-            nowNote.textContent = "Sin señal disponible.";
-          }
-        };
-        if (item.url.includes(".m3u8") && Hls.isSupported()) {
-          hls = new Hls();
-          hls.loadSource(item.url);
-          hls.attachMedia(video);
-          hls.on(Hls.Events.MANIFEST_PARSED, () => { video.play().catch(() => {}); nowNote.textContent = "En vivo"; });
-          hls.on(Hls.Events.ERROR, (_, d) => { if (d.fatal) onFail(); });
-        } else {
-          video.onerror = onFail;
-          video.src = item.url;
-          video.play().catch(() => {});
-          nowNote.textContent = "Reproduciendo";
-        }
-      }
-
-      function bindTilt(el, maxDeg = 6) {
-        el.addEventListener("pointermove", (e) => {
-          const r = el.getBoundingClientRect();
-          const px = (e.clientX - r.left) / r.width;
-          const py = (e.clientY - r.top) / r.height;
-          el.style.setProperty("--mx", `${(px * 100).toFixed(0)}%`);
-          el.style.setProperty("--my", `${(py * 100).toFixed(0)}%`);
-          el.style.transform = `rotateX(${((0.5 - py) * maxDeg).toFixed(2)}deg) rotateY(${((px - 0.5) * maxDeg).toFixed(2)}deg)`;
+    async function fetchSupabaseItems(tab) {
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/channels?category=eq.${encodeURIComponent(tab)}&select=*`, {
+          headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
         });
-        el.addEventListener("pointerleave", () => { el.style.transform = ""; });
-      }
-      bindTilt(document.getElementById("stage3d"), 2.5);
+        if (!res.ok) return [];
+        const data = await res.json();
+        return Array.isArray(data) ? data.map(d => ({
+          name: d.name || d.title || "Canal",
+          country: d.country || "DB",
+          url: d.url || d.stream_url,
+          isAudio: Boolean(d.is_audio)
+        })).filter(x => x.url) : [];
+      } catch { return []; }
+    }
 
-      function renderTabs() {
-        tabsEl.innerHTML = "";
-        TABS.forEach((t) => {
-          const b = document.createElement("button");
-          b.type = "button";
-          b.className = "btn" + (t === activeTab ? " active" : "");
-          b.textContent = t;
-          b.onclick = () => { activeTab = t; renderTabs(); renderGrid(); syncNav(); };
-          tabsEl.appendChild(b);
-        });
-      }
-
-      function syncNav() {
-        document.querySelectorAll(".nav-btn[data-cat]").forEach((btn) => {
-          btn.classList.toggle("active", btn.dataset.cat === activeTab);
-        });
-      }
-
-      function renderGrid() {
-        const list = ITEMS.filter((x) => activeTab === "Todos" || x.cat === activeTab);
-        countLabel.textContent = `${list.length} título(s)`;
-        gridEl.innerHTML = "";
-        list.forEach((item, idx) => {
-          const card = document.createElement("button");
-          card.type = "button";
-          card.className = "card-3d";
-          card.innerHTML = `
-            <div class="thumb ${item.theme}">
-              <span class="live-pill">▶ VER</span>
-              <strong>${item.region}</strong>
-            </div>
-            <div class="card-body">
-              <strong>${item.title}</strong>
-              <small>${item.cat}</small>
-            </div>
-          `;
-          bindTilt(card, 9);
-          card.onclick = () => {
-            document.querySelectorAll(".card-3d").forEach((c) => c.classList.remove("active"));
-            card.classList.add("active");
-            playItem(item, idx);
-          };
-          gridEl.appendChild(card);
-        });
-      }
-
-      function syncAudio() {
-        const pct = Math.round(video.volume * 100);
-        volSlider.value = video.muted ? 0 : video.volume;
-        volLabel.textContent = video.muted ? "Mute" : `${pct}%`;
-        muteBtn.textContent = video.muted || pct === 0 ? "🔇" : "🔊";
-      }
-      volSlider.oninput = () => { video.volume = +volSlider.value; video.muted = video.volume === 0; syncAudio(); };
-      muteBtn.onclick = () => { video.muted = !video.muted; if (!video.muted && video.volume === 0) video.volume = 0.8; syncAudio(); };
-      video.onvolumechange = syncAudio;
-      document.getElementById("fsBtn").onclick = () => {
-        if (document.fullscreenElement) document.exitFullscreen();
-        else if (video.requestFullscreen) video.requestFullscreen();
-      };
-
-      document.getElementById("installBtn").onclick = () => alert("Menú del navegador → 'Agregar a pantalla principal' / 'Instalar app'.");
-      document.querySelectorAll(".nav-btn[data-cat]").forEach((btn) => {
-        btn.onclick = () => { activeTab = btn.dataset.cat; renderTabs(); renderGrid(); syncNav(); };
-      });
-
-      const modal = document.getElementById("memberModal");
-      const openModal = () => {
-        const s = JSON.parse(localStorage.getItem("vixi_member") || "{}");
-        if (s.nombre) { mNombre.value = s.nombre; mApellido.value = s.apellido || ""; mEmail.value = s.email || ""; mDoc.value = s.doc || ""; mVideoUrl.value = s.videoUrl || ""; }
-        modal.classList.add("open");
-      };
-      ["openMemberBtn", "openSponsorBtn", "openPayBtn", "navAccount"].forEach((id) => {
-        document.getElementById(id).onclick = openModal;
-      });
-      document.getElementById("closeModalBtn").onclick = () => modal.classList.remove("open");
-      document.getElementById("memberForm").onsubmit = (e) => {
-        e.preventDefault();
-        localStorage.setItem("vixi_member", JSON.stringify({
-          nombre: mNombre.value.trim(), apellido: mApellido.value.trim(),
-          email: mEmail.value.trim(), doc: mDoc.value.trim(), videoUrl: mVideoUrl.value.trim()
+    async function fetchRadios() {
+      try {
+        const res = await fetch("https://de1.api.radio-browser.info/json/stations/topvote/150");
+        if (!res.ok) return FALLBACK.radio;
+        const data = await res.json();
+        return data.filter(s => s.url_resolved).map(s => ({
+          name: s.name,
+          country: s.countrycode || "RAD",
+          url: s.url_resolved,
+          isAudio: true
         }));
-        loadSponsor();
-        renderGrid();
-        document.getElementById("memberMsg").textContent = "Guardado.";
-      };
-      document.querySelectorAll(".copy-btn").forEach((b) => {
-        b.onclick = () => navigator.clipboard?.writeText(b.dataset.copy).then(() => {
-          document.getElementById("memberMsg").textContent = `Copiado: ${b.dataset.copy}`;
-        });
-      });
+      } catch { return FALLBACK.radio; }
+    }
 
-      loadSponsor();
-      renderTabs();
+    async function loadTab(tab) {
+      currentTab = tab;
+      const activeBtn = document.querySelector(`.tab-3d[data-tab="${tab}"]`);
+      document.getElementById("sectionTitle").textContent = activeBtn ? activeBtn.textContent : tab;
+      statusEl.textContent = "Buscando canales disponibles...";
+
+      const dbItems = await fetchSupabaseItems(tab);
+      let list = [...dbItems];
+
+      if (tab === "radio") {
+        list = list.concat(await fetchRadios());
+      } else if (PLAYLIST_MAP[tab]) {
+        try {
+          const r = await fetch(PLAYLIST_MAP[tab]);
+          if (r.ok) {
+            const txt = await r.text();
+            list = list.concat(parseM3U(txt));
+          }
+        } catch {}
+      }
+
+      if (!list.length) list = FALLBACK[tab] || [];
+      items = list;
+      populateCountries(items);
       renderGrid();
-      syncAudio();
-      playItem(ITEMS[0], 0);
-    </script>
-  </body>
+      statusEl.textContent = `Listo: ${items.length} opciones cargadas. Tocá cualquiera para probar.`;
+    }
+
+    function populateCountries(list) {
+      const prev = countryEl.value;
+      const countries = [...new Set(list.map(i => (i.country || "").toUpperCase()).filter(Boolean))].sort();
+      countryEl.innerHTML = `<option value="">Todo el mundo</option>` + countries.map(c => `<option value="${c}">${c}</option>`).join("");
+      if (countries.includes(prev)) countryEl.value = prev;
+    }
+
+    function filteredItems() {
+      const q = searchEl.value.trim().toLowerCase();
+      const c = countryEl.value;
+      return items.filter(i => {
+        const okQ = !q || i.name.toLowerCase().includes(q) || (i.country || "").toLowerCase().includes(q);
+        const okC = !c || (i.country || "").toUpperCase() === c;
+        return okQ && okC;
+      });
+    }
+
+    function renderGrid() {
+      const list = filteredItems();
+      document.getElementById("countLabel").textContent = `${list.length} opciones`;
+      grid.innerHTML = "";
+      list.forEach((item, idx) => {
+        const card = document.createElement("div");
+        card.className = "card" + (idx === currentIndex ? " playing" : "");
+        card.innerHTML = `<div class="card-title">${escapeHtml(item.name)}</div><div class="card-meta">${escapeHtml(item.country || "INT")}</div>`;
+        card.onclick = () => playItem(item, idx);
+        grid.appendChild(card);
+      });
+    }
+
+    function playItem(item, idx = -1) {
+      currentIndex = idx;
+      document.getElementById("nowTitle").textContent = item.name;
+      document.getElementById("nowMeta").textContent = item.country || "INT";
+      document.getElementById("openExternal").href = item.url;
+      document.getElementById("copyUrl").onclick = () => navigator.clipboard?.writeText(item.url);
+
+      if (hls) { hls.destroy(); hls = null; }
+
+      if (item.externalOnly) {
+        video.style.display = "none";
+        audio.style.display = "none";
+        statusEl.textContent = "Este recurso se abre mejor en pestaña externa.";
+        return;
+      }
+
+      if (item.isAudio || currentTab === "radio") {
+        video.style.display = "none";
+        video.pause();
+        audio.style.display = "block";
+        audio.src = item.url;
+        audio.play().catch(() => {});
+        statusEl.textContent = "Reproduciendo audio...";
+        return;
+      }
+
+      audio.style.display = "none";
+      audio.pause();
+      video.style.display = "block";
+
+      if (item.url.includes(".m3u8") && window.Hls && Hls.isSupported()) {
+        hls = new Hls();
+        hls.loadSource(item.url);
+        hls.attachMedia(video);
+        hls.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {}));
+        hls.on(Hls.Events.ERROR, () => {
+          statusEl.textContent = "Sin señal en el reproductor integrado; probá el siguiente o 'Abrir en pestaña'.";
+        });
+      } else {
+        video.src = item.url;
+        video.play().catch(() => {
+          statusEl.textContent = "Si no arranca, probá el siguiente canal o 'Abrir en pestaña'.";
+        });
+      }
+      renderGrid();
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({ "&":"&","<":"<",">":">",'"':""","'":"'" }[m]));
+    }
+
+    document.getElementById("tabs").addEventListener("click", e => {
+      const btn = e.target.closest(".tab-3d");
+      if (!btn) return;
+      document.querySelectorAll(".tab-3d").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      loadTab(btn.dataset.tab);
+    });
+
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      const list = filteredItems();
+      if (!list.length) return;
+      const next = (currentIndex + 1) % list.length;
+      playItem(list[next], next);
+    });
+
+    searchEl.addEventListener("input", renderGrid);
+    countryEl.addEventListener("change", renderGrid);
+
+    loadTab("live");
+  </script>
+</body>
 </html>
