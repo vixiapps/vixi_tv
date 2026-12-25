@@ -43,6 +43,7 @@
     .pill.blk { background: #7f1d1d; color: #fca5a5; }
     .meta { font-size: 12px; color: #94a3b8; line-height: 1.45; }
     .err { color: #fca5a5; font-size: 12px; min-height: 16px; }
+    .updated-tag { font-size: 12px; color: #86efac; font-weight: 700; }
     code { background: #1e293b; color: #7dd3fc; padding: 2px 6px; border-radius: 4px; }
   </style>
 </head>
@@ -68,6 +69,8 @@
         </div>
       </div>
       <div class="bar">
+        <span id="lastUpdated" class="updated-tag"></span>
+        <button id="refreshBtn" class="btn btn-ok" type="button">↻ Actualizar</button>
         <button id="syncCloudBtn" class="btn btn-primary" type="button">Sincronizar nube</button>
         <button id="autoLockBtn" class="btn btn-warn" type="button">Autobloquear vencidos</button>
         <button id="exportBtn" class="btn" type="button">Exportar JSON</button>
@@ -268,10 +271,22 @@
       });
     }
 
+    function markUpdatedTime() {
+      const el = document.getElementById("lastUpdated");
+      if (el) el.textContent = `● Actualizado ${new Date().toLocaleTimeString()}`;
+    }
+
     async function syncAllCloud(showAlert = false) {
-      await Promise.all([cloudLoadMembers(), cloudLoadAds(), cloudLoadMessages()]);
-      runAutoLock(false);
-      if (showAlert) alert("Sincronización con Supabase completada.");
+      const btn = document.getElementById("refreshBtn");
+      if (btn) { btn.disabled = true; btn.textContent = "Actualizando..."; }
+      try {
+        await Promise.all([cloudLoadMembers(), cloudLoadAds(), cloudLoadMessages()]);
+        runAutoLock(false);
+        markUpdatedTime();
+        if (showAlert) alert("Sincronización con Supabase completada.");
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = "↻ Actualizar"; }
+      }
     }
 
     const storedAuth = readJson(AUTH_KEY, null);
@@ -545,6 +560,7 @@
       document.getElementById("tab-" + b.dataset.tab).classList.add("show");
     });
 
+    document.getElementById("refreshBtn").onclick = () => syncAllCloud(false);
     document.getElementById("syncCloudBtn").onclick = () => syncAllCloud(true);
     document.getElementById("autoLockBtn").onclick = () => runAutoLock(true);
     document.getElementById("uSearch").oninput = renderUsers;
