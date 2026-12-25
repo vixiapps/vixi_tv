@@ -24,8 +24,6 @@
     .video-wrap { position: relative; width: 100%; background: #000; border-radius: 12px; overflow: hidden; border: 1px solid #1e293b; }
     video { width: 100%; height: auto; min-height: 360px; max-height: 64vh; display: block; background: #000; }
     audio { width: 100%; margin-top: 8px; border-radius: 10px; }
-    .sub-box { position: absolute; left: 50%; bottom: 12%; transform: translateX(-50%); max-width: 92%; background: rgba(2, 6, 23, 0.92); border: 1px solid rgba(56,189,248,0.75); color: #f8fafc; padding: 8px 14px; border-radius: 10px; font-size: 1rem; font-weight: 700; text-align: center; pointer-events: none; display: none; z-index: 6; }
-    .sub-box.show { display: block; }
     .lock-overlay { position: absolute; inset: 0; background: rgba(7, 13, 26, 0.94); display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 20px; text-align: center; z-index: 10; }
     .lock-overlay.show { display: flex; }
     .bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
@@ -33,6 +31,7 @@
     input { flex: 1; min-width: 180px; cursor: text; }
     .btn-primary { background: linear-gradient(180deg, #0284c7, #0369a1); border-color: #7dd3fc; }
     .btn-gold { background: linear-gradient(180deg, #f59e0b, #d97706); border-color: #fde68a; color: #0f172a; }
+    .btn-apk { background: linear-gradient(180deg, #059669, #047857); border-color: #6ee7b7; color: #ecfdf5; }
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 9px; }
     .card { padding: 11px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; cursor: pointer; display: flex; flex-direction: column; gap: 4px; }
     .card.active { border-color: #f59e0b; }
@@ -87,12 +86,6 @@
           <span>VIXI <span style="color:#38bdf8;">TV</span></span>
         </div>
         <div class="header-actions">
-          <select id="aiMode" aria-label="Traductor IA">
-            <option value="off">IA Auto: OFF</option>
-            <option value="text">IA Subtítulos (Mic)</option>
-            <option value="voice">IA Voz (Mic)</option>
-            <option value="both">IA Texto + Voz (Mic)</option>
-          </select>
           <select id="langSelect" aria-label="Idioma">
             <option value="es">🇦🇷 Español</option>
             <option value="en">🇺🇸 English</option>
@@ -106,13 +99,13 @@
             <option value="ar">🇪🇬 العربية</option>
             <option value="ko">🇰🇷 한국어</option>
           </select>
+          <button id="apkBtn" class="btn btn-apk" type="button">Descargar APK</button>
           <button id="memberBtn" class="btn btn-gold" type="button">Membresía</button>
         </div>
       </header>
 
       <div class="video-wrap">
         <video id="video" controls autoplay playsinline crossorigin="anonymous"></video>
-        <div id="subBox" class="sub-box"></div>
         <div id="lockOverlay" class="lock-overlay">
           <h3 style="margin:0;">Período gratuito finalizado</h3>
           <p class="meta" style="margin:0;">Aboná $5.000 ARS mensuales antes del día 10 para seguir viendo.</p>
@@ -121,12 +114,20 @@
       </div>
       <audio id="audio" controls style="display:none;"></audio>
 
+      <div class="bar">
+        <strong id="nowTitle">Elegí un canal</strong>
+        <button id="prevBtn" class="btn" type="button">Anterior</button>
+        <button id="nextBtn" class="btn btn-primary" type="button">Siguiente</button>
+        <button id="castBtn" class="btn" type="button">Reproducir en TV</button>
+      </div>
+      <div id="streamStatus" class="meta"></div>
+
       <section id="adPanel" class="ad-panel">
         <h3 style="margin:0; color:#fbbf24;">📢 Canal de Publicidad Vixi TV — $5.000 ARS por video (30 días)</h3>
         <div class="pay-box">
           <strong>Tarifa por cantidad (30 días cada publicidad):</strong><br />
           1 video = <code>$5.000 ARS</code> · 2 videos = <code>$10.000 ARS</code> · 3 videos = <code>$15.000 ARS</code><br /><br />
-          Aboná en <strong>Lemon Cash</strong> (<code>norber2212</code> / Alias: <code>njv2026</code> / CVU: <code>0000168300000015976372</code>) o en <strong>USDT Polygon</strong> (<code>0x55c8d3f03304d6bbbdde62cdfe0e7667c84a0dee</code>, mín. <code>2,00 US$</code>). Una vez confirmado, te damos un código de anunciante para activar tu video por 30 días.
+          Aboná en <strong>Lemon Cash</strong> (<code>norber2212</code> / Alias: <code>njv2026</code> / CVU: <code>0000168300000015976372</code>) o en <strong>USDT Polygon</strong> (<code>0x55c8d3f03304d6bbbdde62cdfe0e7667c84a0dee</code>, mín. <code>2,00 US$</code>).
         </div>
         <div class="bar">
           <input id="adTitle" type="text" placeholder="Nombre de la marca / campaña" />
@@ -137,11 +138,6 @@
         <div id="adMsg" class="meta"></div>
       </section>
 
-      <div class="bar">
-        <strong id="nowTitle">Elegí un canal</strong>
-        <a id="extLink" class="btn" href="#" target="_blank" rel="noopener">Abrir</a>
-        <button id="nextBtn" class="btn btn-primary" type="button">Siguiente</button>
-      </div>
       <div class="bar">
         <input id="q" type="search" placeholder="Buscar canal o país..." />
         <select id="country"><option value="">Todos</option></select>
@@ -187,11 +183,22 @@
     </div>
   </div>
 
+  <div id="apkModal" class="modal-bg">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h2>Descargar APK — Vixi TV</h2>
+        <button id="closeApkModal" class="btn" type="button">✕</button>
+      </div>
+      <div class="pay-box">
+        Para que la descarga directa funcione sin error 404, subí el archivo compilado como <code>vixi-tv.apk</code> en la raíz del repo (o en GitHub Releases) y actualizá <code>APK_URL</code>.<br /><br />
+        En Android también podés instalarla como app desde el menú del navegador (<em>Instalar aplicación</em> / <em>Agregar a pantalla principal</em>).
+      </div>
+      <a id="apkDownloadLink" class="btn btn-apk" href="./vixi-tv.apk" download="vixi-tv.apk">Descargar vixi-tv.apk</a>
+    </div>
+  </div>
+
   <script>
-    const I18N_VOICE = {
-      es: "es-AR", en: "en-US", pt: "pt-BR", fr: "fr-FR", it: "it-IT",
-      de: "de-DE", ru: "ru-RU", zh: "zh-HK", ja: "ja-JP", ar: "ar-EG", ko: "ko-KR"
-    };
+    const APK_URL = "./vixi-tv.apk";
 
     const M3U_COUNTRIES = {
       argentina: ["ar"],
@@ -203,9 +210,9 @@
     };
 
     const AR_CHANNELS = [
-      { name: "Canal 10 Tucumán (Vivo)", country: "AR-TUC", url: "https://canal10.com.ar/", ext: true },
+      { name: "Canal 10 Tucumán (Enlace oficial)", country: "AR-TUC", url: "https://canal10.com.ar/", ext: true },
       { name: "Canal 10 Tucumán (YouTube Live)", country: "AR-TUC", url: "https://www.youtube.com/@canal10tuc/live", ext: true },
-      { name: "El Ocho / Canal 8 Tucumán (YouTube Live)", country: "AR-TUC", url: "https://www.youtube.com/c/Canal8tucuman/streams", ext: true },
+      { name: "El Ocho / Canal 8 Tucumán (YouTube)", country: "AR-TUC", url: "https://www.youtube.com/c/Canal8tucuman/streams", ext: true },
       { name: "+Perfil (TDA / HLS)", country: "AR-CABA", url: "https://unlimited1-us.dps.live/perfiltv/perfiltv.smil/perfiltv/livestream2/chunks.m3u8" },
       { name: "TV Pública Argentina (Web)", country: "AR-BA", url: "https://www.tvpublica.com.ar/", ext: true }
     ];
@@ -218,13 +225,12 @@
     ];
 
     let lang = localStorage.getItem("vixi_lang") || "es";
-    let aiMode = localStorage.getItem("vixi_ai_mode") || "off";
-    let cat = "argentina", list = [], idx = -1, hls = null, recog = null;
+    let cat = "argentina", list = [], idx = -1, hls = null;
 
     const video = document.getElementById("video"), audio = document.getElementById("audio"), grid = document.getElementById("grid");
     const q = document.getElementById("q"), country = document.getElementById("country");
-    const lockOverlay = document.getElementById("lockOverlay"), subBox = document.getElementById("subBox");
-    const adPanel = document.getElementById("adPanel");
+    const lockOverlay = document.getElementById("lockOverlay"), adPanel = document.getElementById("adPanel");
+    const streamStatus = document.getElementById("streamStatus");
 
     function dedupe(items) {
       const seen = new Set();
@@ -259,59 +265,6 @@
       const box = document.getElementById("memberStatus");
       if (!m) box.textContent = "Registrá tus datos para iniciar tus 30 días gratis.";
       else box.textContent = `${m.name} ${m.last} (${m.doc}) — ${locked ? "VENCIDA" : "ACTIVA"} hasta ${new Date(m.validUntil).toLocaleDateString()}`;
-    }
-
-    async function translateText(text, targetLang) {
-      try {
-        const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${encodeURIComponent(targetLang)}&dt=t&q=${encodeURIComponent(text)}`;
-        const r = await fetch(url);
-        if (!r.ok) return text;
-        const j = await r.json();
-        return (j?.[0] || []).map(part => part?.[0] || "").join("") || text;
-      } catch { return text; }
-    }
-
-    function speakText(text) {
-      if (!("speechSynthesis" in window)) return;
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = I18N_VOICE[lang] || "es-AR";
-      window.speechSynthesis.speak(u);
-    }
-
-    async function handleTranscript(rawText) {
-      if (!rawText || aiMode === "off") return;
-      const translated = await translateText(rawText, lang);
-      if (aiMode === "text" || aiMode === "both") {
-        subBox.textContent = translated;
-        subBox.classList.add("show");
-      }
-      if (aiMode === "voice" || aiMode === "both") speakText(translated);
-    }
-
-    function setupAITranslator() {
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (recog) { try { recog.stop(); } catch {} recog = null; }
-      if (aiMode === "off") { subBox.classList.remove("show"); return; }
-      if (!SR) {
-        subBox.textContent = "Este navegador no soporta reconocimiento de voz.";
-        subBox.classList.add("show");
-        return;
-      }
-      subBox.textContent = "IA escuchando por micrófono...";
-      subBox.classList.add("show");
-      recog = new SR();
-      recog.continuous = true;
-      recog.interimResults = true;
-      recog.lang = I18N_VOICE[lang] || "es-AR";
-      recog.onresult = e => {
-        const res = e.results?.[e.results.length - 1];
-        const txt = res?.[0]?.transcript;
-        if (txt && res.isFinal) handleTranscript(txt);
-      };
-      recog.onerror = () => {};
-      recog.onend = () => { if (aiMode !== "off") { try { recog.start(); } catch {} } };
-      try { recog.start(); } catch {}
     }
 
     function parseM3U(txt, fallbackCountry = "INT") {
@@ -356,14 +309,10 @@
       adPanel.classList.toggle("show", cat === "ads");
       grid.innerHTML = "<div class='meta'>Cargando...</div>";
 
-      if (cat === "ads") {
-        list = getAds();
-      } else if (cat === "argentina") {
-        const ar = await fetchCountryList(["ar"]);
-        list = dedupe([...AR_CHANNELS, ...ar]);
-      } else if (M3U_COUNTRIES[cat]) {
-        list = await fetchCountryList(M3U_COUNTRIES[cat]);
-      } else if (cat === "radio") {
+      if (cat === "ads") list = getAds();
+      else if (cat === "argentina") list = dedupe([...AR_CHANNELS, ...(await fetchCountryList(["ar"]))]);
+      else if (M3U_COUNTRIES[cat]) list = await fetchCountryList(M3U_COUNTRIES[cat]);
+      else if (cat === "radio") {
         const r = await fetch("https://de1.api.radio-browser.info/json/stations/topvote/300").catch(() => null);
         const d = r && r.ok ? await r.json() : [];
         list = dedupe(d.filter(s => s.url_resolved).map(s => ({ name: s.name, country: s.countrycode || "RAD", url: s.url_resolved, audio: true })));
@@ -372,26 +321,31 @@
           fetch("https://iptv-org.github.io/iptv/categories/movies.m3u").catch(() => null),
           fetch("https://iptv-org.github.io/iptv/categories/series.m3u").catch(() => null)
         ]);
-        const m1 = r1 && r1.ok ? parseM3U(await r1.text(), "MOV") : [];
-        const m2 = r2 && r2.ok ? parseM3U(await r2.text(), "SER") : [];
-        list = dedupe([...m1, ...m2]);
+        list = dedupe([
+          ...(r1 && r1.ok ? parseM3U(await r1.text(), "MOV") : []),
+          ...(r2 && r2.ok ? parseM3U(await r2.text(), "SER") : [])
+        ]);
       } else if (cat === "telenovelas") {
         const [r1, r2] = await Promise.all([
           fetch("https://iptv-org.github.io/iptv/categories/series.m3u").catch(() => null),
           fetch("https://iptv-org.github.io/iptv/countries/mx.m3u").catch(() => null)
         ]);
-        const s1 = r1 && r1.ok ? parseM3U(await r1.text(), "NOV") : [];
-        const s2 = r2 && r2.ok ? parseM3U(await r2.text(), "MX") : [];
-        list = dedupe([...s1, ...s2].filter(x => /novela|telenovela|drama|serie|tv|canal/i.test(x.name)));
+        list = dedupe([
+          ...(r1 && r1.ok ? parseM3U(await r1.text(), "NOV") : []),
+          ...(r2 && r2.ok ? parseM3U(await r2.text(), "MX") : [])
+        ].filter(x => /novela|telenovela|drama|serie|tv|canal/i.test(x.name)));
       } else if (cat === "cartoons") {
         const [r1, r2, md] = await Promise.all([
           fetch("https://iptv-org.github.io/iptv/categories/kids.m3u").catch(() => null),
           fetch("https://iptv-org.github.io/iptv/categories/animation.m3u").catch(() => null),
           fetchMangaDex()
         ]);
-        const k = r1 && r1.ok ? parseM3U(await r1.text(), "KIDS") : [];
-        const a = r2 && r2.ok ? parseM3U(await r2.text(), "ANIME") : [];
-        list = dedupe([...k, ...a, ...MANGA_SOURCES, ...md]);
+        list = dedupe([
+          ...(r1 && r1.ok ? parseM3U(await r1.text(), "KIDS") : []),
+          ...(r2 && r2.ok ? parseM3U(await r2.text(), "ANIME") : []),
+          ...MANGA_SOURCES,
+          ...md
+        ]);
       } else if (cat === "sports") {
         const r = await fetch("https://iptv-org.github.io/iptv/categories/sports.m3u").catch(() => null);
         list = r && r.ok ? dedupe(parseM3U(await r.text(), "DEP")) : [];
@@ -428,22 +382,62 @@
       if (isLocked() && cat !== "ads") { document.getElementById("memberModal").classList.add("open"); return; }
       idx = i;
       document.getElementById("nowTitle").textContent = item.name;
-      document.getElementById("extLink").href = item.url;
       if (hls) { hls.destroy(); hls = null; }
-      if (item.ext) { video.pause(); audio.pause(); render(); return; }
+
+      if (item.ext) {
+        video.pause(); audio.pause();
+        streamStatus.textContent = "Este canal no permite reproducción directa aquí; se abrió en una pestaña nueva.";
+        window.open(item.url, "_blank", "noopener");
+        render();
+        return;
+      }
+
+      streamStatus.textContent = "Conectando señal...";
       if (item.audio || cat === "radio") {
         video.style.display = "none"; video.pause();
-        audio.style.display = "block"; audio.src = item.url; audio.play().catch(() => {});
+        audio.style.display = "block"; audio.src = item.url;
+        audio.play().then(() => { streamStatus.textContent = "Reproduciendo audio."; }).catch(() => { streamStatus.textContent = "Señal de radio no disponible o bloqueada."; });
       } else {
         audio.style.display = "none"; audio.pause();
         video.style.display = "block";
         if (item.url.includes(".m3u8") && window.Hls && Hls.isSupported()) {
-          hls = new Hls(); hls.loadSource(item.url); hls.attachMedia(video);
-          hls.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {}));
-        } else { video.src = item.url; video.play().catch(() => {}); }
+          hls = new Hls();
+          hls.loadSource(item.url);
+          hls.attachMedia(video);
+          hls.on(Hls.Events.MANIFEST_PARSED, () => {
+            video.play().catch(() => {});
+            streamStatus.textContent = "Reproduciendo transmisión.";
+          });
+          hls.on(Hls.Events.ERROR, (_, data) => {
+            if (data.fatal) streamStatus.textContent = "Canal caído o bloqueado por origen. Probá Anterior/Siguiente.";
+          });
+        } else {
+          video.src = item.url;
+          video.play().then(() => { streamStatus.textContent = "Reproduciendo transmisión."; }).catch(() => { streamStatus.textContent = "Canal caído o no compatible en este navegador."; });
+        }
       }
       render();
     }
+
+    document.getElementById("castBtn").onclick = async () => {
+      try {
+        if (video.remote && typeof video.remote.prompt === "function") {
+          await video.remote.prompt();
+          return;
+        }
+        if (document.pictureInPictureEnabled && video.readyState >= 2) {
+          await video.requestPictureInPicture();
+          return;
+        }
+      } catch {}
+      streamStatus.textContent = "Usá el Cast del navegador (Chrome/Edge: menú ⋮ → Transmitir) o duplicá pantalla en tu TV.";
+    };
+
+    document.querySelectorAll(".tab").forEach(b => b.onclick = () => load(b.dataset.cat));
+    document.getElementById("prevBtn").onclick = () => { const items = filtered(); if (items.length) { const n = (idx - 1 + items.length) % items.length; play(items[n], n); } };
+    document.getElementById("nextBtn").onclick = () => { const items = filtered(); if (items.length) { const n = (idx + 1) % items.length; play(items[n], n); } };
+    document.getElementById("langSelect").onchange = e => { lang = e.target.value; localStorage.setItem("vixi_lang", lang); };
+    q.oninput = render; country.onchange = render;
 
     document.getElementById("addAdBtn").onclick = () => {
       const name = document.getElementById("adTitle").value.trim();
@@ -458,16 +452,15 @@
       if (cat === "ads") { list = ads; render(); }
     };
 
-    document.querySelectorAll(".tab").forEach(b => b.onclick = () => load(b.dataset.cat));
-    document.getElementById("nextBtn").onclick = () => { const items = filtered(); if (items.length) { const n = (idx + 1) % items.length; play(items[n], n); } };
-    document.getElementById("langSelect").onchange = e => { lang = e.target.value; localStorage.setItem("vixi_lang", lang); if (aiMode !== "off") setupAITranslator(); };
-    document.getElementById("aiMode").onchange = e => { aiMode = e.target.value; localStorage.setItem("vixi_ai_mode", aiMode); setupAITranslator(); };
-    q.oninput = render; country.onchange = render;
-
     const modal = document.getElementById("memberModal");
     document.getElementById("memberBtn").onclick = () => { updateLockUI(); modal.classList.add("open"); };
     document.getElementById("unlockOpenBtn").onclick = () => { updateLockUI(); modal.classList.add("open"); };
     document.getElementById("closeModal").onclick = () => modal.classList.remove("open");
+
+    const apkModal = document.getElementById("apkModal");
+    document.getElementById("apkDownloadLink").href = APK_URL;
+    document.getElementById("apkBtn").onclick = () => apkModal.classList.add("open");
+    document.getElementById("closeApkModal").onclick = () => apkModal.classList.remove("open");
 
     document.getElementById("saveMember").onclick = () => {
       const name = document.getElementById("mName").value.trim();
@@ -488,9 +481,7 @@
     };
 
     document.getElementById("langSelect").value = lang;
-    document.getElementById("aiMode").value = aiMode;
     updateLockUI();
-    setupAITranslator();
     load("argentina");
   </script>
 </body>
