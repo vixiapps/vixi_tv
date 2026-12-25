@@ -11,6 +11,8 @@
     * { box-sizing: border-box; }
     body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #070d1a; color: #f8fafc; }
     .app { display: grid; grid-template-columns: 230px 1fr; min-height: 100vh; }
+    .app.theater aside, .app.theater .grid, .app.theater .filter-bar, .app.theater .ad-panel { display: none; }
+    .app.theater { grid-template-columns: 1fr; }
     aside { background: #0a1224; border-right: 1px solid #1e293b; padding: 14px 10px; display: flex; flex-direction: column; gap: 7px; overflow-y: auto; }
     .tab { width: 100%; text-align: left; padding: 10px 12px; border-radius: 10px; border: 1px solid #334155; background: linear-gradient(180deg, #1e293b, #0f172a); color: #f8fafc; font-weight: 800; cursor: pointer; box-shadow: 0 3px 0 #020617; font-size: 0.9rem; }
     .tab.active { background: linear-gradient(180deg, #0284c7, #0369a1); border-color: #7dd3fc; transform: translateY(1px); box-shadow: 0 2px 0 #082f49; }
@@ -33,9 +35,15 @@
     .btn-primary { background: linear-gradient(180deg, #0284c7, #0369a1); border-color: #7dd3fc; }
     .btn-gold { background: linear-gradient(180deg, #f59e0b, #d97706); border-color: #fde68a; color: #0f172a; }
     .btn-apk { background: linear-gradient(180deg, #059669, #047857); border-color: #6ee7b7; color: #ecfdf5; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 9px; }
-    .card { padding: 11px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; cursor: pointer; display: flex; flex-direction: column; gap: 4px; }
+    .badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; background: #0f172a; border: 1px solid #334155; color: #38bdf8; }
+    .badge.live { border-color: #22c55e; color: #86efac; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 9px; }
+    .card { padding: 11px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; cursor: pointer; display: flex; flex-direction: column; gap: 6px; }
     .card.active { border-color: #f59e0b; }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .fav-btn { background: transparent; border: none; color: #94a3b8; font-size: 1.05rem; cursor: pointer; padding: 0 2px; line-height: 1; }
+    .fav-btn.on { color: #fbbf24; }
+    .ad-thumb { width: 100%; height: 110px; object-fit: cover; border-radius: 7px; background: #020617; }
     .meta { font-size: 12px; color: #94a3b8; }
     .ad-panel { display: none; background: #0a1224; border: 1px solid #f59e0b; border-radius: 12px; padding: 16px; flex-direction: column; gap: 10px; }
     .ad-panel.show { display: flex; }
@@ -49,14 +57,19 @@
   </style>
 </head>
 <body>
-  <div class="app">
+  <div class="app" id="appRoot">
     <aside id="sideTabs">
       <button class="tab active" data-cat="argentina">🇦🇷 Argentina</button>
+      <button class="tab" data-cat="favorites">⭐ Favoritos</button>
       <button class="tab" data-cat="latam">🌎 Latam</button>
       <button class="tab" data-cat="america">🗺️ América</button>
       <button class="tab" data-cat="europe">🌍 Europa</button>
       <button class="tab" data-cat="asia">🌏 Asia</button>
       <button class="tab" data-cat="africa_oceania">🌐 África y Oceanía</button>
+      <button class="tab" data-cat="news">📰 Noticias 24/7</button>
+      <button class="tab" data-cat="music">🎵 Música en vivo</button>
+      <button class="tab" data-cat="docs">🌍 Documentales</button>
+      <button class="tab" data-cat="cams">📷 Cams en vivo</button>
       <button class="tab" data-cat="movies">🎬 Películas y Series</button>
       <button class="tab" data-cat="telenovelas">💃 Telenovelas</button>
       <button class="tab" data-cat="cartoons">🎨 Dibujos Animados</button>
@@ -100,6 +113,8 @@
             <option value="ar">🇪🇬 العربية</option>
             <option value="ko">🇰🇷 한국어</option>
           </select>
+          <button id="resumeBtn" class="btn" type="button" style="display:none;">Seguir viendo</button>
+          <button id="theaterBtn" class="btn" type="button">Modo cine</button>
           <button id="apkBtn" class="btn btn-apk" type="button">Descargar APK</button>
           <button id="memberBtn" class="btn btn-gold" type="button">Membresía</button>
         </div>
@@ -117,8 +132,10 @@
 
       <div class="bar">
         <strong id="nowTitle">Elegí un canal</strong>
+        <span id="formatBadge" class="badge">LISTO</span>
         <button id="prevBtn" class="btn" type="button">Anterior</button>
         <button id="nextBtn" class="btn btn-primary" type="button">Siguiente</button>
+        <button id="retryBtn" class="btn" type="button">Reintentar señal</button>
       </div>
       <div id="streamStatus" class="meta"></div>
 
@@ -138,7 +155,7 @@
         <div id="adMsg" class="meta"></div>
       </section>
 
-      <div class="bar">
+      <div class="bar filter-bar">
         <input id="q" type="search" placeholder="Buscar canal o país..." />
         <select id="country"><option value="">Todos</option></select>
         <span id="count" class="meta">0</span>
@@ -191,7 +208,7 @@
       </div>
       <div class="pay-box">
         Instalá la aplicación oficial de Vixi TV en tu dispositivo Android para acceder más rápido a todos los canales y radios.<br /><br />
-        En Android también podés agregarla desde el menú del navegador (<em>Instalar aplicación</em> / <em>Agregar a pantalla principal</em>).
+        En Android también podés agregarla desde el menú del navegador (<em>Instalar aplicación</em> / <em>Agregar a pantalla principal</em>). En PC/Windows usá la opción de instalar app del navegador.
       </div>
       <a id="apkDownloadLink" class="btn btn-apk" href="./vixi-tv.apk" download="vixi-tv.apk">Descargar vixi-tv.apk</a>
     </div>
@@ -207,6 +224,13 @@
       europe: ["es","pt","fr","it","de","gb","nl","be","ch","at","se","no","fi","dk","pl","ro","gr","ua","ru","tr"],
       asia: ["jp","kr","cn","tw","hk","in","th","vn","id","ph","my","sg","il","ae","sa"],
       africa_oceania: ["eg","ma","za","ng","ke","au","nz"]
+    };
+
+    const M3U_CATEGORIES = {
+      news: { urls: ["https://iptv-org.github.io/iptv/categories/news.m3u"], tag: "NOT" },
+      music: { urls: ["https://iptv-org.github.io/iptv/categories/music.m3u"], tag: "MUS" },
+      docs: { urls: ["https://iptv-org.github.io/iptv/categories/documentary.m3u", "https://iptv-org.github.io/iptv/categories/science.m3u"], tag: "DOC" },
+      cams: { urls: ["https://iptv-org.github.io/iptv/categories/travel.m3u", "https://iptv-org.github.io/iptv/categories/outdoor.m3u"], tag: "CAM" }
     };
 
     const AR_CHANNELS = [
@@ -225,12 +249,13 @@
     ];
 
     let lang = localStorage.getItem("vixi_lang") || "es";
-    let cat = "argentina", list = [], idx = -1, hls = null;
+    let cat = "argentina", list = [], idx = -1, currentItem = null, hls = null;
 
+    const appRoot = document.getElementById("appRoot");
     const video = document.getElementById("video"), audio = document.getElementById("audio"), grid = document.getElementById("grid");
     const q = document.getElementById("q"), country = document.getElementById("country");
     const lockOverlay = document.getElementById("lockOverlay"), adPanel = document.getElementById("adPanel");
-    const streamStatus = document.getElementById("streamStatus");
+    const streamStatus = document.getElementById("streamStatus"), formatBadge = document.getElementById("formatBadge");
 
     function dedupe(items) {
       const seen = new Set();
@@ -240,6 +265,39 @@
         seen.add(key);
         return true;
       });
+    }
+
+    function getFavs() {
+      try { return JSON.parse(localStorage.getItem("vixi_favs") || "[]"); } catch { return []; }
+    }
+    function isFav(item) {
+      const key = (item.url || item.name).toLowerCase().trim();
+      return getFavs().some(f => (f.url || f.name).toLowerCase().trim() === key);
+    }
+    function toggleFav(item) {
+      const favs = getFavs();
+      const key = (item.url || item.name).toLowerCase().trim();
+      const exists = favs.some(f => (f.url || f.name).toLowerCase().trim() === key);
+      const next = exists ? favs.filter(f => (f.url || f.name).toLowerCase().trim() !== key) : [item, ...favs];
+      localStorage.setItem("vixi_favs", JSON.stringify(next));
+      if (cat === "favorites") { list = next; }
+      render();
+    }
+
+    function saveLastChannel(item) {
+      try { localStorage.setItem("vixi_last", JSON.stringify(item)); } catch {}
+      updateResumeBtn();
+    }
+    function updateResumeBtn() {
+      const btn = document.getElementById("resumeBtn");
+      try {
+        const last = JSON.parse(localStorage.getItem("vixi_last") || "null");
+        if (last && last.url) {
+          btn.style.display = "inline-block";
+          btn.textContent = `Seguir: ${last.name.slice(0, 18)}`;
+          btn.onclick = () => play(last, -1);
+        } else btn.style.display = "none";
+      } catch { btn.style.display = "none"; }
     }
 
     function getAds() {
@@ -290,6 +348,14 @@
       return dedupe(results.flat());
     }
 
+    async function fetchCategoryList(cfg) {
+      const results = await Promise.all(cfg.urls.map(async u => {
+        const r = await fetch(u).catch(() => null);
+        return r && r.ok ? parseM3U(await r.text(), cfg.tag) : [];
+      }));
+      return dedupe(results.flat());
+    }
+
     async function fetchMangaDex() {
       try {
         const r = await fetch("https://api.mangadex.org/manga?limit=36&order[followedCount]=desc");
@@ -310,8 +376,10 @@
       grid.innerHTML = "<div class='meta'>Cargando...</div>";
 
       if (cat === "ads") list = getAds();
+      else if (cat === "favorites") list = getFavs();
       else if (cat === "argentina") list = dedupe([...AR_CHANNELS, ...(await fetchCountryList(["ar"]))]);
       else if (M3U_COUNTRIES[cat]) list = await fetchCountryList(M3U_COUNTRIES[cat]);
+      else if (M3U_CATEGORIES[cat]) list = await fetchCategoryList(M3U_CATEGORIES[cat]);
       else if (cat === "radio") {
         const r = await fetch("https://de1.api.radio-browser.info/json/stations/topvote/300").catch(() => null);
         const d = r && r.ok ? await r.json() : [];
@@ -366,13 +434,24 @@
       document.getElementById("count").textContent = `${items.length} canales`;
       grid.innerHTML = "";
       if (!items.length) {
-        grid.innerHTML = `<div class="meta">${cat === "ads" ? "Todavía no hay publicidades cargadas." : "Sin resultados."}</div>`;
+        grid.innerHTML = `<div class="meta">${cat === "ads" ? "Todavía no hay publicidades cargadas." : cat === "favorites" ? "Todavía no guardaste favoritos." : "Sin resultados."}</div>`;
         return;
       }
       items.forEach((item, i) => {
         const d = document.createElement("div");
         d.className = "card" + (i === idx ? " active" : "");
-        d.innerHTML = `<strong>${item.name.replace(/</g,"<")}</strong><span class="meta">${item.country || "INT"}</span>`;
+        const fav = isFav(item);
+        const daysLeft = item.expires ? Math.max(1, Math.ceil((item.expires - Date.now()) / (24 * 60 * 60 * 1000))) : null;
+        const thumb = (cat === "ads" && item.url && !item.url.includes(".m3u8")) ? `<video class="ad-thumb" src="${item.url}" muted preload="metadata"></video>` : "";
+        d.innerHTML = `
+          ${thumb}
+          <div class="card-top">
+            <strong>${item.name.replace(/</g,"<")}</strong>
+            <button class="fav-btn ${fav ? "on" : ""}" type="button" title="Favorito">${fav ? "★" : "☆"}</button>
+          </div>
+          <span class="meta">${item.country || "INT"}${daysLeft ? ` · ${daysLeft}d restantes` : ""}</span>
+        `;
+        d.querySelector(".fav-btn").onclick = e => { e.stopPropagation(); toggleFav(item); };
         d.onclick = () => play(item, i);
         grid.appendChild(d);
       });
@@ -381,11 +460,15 @@
     function play(item, i) {
       if (isLocked() && cat !== "ads") { document.getElementById("memberModal").classList.add("open"); return; }
       idx = i;
+      currentItem = item;
+      saveLastChannel(item);
       document.getElementById("nowTitle").textContent = item.name;
       if (hls) { hls.destroy(); hls = null; }
 
       if (item.ext) {
         video.pause(); audio.pause();
+        formatBadge.className = "badge";
+        formatBadge.textContent = "WEB";
         streamStatus.textContent = "Este canal no permite reproducción directa aquí; se abrió en una pestaña nueva.";
         window.open(item.url, "_blank", "noopener");
         render();
@@ -394,13 +477,18 @@
 
       streamStatus.textContent = "Conectando señal...";
       if (item.audio || cat === "radio") {
+        formatBadge.className = "badge live";
+        formatBadge.textContent = "AUDIO";
         video.style.display = "none"; video.pause();
         audio.style.display = "block"; audio.src = item.url;
         audio.play().then(() => { streamStatus.textContent = "Reproduciendo audio."; }).catch(() => { streamStatus.textContent = "Señal de radio no disponible o bloqueada."; });
       } else {
         audio.style.display = "none"; audio.pause();
         video.style.display = "block";
-        if (item.url.includes(".m3u8") && window.Hls && Hls.isSupported()) {
+        const isHls = item.url.includes(".m3u8");
+        formatBadge.className = "badge live";
+        formatBadge.textContent = isHls ? "HLS" : "VIDEO";
+        if (isHls && window.Hls && Hls.isSupported()) {
           hls = new Hls();
           hls.loadSource(item.url);
           hls.attachMedia(video);
@@ -409,7 +497,7 @@
             streamStatus.textContent = "Reproduciendo transmisión.";
           });
           hls.on(Hls.Events.ERROR, (_, data) => {
-            if (data.fatal) streamStatus.textContent = "Canal caído o bloqueado por origen. Probá Anterior/Siguiente.";
+            if (data.fatal) streamStatus.textContent = "Canal caído o bloqueado por origen. Probá Reintentar o Siguiente.";
           });
         } else {
           video.src = item.url;
@@ -422,6 +510,17 @@
     document.querySelectorAll(".tab").forEach(b => b.onclick = () => load(b.dataset.cat));
     document.getElementById("prevBtn").onclick = () => { const items = filtered(); if (items.length) { const n = (idx - 1 + items.length) % items.length; play(items[n], n); } };
     document.getElementById("nextBtn").onclick = () => { const items = filtered(); if (items.length) { const n = (idx + 1) % items.length; play(items[n], n); } };
+    document.getElementById("retryBtn").onclick = () => { if (currentItem) play(currentItem, idx); };
+    document.getElementById("theaterBtn").onclick = () => {
+      const on = appRoot.classList.toggle("theater");
+      document.getElementById("theaterBtn").textContent = on ? "Salir de cine" : "Modo cine";
+    };
+    document.addEventListener("keydown", e => {
+      if (["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement?.tagName)) return;
+      if (e.key === "ArrowLeft") document.getElementById("prevBtn").click();
+      if (e.key === "ArrowRight") document.getElementById("nextBtn").click();
+      if (e.key.toLowerCase() === "m") { video.muted = !video.muted; audio.muted = video.muted; }
+    });
     document.getElementById("langSelect").onchange = e => { lang = e.target.value; localStorage.setItem("vixi_lang", lang); };
     q.oninput = render; country.onchange = render;
 
@@ -468,6 +567,7 @@
 
     document.getElementById("langSelect").value = lang;
     updateLockUI();
+    updateResumeBtn();
     load("argentina");
   </script>
 </body>
