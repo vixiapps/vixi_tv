@@ -3,98 +3,77 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Vixi TV — Reproductor 3D Global</title>
+    <title>Vixi TV — 3D Global</title>
     <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
     <style>
       :root {
-        --bg: #050914;
-        --panel: #0d1526;
-        --panel-2: #15213a;
-        --border: #243556;
+        --bg: #040711;
+        --panel: #0b1222;
+        --panel-2: #121d36;
+        --border: #23365e;
         --text: #f8fafc;
         --muted: #94a3b8;
         --blue: #0ea5e9;
         --blue-2: #2563eb;
-        --amber: #b45309;
-        --green: #16a34a;
+        --amber: #d97706;
       }
       * { box-sizing: border-box; }
       body {
         margin: 0;
         font-family: system-ui, -apple-system, sans-serif;
-        background: radial-gradient(circle at 50% -10%, #102447 0%, var(--bg) 60%);
+        background:
+          radial-gradient(circle at 20% 0%, rgba(37, 99, 235, 0.25), transparent 45%),
+          radial-gradient(circle at 80% 10%, rgba(14, 165, 233, 0.18), transparent 45%),
+          var(--bg);
         color: var(--text);
         min-height: 100vh;
-        padding-bottom: 84px;
+        padding-bottom: 86px;
+        overflow-x: hidden;
       }
-      .app-shell {
-        max-width: 960px;
+      .shell {
+        max-width: 1020px;
         margin: 12px auto;
         padding: 0 12px;
         display: grid;
-        gap: 14px;
+        gap: 16px;
+        perspective: 1400px;
       }
-      .top-card {
-        background: var(--panel);
+      .glass {
+        background: linear-gradient(160deg, rgba(18, 29, 54, 0.92), rgba(11, 18, 34, 0.96));
         border: 1px solid var(--border);
         border-radius: 24px;
-        padding: 16px;
-        display: grid;
-        gap: 12px;
-        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
       }
-      .brand-row {
+      header.glass {
+        padding: 12px 16px;
         display: flex;
         align-items: center;
-        gap: 12px;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
       }
-      .brand-row img {
-        width: 52px;
-        height: 52px;
+      .brand { display: flex; align-items: center; gap: 12px; }
+      .brand img {
+        width: 48px;
+        height: 48px;
         border-radius: 16px;
         object-fit: cover;
-        border: 1px solid var(--border);
+        border: 1px solid rgba(125, 211, 252, 0.35);
+        box-shadow: 0 10px 24px rgba(14, 165, 233, 0.25);
       }
-      .brand-row h1 { margin: 0; font-size: 1.45rem; }
-      .brand-row h1 span { color: var(--blue); }
-      .sub-pill {
-        font-size: 0.72rem;
-        letter-spacing: 0.14em;
-        color: #7dd3fc;
-        font-weight: 700;
-        margin-top: 2px;
-      }
-      .controls-row {
-        display: flex;
-        gap: 8px;
-        flex-wrap: wrap;
-        align-items: center;
-      }
-      select, input[type="search"], input[type="url"], input[type="text"], input[type="email"] {
-        background: var(--bg);
+      .brand h1 { margin: 0; font-size: 1.35rem; }
+      .brand h1 span { color: var(--blue); }
+      .sub { font-size: 0.7rem; letter-spacing: 0.16em; color: #7dd3fc; font-weight: 800; }
+      .top-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+      select {
+        background: var(--panel-2);
         color: var(--text);
         border: 1px solid var(--border);
         border-radius: 999px;
         padding: 9px 14px;
-        font-size: 0.9rem;
+        font-weight: 700;
+        cursor: pointer;
       }
-      .search-box { width: 100%; border-radius: 16px; padding: 12px 16px; }
-      .player-box {
-        background: var(--panel);
-        border: 1px solid var(--border);
-        border-radius: 22px;
-        overflow: hidden;
-        transform: perspective(1000px) rotateX(1.5deg);
-      }
-      video { width: 100%; aspect-ratio: 16 / 9; display: block; background: #000; }
-      .player-tools {
-        padding: 12px 14px;
-        display: grid;
-        gap: 10px;
-        background: var(--panel);
-        border-top: 1px solid var(--border);
-      }
-      .tool-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
       .btn {
         border: 1px solid var(--border);
         background: var(--panel-2);
@@ -102,28 +81,36 @@
         border-radius: 999px;
         padding: 9px 14px;
         font-weight: 700;
-        font-size: 0.85rem;
+        font-size: 0.84rem;
         cursor: pointer;
+        transition: transform 0.18s ease, box-shadow 0.18s ease;
       }
+      .btn:hover { transform: translateY(-2px); }
       .btn.active, .btn.primary {
-        background: linear-gradient(90deg, var(--blue), var(--blue-2));
+        background: linear-gradient(135deg, var(--blue), var(--blue-2));
         border-color: transparent;
         color: #fff;
+        box-shadow: 0 10px 24px rgba(37, 99, 235, 0.38);
       }
-      .btn.amber { background: rgba(180, 83, 9, 0.25); border-color: #f59e0b; color: #fde68a; }
-      .vol-wrap { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 170px; }
-      .vol-wrap input { flex: 1; accent-color: var(--blue); }
-      .url-row { display: flex; gap: 8px; flex-wrap: wrap; }
-      .url-row input { flex: 1; min-width: 210px; border-radius: 14px; }
-      .promo-card {
-        border-radius: 22px;
-        padding: 18px;
-        border: 1px solid rgba(245, 158, 11, 0.55);
-        background: linear-gradient(160deg, rgba(120, 53, 15, 0.35), var(--panel));
-        display: grid;
+      .btn.amber { background: rgba(217, 119, 6, 0.22); border-color: #f59e0b; color: #fde68a; }
+
+      /* Visor 3D */
+      .stage-3d {
+        overflow: hidden;
+        transform-style: preserve-3d;
+        transition: transform 0.15s ease-out;
+      }
+      video { width: 100%; aspect-ratio: 16 / 9; display: block; background: #000; }
+      .player-bar {
+        padding: 12px 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
         gap: 10px;
+        flex-wrap: wrap;
+        border-top: 1px solid var(--border);
       }
-      .badge-live {
+      .live-pill {
         display: inline-flex;
         align-items: center;
         gap: 6px;
@@ -133,40 +120,69 @@
         font-weight: 800;
         padding: 4px 10px;
         border-radius: 999px;
-        width: fit-content;
       }
-      .cat-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-      .cards-grid {
+      .audio-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .audio-wrap input[type="range"] { width: 110px; accent-color: var(--blue); }
+
+      /* Catálogo arriba */
+      .catalog-section { padding: 16px; display: grid; gap: 14px; }
+      .cat-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+      .grid-3d {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-        gap: 12px;
+        grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+        gap: 14px;
       }
-      .media-card {
-        border-radius: 20px;
-        overflow: hidden;
-        border: 1px solid var(--border);
-        background: var(--panel);
-        cursor: pointer;
+      .card-3d {
+        position: relative;
         text-align: left;
+        padding: 0;
+        border: 1px solid var(--border);
+        border-radius: 22px;
+        overflow: hidden;
+        background: var(--panel);
         color: var(--text);
-        display: grid;
-        transition: transform 0.18s ease, border-color 0.18s ease;
+        cursor: pointer;
+        transform-style: preserve-3d;
+        transition: transform 0.16s ease-out, border-color 0.2s ease, box-shadow 0.2s ease;
+        box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
       }
-      .media-card:hover { transform: translateY(-3px); border-color: var(--blue); }
+      .card-3d::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at var(--mx, 50%) var(--my, 20%), rgba(255, 255, 255, 0.18), transparent 55%);
+        pointer-events: none;
+      }
+      .card-3d.active, .card-3d:hover {
+        border-color: #38bdf8;
+        box-shadow: 0 22px 46px rgba(14, 165, 233, 0.25);
+      }
       .thumb {
         padding: 18px;
-        min-height: 112px;
+        min-height: 116px;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
-        background: linear-gradient(135deg, #1d4ed8, #0f172a);
+        background: linear-gradient(135deg, #1d4ed8, #090d16);
       }
-      .thumb.news { background: linear-gradient(135deg, #0f766e, #0f172a); }
-      .thumb.cinema { background: linear-gradient(135deg, #7c2d12, #1e1b4b); }
-      .thumb.kids { background: linear-gradient(135deg, #4338ca, #0f172a); }
-      .thumb.radio { background: linear-gradient(135deg, #9a3412, #111827); }
-      .media-body { padding: 12px 14px; display: grid; gap: 4px; }
-      .media-body small { color: var(--muted); }
+      .thumb.cinema { background: linear-gradient(135deg, #9a3412, #1e1b4b); }
+      .thumb.kids { background: linear-gradient(135deg, #4f46e5, #090d16); }
+      .thumb.news { background: linear-gradient(135deg, #0f766e, #090d16); }
+      .thumb.radio { background: linear-gradient(135deg, #b45309, #090d16); }
+      .card-body { padding: 12px 14px; display: grid; gap: 4px; }
+      .card-body small { color: var(--muted); }
+
+      /* Publicidad abajo */
+      .promo-bottom {
+        padding: 18px;
+        border-color: rgba(245, 158, 11, 0.55);
+        background: linear-gradient(155deg, rgba(120, 53, 15, 0.35), rgba(11, 18, 34, 0.96));
+        display: grid;
+        gap: 10px;
+      }
+
+      /* Barra inferior */
       .bottom-nav {
         position: fixed;
         left: 50%;
@@ -174,7 +190,7 @@
         transform: translateX(-50%);
         width: calc(100% - 20px);
         max-width: 640px;
-        background: rgba(13, 21, 38, 0.96);
+        background: rgba(11, 18, 34, 0.96);
         border: 1px solid var(--border);
         border-radius: 24px;
         display: grid;
@@ -197,6 +213,8 @@
         cursor: pointer;
       }
       .nav-btn.active { background: var(--panel-2); color: #fff; }
+
+      /* Modal */
       .modal-bg {
         position: fixed;
         inset: 0;
@@ -212,12 +230,17 @@
         max-width: 560px;
         max-height: 90vh;
         overflow-y: auto;
-        background: var(--panel);
-        border: 1px solid var(--border);
-        border-radius: 22px;
         padding: 18px;
         display: grid;
         gap: 12px;
+      }
+      .modal input {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: var(--bg);
+        color: var(--text);
       }
       .pay-box {
         background: var(--bg);
@@ -234,17 +257,16 @@
     </style>
   </head>
   <body>
-    <div class="app-shell">
-      <section class="top-card">
-        <div class="brand-row">
+    <div class="shell">
+      <header class="glass">
+        <div class="brand">
           <img src="./logo.jpeg" alt="Vixi TV" />
           <div>
             <h1>Vixi <span>TV</span></h1>
-            <div class="sub-pill">GLOBAL • LIBRE • 3D</div>
+            <div class="sub">MOTOR 3D • GLOBAL</div>
           </div>
         </div>
-
-        <div class="controls-row">
+        <div class="top-actions">
           <select id="langSelect" aria-label="Idioma">
             <option value="es">🇦🇷 ES</option>
             <option value="en">🇺🇸 EN</option>
@@ -261,69 +283,58 @@
           <button id="installBtn" class="btn" type="button">⬇️ Bajar app</button>
           <button id="openMemberBtn" class="btn amber" type="button">💳 Membresía</button>
         </div>
+      </header>
 
-        <input id="searchInput" class="search-box" type="search" placeholder="Buscar canal, película, dibujito o radio..." />
-      </section>
-
-      <section class="player-box">
+      <section id="stage3d" class="glass stage-3d">
         <video id="video" controls autoplay playsinline></video>
-        <div class="player-tools">
-          <div class="tool-row">
-            <span class="badge-live">● EN VIVO</span>
-            <strong id="nowPlaying" style="font-size:0.9rem;">Seleccioná un canal o película</strong>
+        <div class="player-bar">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <span class="live-pill">● EN VIVO</span>
+            <strong id="nowTitle">Cargando...</strong>
+            <span id="nowNote" style="font-size:0.82rem;color:var(--muted);"></span>
           </div>
-          <div class="tool-row">
-            <button id="pauseBtn" class="btn primary" type="button">⏸ Pausa</button>
-            <button id="subBtn" class="btn" type="button">💬 Subtítulos IA: OFF</button>
-            <button id="voiceBtn" class="btn" type="button">🎙️ Voz IA: OFF</button>
-            <div class="vol-wrap">
-              <button id="muteBtn" class="btn" type="button">🔊</button>
-              <input id="volSlider" type="range" min="0" max="1" step="0.01" value="1" />
-              <span id="volLabel" style="font-size:0.8rem;color:var(--muted);min-width:38px;">100%</span>
-            </div>
+          <div class="audio-wrap">
+            <button id="muteBtn" class="btn" type="button">🔊</button>
+            <input id="volSlider" type="range" min="0" max="1" step="0.01" value="1" />
+            <span id="volLabel" style="font-size:0.8rem;color:var(--muted);min-width:38px;">100%</span>
             <button id="fsBtn" class="btn" type="button">⛶</button>
           </div>
-          <div class="url-row">
-            <input id="customUrl" type="url" placeholder="Pegá una URL real (.m3u8 / .mp4 / .mp3)..." />
-            <button id="testUrlBtn" class="btn primary" type="button">Probar URL</button>
-          </div>
-          <div id="playerNote" style="font-size:0.8rem;color:var(--muted);"></div>
         </div>
       </section>
 
-      <section class="promo-card">
-        <div class="badge-live" style="background:#b45309;">📢 ESPACIO DE PUBLICIDAD • MEMBRESÍA</div>
-        <strong style="font-size:1.1rem;">Publicá tu video / marca en Vixi TV</strong>
+      <section class="glass catalog-section">
+        <div class="cat-top">
+          <div id="tabs" class="tabs"></div>
+          <span id="countLabel" class="btn">0</span>
+        </div>
+        <div id="grid" class="grid-3d"></div>
+      </section>
+
+      <section class="glass promo-bottom">
+        <div class="live-pill" style="background:#b45309;">📢 PUBLICIDAD Y MARCAS</div>
+        <strong style="font-size:1.08rem;">Publicá tu marca o video en Vixi TV</strong>
         <span style="font-size:0.86rem;color:var(--muted);">
-          Los anunciantes con membresía pueden cargar aquí su enlace de video (.mp4/.m3u8) o su cuenta.
+          Espacio comercial al pie del catálogo. Activá tu membresía y cargá tu video de marca.
         </span>
-        <div class="tool-row">
-          <button id="openSponsorBtn" class="btn primary" type="button">Cargar video de marca</button>
-          <button id="openPayFromPromo" class="btn amber" type="button">Ver pagos (Lemon / GrabrFi)</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="openSponsorBtn" class="btn primary" type="button">Subir video de marca</button>
+          <button id="openPayBtn" class="btn amber" type="button">Datos de pago</button>
         </div>
-      </section>
-
-      <section class="top-card">
-        <div class="cat-head">
-          <div id="catPills" class="controls-row"></div>
-          <span id="countBadge" class="btn">0 título(s)</span>
-        </div>
-        <div id="catalogGrid" class="cards-grid"></div>
       </section>
     </div>
 
-    <nav class="bottom-nav" aria-label="Navegación principal">
+    <nav class="bottom-nav">
       <button class="nav-btn active" data-cat="Todos" type="button">🏠<span>Inicio</span></button>
       <button class="nav-btn" data-cat="Noticias" type="button">📡<span>Canales</span></button>
       <button class="nav-btn" data-cat="Dibujos" type="button">🧸<span>Dibujos</span></button>
       <button class="nav-btn" data-cat="Radios" type="button">📻<span>Radios</span></button>
-      <button class="nav-btn" id="navAccount" type="button">👤<span>Mi Cuenta</span></button>
+      <button class="nav-btn" id="navAccount" type="button">👤<span>Cuenta</span></button>
     </nav>
 
     <div id="memberModal" class="modal-bg" role="dialog" aria-modal="true">
-      <div class="modal">
-        <div class="cat-head">
-          <h2>Membresía, Cuenta y Videos de Marca</h2>
+      <div class="glass modal">
+        <div class="cat-top">
+          <h2 style="margin:0;">Membresía y Pagos</h2>
           <button id="closeModalBtn" class="btn" type="button">✕</button>
         </div>
         <form id="memberForm" style="display:grid;gap:8px;">
@@ -331,8 +342,8 @@
           <input id="mApellido" type="text" placeholder="Apellido" required />
           <input id="mEmail" type="email" placeholder="Correo electrónico" required />
           <input id="mDoc" type="text" placeholder="DNI / ID / Pasaporte" required />
-          <input id="mVideoUrl" type="url" placeholder="Opcional: URL de video de tu marca (.mp4 / .m3u8)" />
-          <button class="btn primary" type="submit">Guardar cuenta y publicar en mi sesión</button>
+          <input id="mVideoUrl" type="url" placeholder="URL de video de tu marca (.mp4 / .m3u8)" />
+          <button class="btn primary" type="submit">Guardar cuenta</button>
         </form>
         <div id="memberMsg" class="ok"></div>
 
@@ -363,149 +374,124 @@
     </div>
 
     <script>
-      const I18N = {
-        es: { search: "Buscar canal, película, dibujito o radio...", subOff: "💬 Subtítulos IA: OFF", subOn: "💬 Subtítulos IA: ON", voiceOff: "🎙️ Voz IA: OFF", voiceOn: "🎙️ Voz IA: ON", note: "Nota: el doblaje/traducción automática de audio en vivo requiere un servicio externo; acá se reproduce directo en la app." },
-        en: { search: "Search channel, movie, cartoon, or radio...", subOff: "💬 AI Subtitles: OFF", subOn: "💬 AI Subtitles: ON", voiceOff: "🎙️ AI Voice: OFF", voiceOn: "🎙️ AI Voice: ON", note: "Note: real-time dubbing of foreign streams requires an external service; playback stays inside the app." },
-        pt: { search: "Buscar canal, filme, desenho ou rádio...", subOff: "💬 Legendas IA: OFF", subOn: "💬 Legendas IA: ON", voiceOff: "🎙️ Voz IA: OFF", voiceOn: "🎙️ Voz IA: ON", note: "Nota: dublagem ao vivo exige serviço externo; a reprodução fica dentro do app." },
-        fr: { search: "Rechercher chaîne, film, dessin animé ou radio...", subOff: "💬 Sous-titres IA : OFF", subOn: "💬 Sous-titres IA : ON", voiceOff: "🎙️ Voix IA : OFF", voiceOn: "🎙️ Voix IA : ON", note: "Note : le doublage en direct nécessite un service externe ; lecture dans l'app." },
-        de: { search: "Sender, Film, Trickfilm oder Radio suchen...", subOff: "💬 KI-Untertitel: AUS", subOn: "💬 KI-Untertitel: AN", voiceOff: "🎙️ KI-Stimme: AUS", voiceOn: "🎙️ KI-Stimme: AN", note: "Hinweis: Live-Synchronisation braucht einen externen Dienst; Wiedergabe bleibt in der App." },
-        it: { search: "Cerca canale, film, cartone o radio...", subOff: "💬 Sottotitoli IA: OFF", subOn: "💬 Sottotitoli IA: ON", voiceOff: "🎙️ Voce IA: OFF", voiceOn: "🎙️ Voce IA: ON", note: "Nota: il doppiaggio live richiede un servizio esterno; riproduzione nell'app." },
-        ru: { search: "Поиск канала, фильма, мультфильма или радио...", subOff: "💬 Субтитры ИИ: ВЫКЛ", subOn: "💬 Субтитры ИИ: ВКЛ", voiceOff: "🎙️ Голос ИИ: ВЫКЛ", voiceOn: "🎙️ Голос ИИ: ВКЛ", note: "Примечание: живой перевод аудио требует внешнего сервиса; плеер внутри приложения." },
-        zh: { search: "搜索频道、电影、动画或广播...", subOff: "💬 AI字幕：关", subOn: "💬 AI字幕：开", voiceOff: "🎙️ AI语音：关", voiceOn: "🎙️ AI语音：开", note: "提示：实时配音需外部服务，播放均在应用内完成。" },
-        id: { search: "Cari saluran, film, kartun, atau radio...", subOff: "💬 Subtitel AI: MATI", subOn: "💬 Subtitel AI: AKTIF", voiceOff: "🎙️ Suara AI: MATI", voiceOn: "🎙️ Suara AI: AKTIF", note: "Catatan: sulih suara langsung butuh layanan eksternal; pemutaran tetap di aplikasi." },
-        ja: { search: "チャンネル・映画・アニメ・ラジオを検索...", subOff: "💬 AI字幕: OFF", subOn: "💬 AI字幕: ON", voiceOff: "🎙️ AI音声: OFF", voiceOn: "🎙️ AI音声: ON", note: "注：リアルタイム吹き替えには外部サービスが必要です。" },
-        ar: { search: "ابحث عن قناة أو فيلم أو رسوم أو راديو...", subOff: "💬 ترجمة AI: إيقاف", subOn: "💬 ترجمة AI: تشغيل", voiceOff: "🎙️ صوت AI: إيقاف", voiceOn: "🎙️ صوت AI: تشغيل", note: "ملاحظة: الدبلجة الفورية تتطلب خدمة خارجية؛ التشغيل داخل التطبيق." }
-      };
-
-      const CATEGORIES = ["Todos", "Noticias", "Deportes", "Películas y Series", "Dibujos", "Arte y Cultura", "Radios"];
-
-      const CATALOG = [
+      const TABS = ["Todos", "Películas y Series", "Dibujos", "Deportes", "Noticias", "Arte y Cultura", "Radios"];
+      const ITEMS = [
+        { title: "Big Buck Bunny", cat: "Dibujos", region: "Global", theme: "kids", url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" },
+        { title: "Sintel", cat: "Películas y Series", region: "Global", theme: "cinema", url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4" },
+        { title: "Tears of Steel", cat: "Películas y Series", region: "Global", theme: "cinema", url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4" },
+        { title: "For Bigger Blazes", cat: "Deportes", region: "Demo", theme: "", url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4" },
+        { title: "Test HLS (Mux)", cat: "Arte y Cultura", region: "HLS", theme: "", url: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8" },
         { title: "DW Español", cat: "Noticias", region: "Alemania", theme: "news", url: "https://dwamdstream104.akamaized.net/hls/live/2015530/dwstream104/index.m3u8" },
-        { title: "Al Jazeera English", cat: "Noticias", region: "Global", theme: "news", url: "https://live-hls-web-aje.getaj.net/AJE/01.m3u8" },
-        { title: "NASA TV Public", cat: "Arte y Cultura", region: "EE. UU.", theme: "", url: "https://ntv1.akamaized.net/hls/live/2014075/NASA-NTV1-HLS/master.m3u8" },
-        { title: "Test HLS (Mux)", cat: "Arte y Cultura", region: "Demo", theme: "", url: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8" },
-        { title: "Sintel (Open Movie)", cat: "Películas y Series", region: "Blender", theme: "cinema", url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4" },
-        { title: "Tears of Steel", cat: "Películas y Series", region: "Blender", theme: "cinema", url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4" },
-        { title: "Big Buck Bunny", cat: "Dibujos", region: "Animación", theme: "kids", url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" },
         { title: "Radio Nacional AR", cat: "Radios", region: "Argentina", theme: "radio", url: "https://sa.mp3.icecast.magma.edge-access.net/sc_rad1" },
-        { title: "Cadena 3", cat: "Radios", region: "Argentina", theme: "radio", url: "https://playerservices.streamtheworld.com/api/livestream-redirect/CADENA3.mp3" },
-        { title: "Deportes (cargar link)", cat: "Deportes", region: "Global", theme: "", url: "" }
+        { title: "Cadena 3", cat: "Radios", region: "Argentina", theme: "radio", url: "https://playerservices.streamtheworld.com/api/livestream-redirect/CADENA3.mp3" }
       ];
 
-      let activeCat = "Todos";
-      let lang = "es";
-      let subOn = false;
-      let voiceOn = false;
+      let activeTab = "Todos";
       let hls = null;
-
       const video = document.getElementById("video");
-      const nowPlaying = document.getElementById("nowPlaying");
-      const playerNote = document.getElementById("playerNote");
-      const searchInput = document.getElementById("searchInput");
-      const catPills = document.getElementById("catPills");
-      const catalogGrid = document.getElementById("catalogGrid");
-      const countBadge = document.getElementById("countBadge");
+      const nowTitle = document.getElementById("nowTitle");
+      const nowNote = document.getElementById("nowNote");
+      const tabsEl = document.getElementById("tabs");
+      const gridEl = document.getElementById("grid");
+      const countLabel = document.getElementById("countLabel");
       const volSlider = document.getElementById("volSlider");
       const volLabel = document.getElementById("volLabel");
       const muteBtn = document.getElementById("muteBtn");
 
-      function loadSponsorIntoCatalog() {
-        const saved = JSON.parse(localStorage.getItem("vixi_member") || "{}");
-        if (saved.videoUrl && !CATALOG.some((x) => x.isSponsor)) {
-          CATALOG.unshift({
-            title: `${saved.nombre || "Marca"} — Spot`,
-            cat: "Arte y Cultura",
-            region: "Sponsor",
-            theme: "cinema",
-            url: saved.videoUrl,
-            isSponsor: true
-          });
+      function loadSponsor() {
+        const s = JSON.parse(localStorage.getItem("vixi_member") || "{}");
+        if (s.videoUrl && !ITEMS.some((x) => x.sponsor)) {
+          ITEMS.unshift({ title: `${s.nombre || "Marca"} • Spot`, cat: "Arte y Cultura", region: "Sponsor", theme: "cinema", url: s.videoUrl, sponsor: true });
         }
       }
 
-      function playMedia(url, title) {
-        if (!url) {
-          playerNote.textContent = `Sin enlace directo para "${title}". Pegá una URL arriba para probar.`;
-          return;
-        }
+      function playItem(item, fallbackIdx = 0) {
+        if (!item || !item.url) return;
         if (hls) { hls.destroy(); hls = null; }
-        nowPlaying.textContent = title;
-        playerNote.textContent = "Reproduciendo dentro de Vixi TV...";
-        if (url.includes(".m3u8") && Hls.isSupported()) {
+        nowTitle.textContent = item.title;
+        nowNote.textContent = "Cargando en app...";
+        const onFail = () => {
+          const next = ITEMS.find((x, i) => i > fallbackIdx && x.url && x.url.endsWith(".mp4"));
+          if (next) {
+            nowNote.textContent = "Stream bloqueado; pasando a respaldo...";
+            playItem(next, ITEMS.indexOf(next));
+          } else {
+            nowNote.textContent = "Sin señal disponible.";
+          }
+        };
+        if (item.url.includes(".m3u8") && Hls.isSupported()) {
           hls = new Hls();
-          hls.loadSource(url);
+          hls.loadSource(item.url);
           hls.attachMedia(video);
-          hls.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {}));
-          hls.on(Hls.Events.ERROR, (_, d) => {
-            if (d.fatal) playerNote.textContent = `No se pudo reproducir "${title}" (CORS, geo-bloqueo o enlace caído).`;
-          });
+          hls.on(Hls.Events.MANIFEST_PARSED, () => { video.play().catch(() => {}); nowNote.textContent = "En vivo"; });
+          hls.on(Hls.Events.ERROR, (_, d) => { if (d.fatal) onFail(); });
         } else {
-          video.src = url;
+          video.onerror = onFail;
+          video.src = item.url;
           video.play().catch(() => {});
+          nowNote.textContent = "Reproduciendo";
         }
       }
 
-      function applyLang() {
-        const d = I18N[lang] || I18N.es;
-        searchInput.placeholder = d.search;
-        document.getElementById("subBtn").textContent = subOn ? d.subOn : d.subOff;
-        document.getElementById("voiceBtn").textContent = voiceOn ? d.voiceOn : d.voiceOff;
-        playerNote.textContent = d.note;
-        renderCatalog();
+      function bindTilt(el, maxDeg = 6) {
+        el.addEventListener("pointermove", (e) => {
+          const r = el.getBoundingClientRect();
+          const px = (e.clientX - r.left) / r.width;
+          const py = (e.clientY - r.top) / r.height;
+          el.style.setProperty("--mx", `${(px * 100).toFixed(0)}%`);
+          el.style.setProperty("--my", `${(py * 100).toFixed(0)}%`);
+          el.style.transform = `rotateX(${((0.5 - py) * maxDeg).toFixed(2)}deg) rotateY(${((px - 0.5) * maxDeg).toFixed(2)}deg)`;
+        });
+        el.addEventListener("pointerleave", () => { el.style.transform = ""; });
       }
+      bindTilt(document.getElementById("stage3d"), 2.5);
 
-      function renderCats() {
-        catPills.innerHTML = "";
-        CATEGORIES.forEach((c) => {
+      function renderTabs() {
+        tabsEl.innerHTML = "";
+        TABS.forEach((t) => {
           const b = document.createElement("button");
           b.type = "button";
-          b.className = "btn" + (c === activeCat ? " active" : "");
-          b.textContent = c;
-          b.onclick = () => { activeCat = c; renderCats(); renderCatalog(); syncNav(); };
-          catPills.appendChild(b);
+          b.className = "btn" + (t === activeTab ? " active" : "");
+          b.textContent = t;
+          b.onclick = () => { activeTab = t; renderTabs(); renderGrid(); syncNav(); };
+          tabsEl.appendChild(b);
         });
       }
 
       function syncNav() {
         document.querySelectorAll(".nav-btn[data-cat]").forEach((btn) => {
-          btn.classList.toggle("active", btn.dataset.cat === activeCat);
+          btn.classList.toggle("active", btn.dataset.cat === activeTab);
         });
       }
 
-      function renderCatalog() {
-        const q = searchInput.value.trim().toLowerCase();
-        const items = CATALOG.filter((item) => {
-          const okCat = activeCat === "Todos" || item.cat === activeCat;
-          const okQ = !q || `${item.title} ${item.cat} ${item.region}`.toLowerCase().includes(q);
-          return okCat && okQ;
-        });
-        countBadge.textContent = `${items.length} título(s)`;
-        catalogGrid.innerHTML = "";
-        items.forEach((item) => {
+      function renderGrid() {
+        const list = ITEMS.filter((x) => activeTab === "Todos" || x.cat === activeTab);
+        countLabel.textContent = `${list.length} título(s)`;
+        gridEl.innerHTML = "";
+        list.forEach((item, idx) => {
           const card = document.createElement("button");
           card.type = "button";
-          card.className = "media-card";
+          card.className = "card-3d";
           card.innerHTML = `
             <div class="thumb ${item.theme}">
-              <span class="badge-live">${item.url ? "● DISPONIBLE" : "PENDIENTE"}</span>
+              <span class="live-pill">▶ VER</span>
               <strong>${item.region}</strong>
             </div>
-            <div class="media-body">
+            <div class="card-body">
               <strong>${item.title}</strong>
               <small>${item.cat}</small>
             </div>
           `;
-          card.onclick = () => playMedia(item.url, item.title);
-          catalogGrid.appendChild(card);
+          bindTilt(card, 9);
+          card.onclick = () => {
+            document.querySelectorAll(".card-3d").forEach((c) => c.classList.remove("active"));
+            card.classList.add("active");
+            playItem(item, idx);
+          };
+          gridEl.appendChild(card);
         });
       }
 
-      document.getElementById("pauseBtn").onclick = () => {
-        if (video.paused) { video.play().catch(() => {}); document.getElementById("pauseBtn").textContent = "⏸ Pausa"; }
-        else { video.pause(); document.getElementById("pauseBtn").textContent = "▶ Seguir"; }
-      };
-      document.getElementById("subBtn").onclick = () => { subOn = !subOn; applyLang(); };
-      document.getElementById("voiceBtn").onclick = () => { voiceOn = !voiceOn; applyLang(); };
       function syncAudio() {
         const pct = Math.round(video.volume * 100);
         volSlider.value = video.muted ? 0 : video.volume;
@@ -519,13 +505,10 @@
         if (document.fullscreenElement) document.exitFullscreen();
         else if (video.requestFullscreen) video.requestFullscreen();
       };
-      document.getElementById("testUrlBtn").onclick = () => playMedia(document.getElementById("customUrl").value.trim(), "URL personalizada");
-      document.getElementById("langSelect").onchange = (e) => { lang = e.target.value; applyLang(); };
-      searchInput.oninput = renderCatalog;
-      document.getElementById("installBtn").onclick = () => alert("Abrí el menú del navegador y elegí 'Agregar a pantalla principal' / 'Instalar app'.");
 
+      document.getElementById("installBtn").onclick = () => alert("Menú del navegador → 'Agregar a pantalla principal' / 'Instalar app'.");
       document.querySelectorAll(".nav-btn[data-cat]").forEach((btn) => {
-        btn.onclick = () => { activeCat = btn.dataset.cat; renderCats(); renderCatalog(); syncNav(); };
+        btn.onclick = () => { activeTab = btn.dataset.cat; renderTabs(); renderGrid(); syncNav(); };
       });
 
       const modal = document.getElementById("memberModal");
@@ -534,10 +517,9 @@
         if (s.nombre) { mNombre.value = s.nombre; mApellido.value = s.apellido || ""; mEmail.value = s.email || ""; mDoc.value = s.doc || ""; mVideoUrl.value = s.videoUrl || ""; }
         modal.classList.add("open");
       };
-      document.getElementById("openMemberBtn").onclick = openModal;
-      document.getElementById("openSponsorBtn").onclick = openModal;
-      document.getElementById("openPayFromPromo").onclick = openModal;
-      document.getElementById("navAccount").onclick = openModal;
+      ["openMemberBtn", "openSponsorBtn", "openPayBtn", "navAccount"].forEach((id) => {
+        document.getElementById(id).onclick = openModal;
+      });
       document.getElementById("closeModalBtn").onclick = () => modal.classList.remove("open");
       document.getElementById("memberForm").onsubmit = (e) => {
         e.preventDefault();
@@ -545,9 +527,9 @@
           nombre: mNombre.value.trim(), apellido: mApellido.value.trim(),
           email: mEmail.value.trim(), doc: mDoc.value.trim(), videoUrl: mVideoUrl.value.trim()
         }));
-        loadSponsorIntoCatalog();
-        renderCatalog();
-        document.getElementById("memberMsg").textContent = "Cuenta guardada en este navegador.";
+        loadSponsor();
+        renderGrid();
+        document.getElementById("memberMsg").textContent = "Guardado.";
       };
       document.querySelectorAll(".copy-btn").forEach((b) => {
         b.onclick = () => navigator.clipboard?.writeText(b.dataset.copy).then(() => {
@@ -555,10 +537,11 @@
         });
       });
 
-      loadSponsorIntoCatalog();
-      renderCats();
-      applyLang();
+      loadSponsor();
+      renderTabs();
+      renderGrid();
       syncAudio();
+      playItem(ITEMS[0], 0);
     </script>
   </body>
 </html>
