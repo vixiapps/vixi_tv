@@ -7,32 +7,33 @@
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
   <style>
     :root {
-      --bg: #060a12;
-      --panel: #0e1628;
-      --card: #15223b;
+      --bg: #050911;
+      --sidebar: #09101f;
+      --panel: #0f192d;
+      --card: #162440;
       --accent: #38bdf8;
+      --accent-dark: #0369a1;
       --live: #ef4444;
       --text: #f8fafc;
       --muted: #94a3b8;
     }
     * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; height: 100%; }
     body {
-      margin: 0;
-      font-family: system-ui, -apple-system, sans-serif;
-      background: radial-gradient(circle at top left, #16294a, var(--bg) 60%);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top left, #15284a, var(--bg) 60%);
       color: var(--text);
       min-height: 100vh;
     }
     .app {
       display: grid;
-      grid-template-columns: 230px 1fr;
+      grid-template-columns: 240px 1fr;
       min-height: 100vh;
     }
-    /* Solapas 3D lateral izquierda */
     aside {
-      background: #090f1d;
+      background: var(--sidebar);
       border-right: 1px solid rgba(255,255,255,0.08);
-      padding: 16px 12px;
+      padding: 16px 12px 24px;
       display: flex;
       flex-direction: column;
       gap: 9px;
@@ -41,26 +42,33 @@
       height: 100vh;
       overflow-y: auto;
     }
-    .brand { font-weight: 900; font-size: 1.2rem; padding: 4px 6px 10px; letter-spacing: 0.4px; }
+    .brand {
+      font-weight: 900;
+      font-size: 1.3rem;
+      padding: 4px 8px 12px;
+      letter-spacing: 0.5px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      margin-bottom: 4px;
+    }
     .brand span { color: var(--accent); }
     .tab-3d {
       appearance: none;
       width: 100%;
       text-align: left;
       border: 1px solid rgba(255,255,255,0.16);
-      background: linear-gradient(180deg, #1d3257, #0d182d);
+      background: linear-gradient(180deg, #1e345a, #0e1a30);
       color: var(--text);
-      padding: 11px 13px;
+      padding: 11px 14px;
       border-radius: 12px;
       font-weight: 800;
       font-size: 0.92rem;
       cursor: pointer;
-      box-shadow: 0 5px 0 #04070f, 0 10px 16px rgba(0,0,0,0.45);
-      transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.15s ease;
+      box-shadow: 0 5px 0 #04070f, 0 8px 16px rgba(0,0,0,0.45);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, border-color 0.15s ease;
     }
     .tab-3d:hover { transform: translateX(3px); border-color: var(--accent); }
     .tab-3d.active {
-      background: linear-gradient(180deg, #0284c7, #0369a1);
+      background: linear-gradient(180deg, #0284c7, var(--accent-dark));
       border-color: #7dd3fc;
       box-shadow: 0 2px 0 #082f49, 0 6px 14px rgba(2,132,199,0.5);
       transform: translateY(2px);
@@ -71,20 +79,29 @@
       .brand { width: 100%; }
       .tab-3d { width: auto; flex: 1 1 140px; text-align: center; }
     }
-
-    main { padding: 16px 18px 32px; display: flex; flex-direction: column; gap: 14px; }
-    .topbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
-    .filters { display: flex; gap: 8px; flex: 1; max-width: 540px; }
+    main {
+      padding: 16px 20px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .filters { display: flex; gap: 8px; flex: 1; max-width: 560px; }
     input, select {
       background: var(--card);
       color: var(--text);
-      border: 1px solid rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.16);
       border-radius: 10px;
       padding: 9px 12px;
       font-size: 0.92rem;
     }
     input { flex: 1; }
-
     .player-panel {
       background: var(--panel);
       border: 1px solid rgba(255,255,255,0.1);
@@ -92,31 +109,51 @@
       padding: 14px;
       box-shadow: 0 14px 30px rgba(0,0,0,0.45);
     }
-    video, audio { width: 100%; border-radius: 12px; background: #000; max-height: 410px; }
-    .now-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-top: 10px; }
-    .pill { background: var(--live); color: #fff; font-size: 0.72rem; font-weight: 900; padding: 3px 8px; border-radius: 999px; margin-right: 6px; }
+    video, audio {
+      width: 100%;
+      border-radius: 12px;
+      background: #000;
+      max-height: 430px;
+    }
+    .now-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 10px;
+    }
+    .pill {
+      background: var(--live);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 3px 8px;
+      border-radius: 999px;
+      margin-right: 6px;
+    }
     .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
     .btn {
       background: var(--card);
       color: var(--text);
       border: 1px solid rgba(255,255,255,0.16);
       border-radius: 10px;
-      padding: 7px 12px;
+      padding: 8px 13px;
       font-size: 0.85rem;
       font-weight: 700;
       cursor: pointer;
       text-decoration: none;
     }
+    .btn:hover { border-color: var(--accent); }
     .status { color: var(--muted); font-size: 0.85rem; margin-top: 8px; }
-
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
       gap: 10px;
     }
     .card {
-      background: linear-gradient(160deg, #1a2c4d, #0d1629);
-      border: 1px solid rgba(255,255,255,0.1);
+      background: linear-gradient(160deg, #1b2e52, #0e172a);
+      border: 1px solid rgba(255,255,255,0.12);
       border-radius: 13px;
       padding: 12px;
       cursor: pointer;
@@ -128,7 +165,10 @@
       transition: transform 0.1s ease, border-color 0.12s ease;
     }
     .card:hover { transform: translateY(-2px); border-color: var(--accent); }
-    .card.active { border-color: #f59e0b; box-shadow: 0 0 0 1px #f59e0b, 0 4px 0 #050912; }
+    .card.active {
+      border-color: #f59e0b;
+      box-shadow: 0 0 0 1px #f59e0b, 0 4px 0 #050912;
+    }
     .title { font-weight: 700; font-size: 0.92rem; line-height: 1.25; }
     .meta { font-size: 0.78rem; color: var(--muted); }
   </style>
@@ -139,13 +179,15 @@
       <div class="brand">VIXI <span>TV</span> · 3D</div>
       <button class="tab-3d active" data-tab="live">Canales en Vivo</button>
       <button class="tab-3d" data-tab="movies">Películas y Series</button>
-      <button class="tab-3d" data-tab="kids">Dibujos</button>
-      <button class="tab-3d" data-tab="sports">Deportes</button>
       <button class="tab-3d" data-tab="news">Noticias</button>
       <button class="tab-3d" data-tab="culture">Arte y Cultura</button>
-      <button class="tab-3d" data-tab="radio">Radios</button>
-      <button class="tab-3d" data-tab="manga">Manga</button>
+      <button class="tab-3d" data-tab="kids">Dibujos</button>
+      <button class="tab-3d" data-tab="sports">Deportes</button>
       <button class="tab-3d" data-tab="anime">Anime</button>
+      <button class="tab-3d" data-tab="manga">Manga</button>
+      <button class="tab-3d" data-tab="music">Música</button>
+      <button class="tab-3d" data-tab="docs">Documentales</button>
+      <button class="tab-3d" data-tab="radio">Radios</button>
     </aside>
 
     <main>
@@ -155,7 +197,7 @@
           <span id="countLabel" class="meta">Cargando...</span>
         </div>
         <div class="filters">
-          <input id="search" type="search" placeholder="Buscar canal, país, peli, anime..." />
+          <input id="search" type="search" placeholder="Buscar canal, país, película..." />
           <select id="countryFilter"><option value="">Todo el mundo</option></select>
         </div>
       </div>
@@ -164,11 +206,12 @@
         <video id="video" controls autoplay playsinline></video>
         <audio id="audio" controls style="display:none; margin-top:8px;"></audio>
         <div class="now-row">
-          <div><span class="pill">EN VIVO</span><strong id="nowTitle">Tocá cualquier canal o título</strong></div>
+          <div><span class="pill">EN VIVO</span><strong id="nowTitle">Elegí un canal de la lista</strong></div>
           <span id="nowMeta" class="meta"></span>
         </div>
         <div class="actions">
           <a id="openExternal" class="btn" href="#" target="_blank" rel="noopener">Abrir en pestaña</a>
+          <button id="copyBtn" class="btn" type="button">Copiar enlace</button>
           <button id="nextBtn" class="btn" type="button">Siguiente ▶</button>
         </div>
         <div id="status" class="status">Listo.</div>
@@ -184,18 +227,22 @@
 
     const M3U_SOURCES = {
       live: "https://iptv-org.github.io/iptv/index.m3u",
-      kids: "https://iptv-org.github.io/iptv/categories/kids.m3u",
-      sports: "https://iptv-org.github.io/iptv/categories/sports.m3u",
+      movies: "https://iptv-org.github.io/iptv/categories/movies.m3u",
       news: "https://iptv-org.github.io/iptv/categories/news.m3u",
       culture: "https://iptv-org.github.io/iptv/categories/culture.m3u",
-      anime: "https://iptv-org.github.io/iptv/categories/animation.m3u"
+      kids: "https://iptv-org.github.io/iptv/categories/kids.m3u",
+      sports: "https://iptv-org.github.io/iptv/categories/sports.m3u",
+      anime: "https://iptv-org.github.io/iptv/categories/animation.m3u",
+      music: "https://iptv-org.github.io/iptv/categories/music.m3u",
+      docs: "https://iptv-org.github.io/iptv/categories/documentary.m3u"
     };
 
-    const FALLBACK = {
+    const EXTRA_SOURCES = {
       manga: [
         { name: "MangaDex", country: "WEB", url: "https://mangadex.org", externalOnly: true },
+        { name: "WEBTOON", country: "WEB", url: "https://www.webtoons.com", externalOnly: true },
         { name: "ComicK", country: "WEB", url: "https://comick.io", externalOnly: true },
-        { name: "Webtoon", country: "WEB", url: "https://www.webtoons.com", externalOnly: true }
+        { name: "MANGA Plus (Shueisha)", country: "JP", url: "https://mangaplus.shueisha.co.jp", externalOnly: true }
       ]
     };
 
@@ -211,7 +258,7 @@
     const searchEl = document.getElementById("search");
     const countryEl = document.getElementById("countryFilter");
 
-    function parseM3U(text, limit = 800) {
+    function parseM3U(text, limit = 1000) {
       const lines = text.split(/\r?\n/);
       const out = [];
       let info = null;
@@ -245,25 +292,9 @@
       } catch { return []; }
     }
 
-    async function fetchArchiveMovies() {
-      try {
-        const q = encodeURIComponent('(collection:feature_films OR collection:moviesandfilms OR mediatype:movies) AND format:"MPEG4"');
-        const r = await fetch(`https://archive.org/advancedsearch.php?q=${q}&fl[]=identifier,title&rows=120&page=1&output=json`);
-        if (!r.ok) return [];
-        const j = await r.json();
-        const docs = j?.response?.docs || [];
-        return docs.map(d => ({
-          name: d.title || d.identifier,
-          country: "ARCHIVE",
-          url: `https://archive.org/details/${encodeURIComponent(d.identifier)}`,
-          externalOnly: true
-        }));
-      } catch { return []; }
-    }
-
     async function fetchRadios() {
       try {
-        const r = await fetch("https://de1.api.radio-browser.info/json/stations/topvote/250");
+        const r = await fetch("https://de1.api.radio-browser.info/json/stations/topvote/300");
         if (!r.ok) return [];
         const d = await r.json();
         return d.filter(s => s.url_resolved).map(s => ({
@@ -275,30 +306,47 @@
       } catch { return []; }
     }
 
+    async function fetchArchiveMovies() {
+      try {
+        const q = encodeURIComponent('(collection:feature_films OR collection:moviesandfilms) AND format:"MPEG4"');
+        const r = await fetch(`https://archive.org/advancedsearch.php?q=${q}&fl[]=identifier,title&rows=120&page=1&output=json`);
+        if (!r.ok) return [];
+        const j = await r.json();
+        return (j?.response?.docs || []).map(d => ({
+          name: d.title || d.identifier,
+          country: "ARCHIVE",
+          url: `https://archive.org/details/${encodeURIComponent(d.identifier)}`,
+          externalOnly: true
+        }));
+      } catch { return []; }
+    }
+
     async function loadTab(nextTab) {
       tab = nextTab;
+      currentIdx = -1;
       const btn = document.querySelector(`.tab-3d[data-tab="${tab}"]`);
       document.getElementById("sectionTitle").textContent = btn ? btn.textContent : tab;
-      statusEl.textContent = "Cargando grilla...";
+      statusEl.textContent = "Cargando lista mundial...";
       grid.innerHTML = "";
 
-      const db = await fetchSupabase(tab);
-      let list = [...db];
+      let list = await fetchSupabase(tab);
 
       if (tab === "radio") {
         list = list.concat(await fetchRadios());
-      } else if (tab === "movies") {
-        list = list.concat(await fetchArchiveMovies());
-        try {
-          const r = await fetch("https://iptv-org.github.io/iptv/categories/movies.m3u");
-          if (r.ok) list = list.concat(parseM3U(await r.text(), 300));
-        } catch {}
       } else if (tab === "manga") {
-        list = list.concat(FALLBACK.manga);
+        list = list.concat(EXTRA_SOURCES.manga);
+      } else if (tab === "movies") {
+        const [m3uRes, archRes] = await Promise.all([
+          fetch(M3U_SOURCES.movies).then(r => r.ok ? r.text() : "").catch(() => ""),
+          fetch("https://iptv-org.github.io/iptv/categories/series.m3u").then(r => r.ok ? r.text() : "").catch(() => "")
+        ]);
+        if (m3uRes) list = list.concat(parseM3U(m3uRes, 600));
+        if (archRes) list = list.concat(parseM3U(archRes, 400));
+        list = list.concat(await fetchArchiveMovies());
       } else if (M3U_SOURCES[tab]) {
         try {
           const r = await fetch(M3U_SOURCES[tab]);
-          if (r.ok) list = list.concat(parseM3U(await r.text(), 800));
+          if (r.ok) list = list.concat(parseM3U(await r.text(), 1000));
         } catch {}
       }
 
@@ -306,7 +354,7 @@
       const countries = [...new Set(items.map(i => (i.country || "").toUpperCase()).filter(Boolean))].sort();
       countryEl.innerHTML = `<option value="">Todo el mundo</option>` + countries.map(c => `<option value="${c}">${c}</option>`).join("");
       render();
-      statusEl.textContent = `${items.length} opciones cargadas. Tocá una para probar.`;
+      statusEl.textContent = `${items.length} canales/títulos cargados.`;
     }
 
     function filtered() {
@@ -318,7 +366,7 @@
 
     function render() {
       const list = filtered();
-      document.getElementById("countLabel").textContent = `${list.length} títulos / canales`;
+      document.getElementById("countLabel").textContent = `${list.length} opciones`;
       grid.innerHTML = "";
       list.forEach((item, i) => {
         const div = document.createElement("div");
@@ -334,24 +382,33 @@
       document.getElementById("nowTitle").textContent = item.name;
       document.getElementById("nowMeta").textContent = item.country || "INT";
       document.getElementById("openExternal").href = item.url;
+      document.getElementById("copyBtn").onclick = () => navigator.clipboard?.writeText(item.url);
+
       if (hls) { hls.destroy(); hls = null; }
 
       if (item.externalOnly) {
-        video.pause(); audio.pause();
-        statusEl.textContent = "Este título se abre mejor en 'Abrir en pestaña'.";
+        video.pause();
+        audio.pause();
+        statusEl.textContent = "Tocá 'Abrir en pestaña' para ver este título.";
         render();
         return;
       }
+
       if (item.isAudio || tab === "radio") {
-        video.style.display = "none"; video.pause();
-        audio.style.display = "block"; audio.src = item.url;
+        video.style.display = "none";
+        video.pause();
+        audio.style.display = "block";
+        audio.src = item.url;
         audio.play().catch(() => {});
         statusEl.textContent = "Reproduciendo radio...";
         render();
         return;
       }
-      audio.style.display = "none"; audio.pause();
+
+      audio.style.display = "none";
+      audio.pause();
       video.style.display = "block";
+
       if (item.url.includes(".m3u8") && window.Hls && Hls.isSupported()) {
         hls = new Hls();
         hls.loadSource(item.url);
@@ -363,7 +420,7 @@
       } else {
         video.src = item.url;
         video.play().catch(() => {
-          statusEl.textContent = "Si no arranca, probá 'Siguiente ▶' o 'Abrir en pestaña'.";
+          statusEl.textContent = "Si no arranca, tocá 'Siguiente ▶' o 'Abrir en pestaña'.";
         });
       }
       render();
@@ -380,12 +437,14 @@
       b.classList.add("active");
       loadTab(b.dataset.tab);
     });
+
     document.getElementById("nextBtn").addEventListener("click", () => {
       const list = filtered();
       if (!list.length) return;
       const n = (currentIdx + 1) % list.length;
       play(list[n], n);
     });
+
     searchEl.addEventListener("input", render);
     countryEl.addEventListener("change", render);
 
