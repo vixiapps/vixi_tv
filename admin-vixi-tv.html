@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vixi TV — Acceso Privado</title>
+  <meta name="robots" content="noindex,nofollow" />
+  <link rel="icon" type="image/jpeg" href="./logo.jpeg" />
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #070d1a; color: #f8fafc; }
+    .gate { min-height: 100vh; display: grid; place-items: center; padding: 18px; }
+    .gate-box { width: 100%; max-width: 390px; background: #0a1224; border: 1px solid #334155; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+    .wrap { max-width: 1220px; margin: 0 auto; padding: 18px; display: none; flex-direction: column; gap: 14px; }
+    .wrap.open { display: flex; }
+    .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; background: #0a1224; border: 1px solid #1e293b; border-radius: 12px; padding: 14px 16px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 1.15rem; }
+    .brand img { width: 38px; height: 38px; border-radius: 8px; object-fit: cover; border: 1px solid #38bdf8; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; }
+    .kpi { background: #0a1224; border: 1px solid #1e293b; border-radius: 12px; padding: 12px 14px; }
+    .kpi .lbl { font-size: 11px; text-transform: uppercase; color: #94a3b8; font-weight: 800; }
+    .kpi .val { font-size: 1.5rem; font-weight: 900; margin-top: 4px; color: #38bdf8; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tab { padding: 9px 14px; border-radius: 9px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; font-weight: 800; cursor: pointer; }
+    .tab.active { background: linear-gradient(180deg, #0284c7, #0369a1); border-color: #7dd3fc; }
+    .panel { display: none; background: #0a1224; border: 1px solid #1e293b; border-radius: 12px; padding: 14px; flex-direction: column; gap: 12px; }
+    .panel.show { display: flex; }
+    .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    input, select, textarea, .btn { padding: 9px 11px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; font-size: 0.9rem; font-family: inherit; }
+    input, textarea { flex: 1; min-width: 150px; }
+    textarea { width: 100%; min-height: 76px; }
+    .btn { font-weight: 800; cursor: pointer; text-decoration: none; }
+    .btn-primary { background: #0369a1; border-color: #7dd3fc; }
+    .btn-ok { background: #15803d; border-color: #86efac; }
+    .btn-warn { background: #a16207; border-color: #fde047; color: #fff; }
+    .btn-danger { background: #991b1b; border-color: #fca5a5; }
+    .btn-sm { padding: 5px 9px; font-size: 0.78rem; }
+    .card { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .card-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; margin-left: 6px; }
+    .pill.ok { background: #14532d; color: #86efac; }
+    .pill.exc { background: #713f12; color: #fde047; }
+    .pill.blk { background: #7f1d1d; color: #fca5a5; }
+    .meta { font-size: 12px; color: #94a3b8; line-height: 1.45; }
+    .err { color: #fca5a5; font-size: 12px; min-height: 16px; }
+    code { background: #1e293b; color: #7dd3fc; padding: 2px 6px; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <div class="gate" id="gate">
+    <form class="gate-box" id="loginForm" autocomplete="off">
+      <div class="brand"><img src="./logo.jpeg" alt="Vixi TV" /><span>Acceso Privado Vixi TV</span></div>
+      <div class="meta" id="gateHint">Ingresá tu DNI y tu clave de inicio. La clave nunca se muestra en pantalla.</div>
+      <input id="loginDoc" type="text" inputmode="numeric" autocomplete="off" placeholder="DNI" required />
+      <input id="loginPass" type="text" autocomplete="off" spellcheck="false" placeholder="Clave de inicio (sin guardar)" required />
+      <button class="btn btn-primary" type="submit" id="loginBtn">Ingresar</button>
+      <div class="err" id="loginErr"></div>
+    </form>
+  </div>
+
+  <div class="wrap" id="panelWrap">
+    <header class="top">
+      <div class="brand">
+        <img src="./logo.jpeg" alt="Vixi TV" />
+        <div>
+          <div>VIXI TV · Control Privado</div>
+          <div class="meta">Admin DNI <code>25003638</code> · Membresías ($5.000) · Ads (1x $5.000 · 3x $12.000)</div>
+        </div>
+      </div>
+      <div class="bar">
+        <button id="syncCloudBtn" class="btn btn-primary" type="button">Sincronizar nube</button>
+        <button id="autoLockBtn" class="btn btn-warn" type="button">Autobloquear vencidos</button>
+        <button id="exportBtn" class="btn" type="button">Exportar JSON</button>
+        <label class="btn" style="margin:0;">Importar JSON <input id="importFile" type="file" accept=".json" style="display:none;" /></label>
+        <button id="lockPanelBtn" class="btn btn-danger" type="button">Salir / Bloquear</button>
+      </div>
+    </header>
+
+    <section class="kpis" id="kpis"></section>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="users">Usuarios y Documentos</button>
+      <button class="tab" data-tab="ads">Publicidad y Códigos</button>
+      <button class="tab" data-tab="msgs">Mensajes</button>
+    </nav>
+
+    <section class="panel show" id="tab-users">
+      <div class="bar">
+        <input id="uSearch" type="search" placeholder="Buscar por nombre, apellido, DNI/ID o país..." />
+        <select id="uFilter">
+          <option value="all">Todos</option>
+          <option value="active">Activos</option>
+          <option value="exc">Con excepción</option>
+          <option value="blocked">Bloqueados / Sin re-prueba</option>
+        </select>
+      </div>
+      <div class="card">
+        <strong>Registrar o actualizar documento (DNI / ID / Pasaporte)</strong>
+        <div class="bar">
+          <input id="uName" type="text" placeholder="Nombre" />
+          <input id="uLast" type="text" placeholder="Apellido" />
+          <input id="uDoc" type="text" placeholder="DNI / ID / Pasaporte" />
+          <input id="uCountry" type="text" placeholder="País" />
+          <input id="uDays" type="number" min="0" value="30" placeholder="Días" style="max-width:95px;" />
+          <button id="uSaveBtn" class="btn btn-ok" type="button">Guardar</button>
+        </div>
+      </div>
+      <div id="usersList"></div>
+    </section>
+
+    <section class="panel" id="tab-ads">
+      <div class="card">
+        <strong>Generador de código y campaña (30 días)</strong>
+        <div class="bar">
+          <select id="adPack">
+            <option value="1x5000">1 video — $5.000 ARS</option>
+            <option value="3x12000">3 videos — $12.000 ARS</option>
+          </select>
+          <input id="adBrand" type="text" placeholder="Marca / Anunciante" />
+          <input id="adUrl" type="url" placeholder="URL directa (.mp4 / .m3u8)" />
+          <input id="adCodeOut" type="text" placeholder="Código" readonly style="max-width:190px;" />
+          <button id="genCodeBtn" class="btn btn-warn" type="button">Generar código</button>
+          <button id="copyCodeBtn" class="btn" type="button">Copiar</button>
+          <button id="saveAdBtn" class="btn btn-ok" type="button">Activar</button>
+        </div>
+        <div id="adStatus" class="meta"></div>
+      </div>
+      <div id="adsList"></div>
+    </section>
+
+    <section class="panel" id="tab-msgs">
+      <div class="card">
+        <strong>Pegar mensaje recibido en vixiapps@gmail.com</strong>
+        <div class="bar">
+          <input id="mFrom" type="text" placeholder="Remitente o marca" />
+          <input id="mArea" type="text" placeholder="Área" />
+          <button id="addMsgBtn" class="btn btn-primary" type="button">Guardar</button>
+        </div>
+        <textarea id="mText" placeholder="Pegá el mensaje o comprobante..."></textarea>
+      </div>
+      <div id="msgsList"></div>
+    </section>
+  </div>
+
+  <script>
+    const ADMIN_DOC = "25003638";
+    const AUTH_KEY = "vixi_admin_auth_v1";
+    const LEDGER_KEY = "vixi_doc_ledger";
+    const DAY = 24 * 60 * 60 * 1000;
+    const SUPABASE_URL = "https://optlexpimacnbutxjyvc.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_fIL_yabOuNlZT4QTkgwWjg_jBRXoM7n";
+
+    const readJson = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || JSON.stringify(d)); } catch { return d; } };
+    const writeJson = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+    const normDoc = d => String(d || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+    const hasCloud = () => Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
+
+    async function sha256(txt) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(txt));
+      return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    async function sbFetch(path, opts = {}) {
+      if (!hasCloud()) return null;
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+        ...opts,
+        headers: {
+          apikey: SUPABASE_ANON_KEY,
+          Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+          "Content-Type": "application/json",
+          ...(opts.headers || {})
+        }
+      });
+      if (!res.ok) return null;
+      const txt = await res.text();
+      return txt ? JSON.parse(txt) : [];
+    }
+
+    async function cloudLoadMembers() {
+      const rows = await sbFetch("vixi_members?select=*&order=updated_at.desc");
+      if (!Array.isArray(rows)) return;
+      const ledger = readJson(LEDGER_KEY, {});
+      for (const r of rows) {
+        ledger[r.doc_key] = {
+          doc: r.doc_raw,
+          name: r.full_name,
+          last: "",
+          country: r.country || "AR",
+          trialUsed: !!r.trial_used,
+          validUntil: new Date(r.valid_until).getTime(),
+          blocked: !!r.blocked,
+          exception: !!r.exception_access
+        };
+      }
+      writeJson(LEDGER_KEY, ledger);
+    }
+
+    async function cloudSaveMember(key, u) {
+      await sbFetch("vixi_members?on_conflict=doc_key", {
+        method: "POST",
+        headers: { Prefer: "resolution=merge-duplicates" },
+        body: JSON.stringify({
+          doc_key: key,
+          doc_raw: u.doc || key,
+          full_name: `${u.name || ""} ${u.last || ""}`.trim() || "Usuario",
+          country: u.country || "AR",
+          trial_used: true,
+          valid_until: new Date(Number(u.validUntil || Date.now())).toISOString(),
+          blocked: !!u.blocked,
+          exception_access: !!u.exception,
+          updated_at: new Date().toISOString()
+        })
+      });
+    }
+
+    async function cloudLoadAds() {
+      const rows = await sbFetch("vixi_ads?select=*&order=created_at.desc");
+      if (!Array.isArray(rows) || !rows.length) return;
+      const mapped = rows.map(r => ({
+        id: r.id,
+        name: r.brand,
+        country: "PUBLICIDAD",
+        url: r.url,
+        code: r.code,
+        pack: r.pack,
+        price: r.price_ars ? `$${Number(r.price_ars).toLocaleString("es-AR")} ARS` : "$5.000 ARS",
+        expires: new Date(r.expires_at).getTime(),
+        active: r.active !== false
+      }));
+      writeJson("vixi_ads", mapped);
+    }
+
+    async function cloudSaveAd(ad) {
+      const priceNum = ad.pack === "3x12000" ? 12000 : 5000;
+      await sbFetch("vixi_ads?on_conflict=code", {
+        method: "POST",
+        headers: { Prefer: "resolution=merge-duplicates" },
+        body: JSON.stringify({
+          code: ad.code,
+          brand: ad.name,
+          url: ad.url,
+          pack: ad.pack || "1x5000",
+          price_ars: priceNum,
+          expires_at: new Date(Number(ad.expires || Date.now() + 30 * DAY)).toISOString(),
+          active: true
+        })
+      });
+    }
+
+    async function cloudLoadMessages() {
+      const rows = await sbFetch("vixi_messages?select=*&order=created_at.desc");
+      if (!Array.isArray(rows) || !rows.length) return;
+      const mapped = rows.map(r => ({
+        id: r.id,
+        date: r.created_at,
+        subject: `[${r.area}] ${r.sender_name}${r.advertiser_code && r.advertiser_code !== "N/A" ? ` (${r.advertiser_code})` : ""}`,
+        text: `${r.contact ? `Contacto: ${r.contact}\n` : ""}${r.channel_name && r.channel_name !== "Ninguno" ? `Canal: ${r.channel_name}\n` : ""}${r.body}`,
+        resolved: !!r.resolved
+      }));
+      writeJson("vixi_msg_drafts", mapped);
+    }
+
+    async function cloudUpdateMessageResolved(msg, resolved) {
+      if (!msg?.id) return;
+      await sbFetch(`vixi_messages?id=eq.${encodeURIComponent(msg.id)}`, {
+        method: "PATCH",
+        body: JSON.stringify({ resolved })
+      });
+    }
+
+    async function syncAllCloud(showAlert = false) {
+      await Promise.all([cloudLoadMembers(), cloudLoadAds(), cloudLoadMessages()]);
+      runAutoLock(false);
+      if (showAlert) alert("Sincronización con Supabase completada.");
+    }
+
+    const storedAuth = readJson(AUTH_KEY, null);
+    document.getElementById("gateHint").textContent = storedAuth?.hash
+      ? "Ingresá DNI 25003638 y tu clave grabada."
+      : "Primera vez: ingresá DNI 25003638 y definí tu clave de inicio (quedará grabada sin mostrarse).";
+    document.getElementById("loginBtn").textContent = storedAuth?.hash ? "Ingresar" : "Grabar clave e ingresar";
+
+    document.getElementById("loginForm").onsubmit = async e => {
+      e.preventDefault();
+      const doc = String(document.getElementById("loginDoc").value || "").trim();
+      const pass = String(document.getElementById("loginPass").value || "");
+      const err = document.getElementById("loginErr");
+      if (doc !== ADMIN_DOC) { err.textContent = "DNI no autorizado."; return; }
+      if (pass.length < 4) { err.textContent = "Usá una clave de al menos 4 caracteres."; return; }
+      const hash = await sha256(`${ADMIN_DOC}:${pass}`);
+      const cur = readJson(AUTH_KEY, null);
+      if (!cur?.hash) {
+        writeJson(AUTH_KEY, { doc: ADMIN_DOC, hash });
+      } else if (cur.hash !== hash) {
+        err.textContent = "Clave incorrecta.";
+        return;
+      }
+      document.getElementById("loginPass").value = "";
+      document.getElementById("gate").style.display = "none";
+      document.getElementById("panelWrap").classList.add("open");
+      await syncAllCloud(false);
+    };
+
+    document.getElementById("lockPanelBtn").onclick = () => {
+      document.getElementById("panelWrap").classList.remove("open");
+      document.getElementById("gate").style.display = "grid";
+      document.getElementById("loginDoc").value = "";
+      document.getElementById("loginPass").value = "";
+      document.getElementById("loginErr").textContent = "";
+    };
+
+    function getLedgerUsers() {
+      const ledger = readJson(LEDGER_KEY, {});
+      const m = readJson("vixi_member", null);
+      if (m && normDoc(m.doc)) {
+        const k = normDoc(m.doc);
+        ledger[k] = {
+          doc: m.doc,
+          name: m.name || ledger[k]?.name || "",
+          last: m.last || ledger[k]?.last || "",
+          country: m.country || ledger[k]?.country || "AR",
+          trialUsed: true,
+          validUntil: ledger[k]?.validUntil ?? m.validUntil ?? (Date.now() + 5 * DAY),
+          blocked: !!(ledger[k]?.blocked || m.blocked),
+          exception: !!ledger[k]?.exception
+        };
+        writeJson(LEDGER_KEY, ledger);
+      }
+      return Object.entries(ledger).map(([key, u]) => ({ key, ...u }));
+    }
+
+    function syncUserToMemberApp(u) {
+      const m = readJson("vixi_member", null);
+      if (m && normDoc(m.doc) === u.key) {
+        const blocked = !u.exception && (u.blocked || Date.now() > Number(u.validUntil || 0));
+        writeJson("vixi_member", { ...m, validUntil: u.validUntil, blocked });
+      }
+    }
+
+    function runAutoLock(showAlert) {
+      const now = Date.now();
+      const ledger = readJson(LEDGER_KEY, {});
+      let lockedNow = 0;
+      for (const [k, u] of Object.entries(ledger)) {
+        const expired = now > Number(u.validUntil || 0);
+        const blocked = !u.exception && (u.blocked || expired);
+        ledger[k] = { ...u, blocked, trialUsed: true };
+        if (blocked) lockedNow++;
+        syncUserToMemberApp({ key: k, ...ledger[k] });
+      }
+      writeJson(LEDGER_KEY, ledger);
+      renderAll();
+      if (showAlert) alert(`Autobloqueo aplicado. Documentos bloqueados/vencidos: ${lockedNow}`);
+    }
+
+    function fmtRemaining(u) {
+      if (u.exception) return "Excepción activa (sin cobro)";
+      const diff = Number(u.validUntil || 0) - Date.now();
+      if (diff <= 0) return "0d 0h (no puede re-probar gratis)";
+      return `${Math.floor(diff / DAY)}d ${Math.floor((diff % DAY) / 3600000)}h`;
+    }
+
+    function renderKpis() {
+      const users = getLedgerUsers();
+      const ads = readJson("vixi_ads", []);
+      const msgs = readJson("vixi_msg_drafts", []);
+      const now = Date.now();
+      const blocked = users.filter(u => !u.exception && (u.blocked || now > Number(u.validUntil || 0))).length;
+      const exc = users.filter(u => u.exception).length;
+      document.getElementById("kpis").innerHTML = `
+        <div class="kpi"><div class="lbl">Documentos</div><div class="val">${users.length}</div></div>
+        <div class="kpi"><div class="lbl">Activos</div><div class="val">${users.length - blocked}</div></div>
+        <div class="kpi"><div class="lbl">Excepciones</div><div class="val">${exc}</div></div>
+        <div class="kpi"><div class="lbl">Bloqueados</div><div class="val">${blocked}</div></div>
+        <div class="kpi"><div class="lbl">Anuncios</div><div class="val">${ads.length}</div></div>
+        <div class="kpi"><div class="lbl">Mensajes</div><div class="val">${msgs.length}</div></div>
+      `;
+    }
+
+    function renderUsers() {
+      const q = document.getElementById("uSearch").value.trim().toLowerCase();
+      const f = document.getElementById("uFilter").value;
+      const now = Date.now();
+      const users = getLedgerUsers().filter(u => {
+        const isBlk = !u.exception && (u.blocked || now > Number(u.validUntil || 0));
+        if (f === "active" && isBlk) return false;
+        if (f === "exc" && !u.exception) return false;
+        if (f === "blocked" && !isBlk) return false;
+        return !q || `${u.name} ${u.last} ${u.doc} ${u.country}`.toLowerCase().includes(q);
+      });
+      const box = document.getElementById("usersList");
+      if (!users.length) { box.innerHTML = `<div class="meta">Sin registros.</div>`; return; }
+      box.innerHTML = users.map(u => {
+        const isBlk = !u.exception && (u.blocked || now > Number(u.validUntil || 0));
+        const pill = u.exception ? `<span class="pill exc">EXCEPCIÓN</span>` : (isBlk ? `<span class="pill blk">BLOQUEADO</span>` : `<span class="pill ok">ACTIVO</span>`);
+        return `
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <strong>${u.name || "-"} ${u.last || ""}</strong> ${pill}
+                <div class="meta">Doc: <code>${u.doc || u.key}</code> · País: ${u.country || "AR"} · Prueba usada: <code>SÍ</code></div>
+                <div class="meta">Contador: <strong>${fmtRemaining(u)}</strong> · Vence: ${new Date(u.validUntil || now).toLocaleDateString()}</div>
+              </div>
+              <div class="bar">
+                <button class="btn btn-ok btn-sm" onclick="userAct('${u.key}','paid')">Pagó (+30d)</button>
+                <button class="btn btn-danger btn-sm" onclick="userAct('${u.key}','block')">Bloquear</button>
+                <button class="btn btn-primary btn-sm" onclick="userAct('${u.key}','unblock')">Desbloquear</button>
+                <button class="btn btn-warn btn-sm" onclick="userAct('${u.key}','exc_on')">Dar excepción</button>
+                <button class="btn btn-sm" onclick="userAct('${u.key}','exc_off')">Quitar excepción</button>
+                <button class="btn btn-danger btn-sm" onclick="userAct('${u.key}','del')">Borrar</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.userAct = async function(key, act) {
+      const ledger = readJson(LEDGER_KEY, {});
+      const u = ledger[key];
+      if (!u) return;
+      if (act === "paid") { u.exception = false; u.blocked = false; u.validUntil = Date.now() + 30 * DAY; }
+      if (act === "block") { u.exception = false; u.blocked = true; }
+      if (act === "unblock") { u.blocked = false; if (Date.now() > Number(u.validUntil || 0)) u.validUntil = Date.now() + 7 * DAY; }
+      if (act === "exc_on") { u.exception = true; u.blocked = false; }
+      if (act === "exc_off") { u.exception = false; }
+      if (act === "del") {
+        delete ledger[key];
+        writeJson(LEDGER_KEY, ledger);
+        await sbFetch(`vixi_members?doc_key=eq.${encodeURIComponent(key)}`, { method: "DELETE" });
+        renderAll();
+        return;
+      }
+      ledger[key] = u;
+      writeJson(LEDGER_KEY, ledger);
+      syncUserToMemberApp({ key, ...u });
+      await cloudSaveMember(key, u);
+      runAutoLock(false);
+    };
+
+    document.getElementById("uSaveBtn").onclick = async () => {
+      const name = document.getElementById("uName").value.trim();
+      const last = document.getElementById("uLast").value.trim();
+      const doc = document.getElementById("uDoc").value.trim();
+      const country = document.getElementById("uCountry").value.trim() || "AR";
+      const days = Math.max(0, Number(document.getElementById("uDays").value || 30));
+      const key = normDoc(doc);
+      if (!name || !key) return alert("Completá Nombre y DNI/ID.");
+      const ledger = readJson(LEDGER_KEY, {});
+      const rec = {
+        ...(ledger[key] || {}),
+        doc, name, last, country,
+        trialUsed: true,
+        validUntil: Date.now() + days * DAY,
+        blocked: days === 0,
+        exception: false
+      };
+      ledger[key] = rec;
+      writeJson(LEDGER_KEY, ledger);
+      await cloudSaveMember(key, rec);
+      renderAll();
+    };
+
+    function makeCode(pack) {
+      return `${pack === "3x12000" ? "VIXI3X" : "VIXI1X"}-${Math.random().toString(36).slice(2, 7).toUpperCase()}`;
+    }
+    document.getElementById("genCodeBtn").onclick = () => { document.getElementById("adCodeOut").value = makeCode(document.getElementById("adPack").value); };
+    document.getElementById("copyCodeBtn").onclick = async () => {
+      const c = document.getElementById("adCodeOut").value.trim();
+      if (!c) return;
+      try { await navigator.clipboard.writeText(c); } catch {}
+      document.getElementById("adStatus").textContent = `Copiado: ${c}`;
+    };
+    document.getElementById("saveAdBtn").onclick = async () => {
+      const pack = document.getElementById("adPack").value;
+      const name = document.getElementById("adBrand").value.trim();
+      const url = document.getElementById("adUrl").value.trim();
+      const code = document.getElementById("adCodeOut").value.trim() || makeCode(pack);
+      if (!name || !url) return alert("Completá marca y URL.");
+      const ad = {
+        name, country: "PUBLICIDAD", url, code, pack,
+        price: pack === "3x12000" ? "$12.000 ARS" : "$5.000 ARS",
+        expires: Date.now() + 30 * DAY
+      };
+      const ads = readJson("vixi_ads", []);
+      ads.unshift(ad);
+      writeJson("vixi_ads", ads);
+      await cloudSaveAd(ad);
+      document.getElementById("adCodeOut").value = code;
+      document.getElementById("adStatus").textContent = `Campaña activa con código ${code} (30 días).`;
+      renderAll();
+    };
+    window.delAd = async i => {
+      const ads = readJson("vixi_ads", []);
+      const target = ads[i];
+      ads.splice(i, 1);
+      writeJson("vixi_ads", ads);
+      if (target?.code) await sbFetch(`vixi_ads?code=eq.${encodeURIComponent(target.code)}`, { method: "DELETE" });
+      renderAll();
+    };
+
+    function renderAds() {
+      const ads = readJson("vixi_ads", []);
+      document.getElementById("adsList").innerHTML = ads.length ? ads.map((a, i) => {
+        const d = Math.max(0, Math.ceil((Number(a.expires || 0) - Date.now()) / DAY));
+        return `<div class="card"><div class="card-head"><div><strong>${a.name}</strong> <span class="pill ok">${d}d</span><div class="meta">Código: <code>${a.code || "-"}</code> · ${a.price || "$5.000 ARS"} · ${a.url}</div></div><button class="btn btn-danger btn-sm" onclick="delAd(${i})">Eliminar</button></div></div>`;
+      }).join("") : `<div class="meta">Sin campañas.</div>`;
+    }
+
+    document.getElementById("addMsgBtn").onclick = async () => {
+      const from = document.getElementById("mFrom").value.trim() || "Usuario";
+      const area = document.getElementById("mArea").value.trim() || "Soporte";
+      const text = document.getElementById("mText").value.trim();
+      if (!text) return;
+      const logs = readJson("vixi_msg_drafts", []);
+      logs.unshift({ date: new Date().toISOString(), subject: `[${area}] ${from}`, text, resolved: false });
+      writeJson("vixi_msg_drafts", logs);
+      await sbFetch("vixi_messages", {
+        method: "POST",
+        body: JSON.stringify({ area, sender_name: from, body: text, resolved: false })
+      });
+      document.getElementById("mText").value = "";
+      renderAll();
+    };
+    window.toggleMsg = async i => {
+      const logs = readJson("vixi_msg_drafts", []);
+      if (!logs[i]) return;
+      logs[i].resolved = !logs[i].resolved;
+      writeJson("vixi_msg_drafts", logs);
+      await cloudUpdateMessageResolved(logs[i], logs[i].resolved);
+      renderAll();
+    };
+
+    function renderMsgs() {
+      const logs = readJson("vixi_msg_drafts", []);
+      document.getElementById("msgsList").innerHTML = logs.length ? logs.map((m, i) => `
+        <div class="card"><div class="card-head"><div><strong>${m.subject}</strong> <span class="pill ${m.resolved ? "ok" : "exc"}">${m.resolved ? "RESUELTO" : "PENDIENTE"}</span><div class="meta">${new Date(m.date || Date.now()).toLocaleString()}</div></div><button class="btn btn-sm" onclick="toggleMsg(${i})">${m.resolved ? "Reabrir" : "Resolver"}</button></div><div class="meta" style="white-space:pre-wrap;color:#e2e8f0;">${m.text || ""}</div></div>
+      `).join("") : `<div class="meta">Sin mensajes.</div>`;
+    }
+
+    document.querySelectorAll(".tab").forEach(b => b.onclick = () => {
+      document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
+      document.querySelectorAll(".panel").forEach(x => x.classList.remove("show"));
+      b.classList.add("active");
+      document.getElementById("tab-" + b.dataset.tab).classList.add("show");
+    });
+
+    document.getElementById("syncCloudBtn").onclick = () => syncAllCloud(true);
+    document.getElementById("autoLockBtn").onclick = () => runAutoLock(true);
+    document.getElementById("uSearch").oninput = renderUsers;
+    document.getElementById("uFilter").onchange = renderUsers;
+
+    document.getElementById("exportBtn").onclick = () => {
+      const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), ledger: readJson(LEDGER_KEY, {}), ads: readJson("vixi_ads", []), messages: readJson("vixi_msg_drafts", []) }, null, 2)], { type: "application/json" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "vixi-tv-control.json"; a.click();
+    };
+    document.getElementById("importFile").onchange = async e => {
+      const file = e.target.files?.[0]; if (!file) return;
+      try {
+        const d = JSON.parse(await file.text());
+        if (d.ledger && typeof d.ledger === "object") writeJson(LEDGER_KEY, d.ledger);
+        if (Array.isArray(d.ads)) writeJson("vixi_ads", d.ads);
+        if (Array.isArray(d.messages)) writeJson("vixi_msg_drafts", d.messages);
+        runAutoLock(true);
+      } catch { alert("JSON inválido."); }
+    };
+
+    function renderAll() { renderKpis(); renderUsers(); renderAds(); renderMsgs(); }
+  </script>
+</body>
+</html>
