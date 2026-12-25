@@ -3,70 +3,154 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Vixi TV</title>
+  <title>Vixi TV — 3D Global</title>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
   <style>
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, sans-serif; background: #070d1a; color: #f8fafc; }
-    .app { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #070d1a; color: #f8fafc; }
+    .app { display: grid; grid-template-columns: 225px 1fr; min-height: 100vh; }
     aside { background: #0a1224; border-right: 1px solid #1e293b; padding: 14px 10px; display: flex; flex-direction: column; gap: 8px; }
-    .tab { width: 100%; text-align: left; padding: 11px 12px; border-radius: 10px; border: 1px solid #334155; background: linear-gradient(180deg, #1e293b, #0f172a); color: #f8fafc; font-weight: 800; cursor: pointer; box-shadow: 0 4px 0 #020617; }
+    .tab { width: 100%; text-align: left; padding: 11px 12px; border-radius: 10px; border: 1px solid #334155; background: linear-gradient(180deg, #1e293b, #0f172a); color: #f8fafc; font-weight: 800; cursor: pointer; box-shadow: 0 4px 0 #020617; font-size: 0.92rem; }
     .tab.active { background: linear-gradient(180deg, #0284c7, #0369a1); border-color: #7dd3fc; transform: translateY(2px); box-shadow: 0 2px 0 #082f49; }
-    main { padding: 14px 18px 28px; display: flex; flex-direction: column; gap: 12px; }
-    .top-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
-    .top-tabs .tab { width: auto; }
-    video, audio { width: 100%; max-height: 400px; border-radius: 10px; background: #000; }
+    main { padding: 12px 16px 28px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+    .header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; background: #0a1224; border: 1px solid #1e293b; border-radius: 12px; padding: 10px 14px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 1.25rem; letter-spacing: 0.5px; }
+    .logo { width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, #0284c7, #38bdf8); display: grid; place-items: center; box-shadow: 0 3px 10px rgba(56,189,248,0.45); }
+    .logo svg { width: 20px; height: 20px; fill: #fff; }
+    .header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .video-wrap { position: relative; width: 100%; background: #000; border-radius: 12px; overflow: hidden; border: 1px solid #1e293b; }
+    video { width: 100%; height: auto; min-height: 360px; max-height: 62vh; display: block; background: #000; }
+    audio { width: 100%; margin-top: 8px; border-radius: 10px; }
+    .sub-box { position: absolute; left: 50%; bottom: 14%; transform: translateX(-50%); max-width: 90%; background: rgba(2, 6, 23, 0.88); border: 1px solid rgba(56,189,248,0.5); color: #f8fafc; padding: 8px 14px; border-radius: 10px; font-size: 1.05rem; font-weight: 700; text-align: center; pointer-events: none; display: none; z-index: 6; }
+    .sub-box.show { display: block; }
+    .lock-overlay { position: absolute; inset: 0; background: rgba(7, 13, 26, 0.94); display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 20px; text-align: center; z-index: 10; }
+    .lock-overlay.show { display: flex; }
     .bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    input, select, .btn { padding: 8px 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; text-decoration: none; font-weight: 700; cursor: pointer; }
-    input { flex: 1; min-width: 180px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 9px; }
+    input, select, .btn { padding: 8px 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; text-decoration: none; font-weight: 700; cursor: pointer; font-size: 0.9rem; }
+    input { flex: 1; min-width: 180px; cursor: text; }
+    .btn-primary { background: linear-gradient(180deg, #0284c7, #0369a1); border-color: #7dd3fc; }
+    .btn-gold { background: linear-gradient(180deg, #f59e0b, #d97706); border-color: #fde68a; color: #0f172a; }
+    .btn-ai { background: linear-gradient(180deg, #0d9488, #0f766e); border-color: #5eead4; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 9px; }
     .card { padding: 11px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; cursor: pointer; display: flex; flex-direction: column; gap: 4px; }
     .card.active { border-color: #f59e0b; }
     .meta { font-size: 12px; color: #94a3b8; }
-    @media (max-width: 820px) { .app { grid-template-columns: 1fr; } aside { flex-direction: row; flex-wrap: wrap; } .tab { width: auto; } }
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+    .modal-bg.open { display: flex; }
+    .modal { background: #0f172a; border: 1px solid #334155; border-radius: 16px; max-width: 460px; width: 100%; padding: 18px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 20px 40px rgba(0,0,0,0.6); }
+    .modal h2 { margin: 0; font-size: 1.2rem; }
+    .pay-box { background: #0a1224; border: 1px solid #334155; border-radius: 10px; padding: 10px 12px; font-size: 0.88rem; line-height: 1.45; }
+    @media (max-width: 820px) { .app { grid-template-columns: 1fr; } aside { flex-direction: row; flex-wrap: wrap; } .tab { width: auto; flex: 1 1 130px; text-align: center; } }
   </style>
 </head>
 <body>
   <div class="app">
     <aside id="sideTabs">
-      <button class="tab active" data-cat="live">Canales en Vivo</button>
-      <button class="tab" data-cat="movies">Películas y Series</button>
-      <button class="tab" data-cat="kids">Dibujos</button>
-      <button class="tab" data-cat="sports">Deportes</button>
-      <button class="tab" data-cat="news">Noticias</button>
-      <button class="tab" data-cat="culture">Arte y Cultura</button>
-      <button class="tab" data-cat="radio">Radios</button>
-      <button class="tab" data-cat="anime">Anime</button>
-      <button class="tab" data-cat="manga">Manga</button>
+      <button class="tab active" data-cat="live" data-i18n="live">Canales en Vivo</button>
+      <button class="tab" data-cat="movies" data-i18n="movies">Películas y Series</button>
+      <button class="tab" data-cat="kids" data-i18n="kids">Dibujos</button>
+      <button class="tab" data-cat="sports" data-i18n="sports">Deportes</button>
+      <button class="tab" data-cat="news" data-i18n="news">Noticias</button>
+      <button class="tab" data-cat="culture" data-i18n="culture">Arte y Cultura</button>
+      <button class="tab" data-cat="radio" data-i18n="radio">Radios</button>
+      <button class="tab" data-cat="anime" data-i18n="anime">Anime</button>
+      <button class="tab" data-cat="manga" data-i18n="manga">Manga</button>
     </aside>
+
     <main>
-      <div class="top-tabs" id="topTabs">
-        <button class="tab active" data-cat="live">Canales en Vivo</button>
-        <button class="tab" data-cat="movies">Películas y Series</button>
-        <button class="tab" data-cat="kids">Dibujos</button>
-        <button class="tab" data-cat="sports">Deportes</button>
-        <button class="tab" data-cat="news">Noticias</button>
-        <button class="tab" data-cat="culture">Arte y Cultura</button>
-        <button class="tab" data-cat="radio">Radios</button>
-        <button class="tab" data-cat="anime">Anime</button>
-        <button class="tab" data-cat="manga">Manga</button>
+      <header class="header">
+        <div class="brand">
+          <div class="logo">
+            <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          </div>
+          <span>VIXI <span style="color:#38bdf8;">TV</span></span>
+        </div>
+        <div class="header-actions">
+          <select id="aiMode" aria-label="Traductor IA">
+            <option value="off">IA Traductor: OFF</option>
+            <option value="text">IA Subtítulos (texto)</option>
+            <option value="voice">IA Voz (doblaje)</option>
+            <option value="both">IA Texto + Voz</option>
+          </select>
+          <select id="langSelect" aria-label="Idioma">
+            <option value="es">🇦🇷 Español</option>
+            <option value="en">🇺🇸 English</option>
+            <option value="pt">🇧🇷 Português</option>
+            <option value="fr">🇫🇷 Français</option>
+            <option value="it">🇮🇹 Italiano</option>
+            <option value="de">🇩🇪 Deutsch</option>
+            <option value="ru">🇷🇺 Русский</option>
+            <option value="zh">🇭🇰 中文 (HK)</option>
+            <option value="ja">🇯🇵 日本語</option>
+            <option value="ar">🇪🇬 العربية</option>
+            <option value="ko">🇰🇷 한국어</option>
+          </select>
+          <button id="memberBtn" class="btn btn-gold" type="button" data-i18n="membership">Membresía</button>
+        </div>
+      </header>
+
+      <div class="video-wrap">
+        <video id="video" controls autoplay playsinline crossorigin="anonymous"></video>
+        <div id="subBox" class="sub-box"></div>
+        <div id="lockOverlay" class="lock-overlay">
+          <h3 style="margin:0;" data-i18n="lockedTitle">Período gratuito finalizado</h3>
+          <p class="meta" style="margin:0;" data-i18n="lockedDesc">Aboná $5.000 ARS mensuales antes del día 10 para seguir viendo.</p>
+          <button id="unlockOpenBtn" class="btn btn-gold" type="button" data-i18n="membership">Membresía</button>
+        </div>
       </div>
-      <video id="video" controls autoplay playsinline></video>
       <audio id="audio" controls style="display:none;"></audio>
+
       <div class="bar">
-        <strong id="nowTitle">Elegí un canal</strong>
-        <a id="extLink" class="btn" href="#" target="_blank" rel="noopener">Abrir</a>
-        <button id="nextBtn" class="btn" type="button">Siguiente</button>
+        <strong id="nowTitle" data-i18n="pick">Elegí un canal</strong>
+        <a id="extLink" class="btn" href="#" target="_blank" rel="noopener" data-i18n="open">Abrir</a>
+        <button id="aiTestBtn" class="btn btn-ai" type="button">Probar dictado/traducción</button>
+        <button id="nextBtn" class="btn btn-primary" type="button" data-i18n="next">Siguiente</button>
       </div>
       <div class="bar">
         <input id="q" type="search" placeholder="Buscar..." />
-        <select id="country"><option value="">Todo el mundo</option></select>
+        <select id="country"><option value="" data-i18n="world">Todo el mundo</option></select>
         <span id="count" class="meta">0</span>
       </div>
       <div id="grid" class="grid"></div>
     </main>
   </div>
+
+  <div id="memberModal" class="modal-bg">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h2 data-i18n="membership">Membresía</h2>
+        <button id="closeModal" class="btn" type="button">✕</button>
+      </div>
+      <div id="memberStatus" class="pay-box"></div>
+      <input id="mName" type="text" placeholder="Nombre" />
+      <input id="mLast" type="text" placeholder="Apellido" />
+      <input id="mCountry" type="text" placeholder="País" />
+      <input id="mDoc" type="text" placeholder="DNI / ID / Pasaporte" />
+      <div class="pay-box">
+        <strong data-i18n="planTitle">Plan Mensual: $5.000 ARS</strong><br />
+        <span data-i18n="planRule">30 días gratis. Vence el día 10 del mes siguiente.</span><br />
+        <span><strong>Pago / Alias:</strong> <span id="payAlias">CARGAR_TU_ALIAS_O_CBU</span></span>
+      </div>
+      <button id="saveMember" class="btn btn-primary" type="button" data-i18n="register">Guardar / Iniciar prueba 30 días</button>
+      <button id="markPaid" class="btn btn-gold" type="button" data-i18n="paidBtn">Ya pagué (activar 30 días)</button>
+    </div>
+  </div>
+
   <script>
+    const I18N = {
+      es: { live:"Canales en Vivo", movies:"Películas y Series", kids:"Dibujos", sports:"Deportes", news:"Noticias", culture:"Arte y Cultura", radio:"Radios", anime:"Anime", manga:"Manga", membership:"Membresía", pick:"Elegí un canal", open:"Abrir", next:"Siguiente", search:"Buscar...", world:"Todo el mundo", channels:"canales", planTitle:"Plan Mensual: $5.000 ARS", planRule:"30 días gratis. Vence el día 10 del mes siguiente.", register:"Guardar / Iniciar prueba 30 días", paidBtn:"Ya pagué (activar 30 días)", lockedTitle:"Período gratuito finalizado", lockedDesc:"Aboná $5.000 ARS mensuales antes del día 10 para seguir viendo.", voice:"es-AR" },
+      en: { live:"Live Channels", movies:"Movies & Series", kids:"Cartoons", sports:"Sports", news:"News", culture:"Art & Culture", radio:"Radios", anime:"Anime", manga:"Manga", membership:"Membership", pick:"Choose a channel", open:"Open", next:"Next", search:"Search...", world:"Worldwide", channels:"channels", planTitle:"Monthly Plan: $5,000 ARS", planRule:"30 days free. Due on the 10th of the next month.", register:"Save / Start 30-day trial", paidBtn:"I paid (activate 30 days)", lockedTitle:"Free trial ended", lockedDesc:"Pay $5,000 ARS monthly by the 10th to continue watching.", voice:"en-US" },
+      pt: { live:"Canais ao Vivo", movies:"Filmes e Séries", kids:"Desenhos", sports:"Esportes", news:"Notícias", culture:"Arte e Cultura", radio:"Rádios", anime:"Anime", manga:"Mangá", membership:"Assinatura", pick:"Escolha um canal", open:"Abrir", next:"Próximo", search:"Buscar...", world:"Mundo todo", channels:"canais", planTitle:"Plano Mensal: $5.000 ARS", planRule:"30 dias grátis. Vence dia 10 do mês seguinte.", register:"Salvar / Iniciar 30 dias grátis", paidBtn:"Já paguei (ativar 30 dias)", lockedTitle:"Período grátis encerrado", lockedDesc:"Pague $5.000 ARS até o dia 10 para continuar.", voice:"pt-BR" },
+      fr: { live:"Chaînes en Direct", movies:"Films & Séries", kids:"Dessins Animés", sports:"Sports", news:"Actualités", culture:"Art & Culture", radio:"Radios", anime:"Anime", manga:"Manga", membership:"Abonnement", pick:"Choisissez une chaîne", open:"Ouvrir", next:"Suivant", search:"Rechercher...", world:"Monde entier", channels:"chaînes", planTitle:"Forfait mensuel : 5 000 ARS", planRule:"30 jours gratuits. Échéance le 10 du mois suivant.", register:"Enregistrer / Essai 30 jours", paidBtn:"J'ai payé (activer 30 jours)", lockedTitle:"Essai gratuit terminé", lockedDesc:"Payez 5 000 ARS avant le 10 pour continuer.", voice:"fr-FR" },
+      it: { live:"Canali in Diretta", movies:"Film e Serie", kids:"Cartoni", sports:"Sport", news:"Notizie", culture:"Arte e Cultura", radio:"Radio", anime:"Anime", manga:"Manga", membership:"Abbonamento", pick:"Scegli un canale", open:"Apri", next:"Successivo", search:"Cerca...", world:"Tutto il mondo", channels:"canali", planTitle:"Piano Mensile: 5.000 ARS", planRule:"30 giorni gratis. Scadenza il 10 del mese successivo.", register:"Salva / Prova 30 giorni", paidBtn:"Ho pagato (attiva 30 giorni)", lockedTitle:"Periodo gratuito terminato", lockedDesc:"Paga 5.000 ARS entro il 10 per continuare.", voice:"it-IT" },
+      de: { live:"Live-Sender", movies:"Filme & Serien", kids:"Zeichentrick", sports:"Sport", news:"Nachrichten", culture:"Kunst & Kultur", radio:"Radios", anime:"Anime", manga:"Manga", membership:"Mitgliedschaft", pick:"Sender wählen", open:"Öffnen", next:"Weiter", search:"Suchen...", world:"Weltweit", channels:"Sender", planTitle:"Monatsplan: 5.000 ARS", planRule:"30 Tage gratis. Fällig am 10. des Folgemonats.", register:"Speichern / 30 Tage testen", paidBtn:"Bezahlt (30 Tage aktivieren)", lockedTitle:"Testphase abgelaufen", lockedDesc:"Zahlen Sie 5.000 ARS bis zum 10. zum Weitersehen.", voice:"de-DE" },
+      ru: { live:"Прямой эфир", movies:"Фильмы и сериалы", kids:"Мультфильмы", sports:"Спорт", news:"Новости", culture:"Искусство", radio:"Радио", anime:"Аниме", manga:"Манга", membership:"Подписка", pick:"Выберите канал", open:"Открыть", next:"Далее", search:"Поиск...", world:"Весь мир", channels:"каналов", planTitle:"Тариф: 5 000 ARS/мес", planRule:"30 дней бесплатно. Оплата до 10 числа след. месяца.", register:"Сохранить / 30 дней бесплатно", paidBtn:"Я оплатил (+30 дней)", lockedTitle:"Пробный период завершён", lockedDesc:"Оплатите 5 000 ARS до 10 числа, чтобы продолжить.", voice:"ru-RU" },
+      zh: { live:"直播頻道", movies:"電影與影集", kids:"卡通", sports:"體育", news:"新聞", culture:"藝術文化", radio:"廣播", anime:"動畫", manga:"漫畫", membership:"會員資格", pick:"選擇頻道", open:"開啟", next:"下一個", search:"搜尋...", world:"全球", channels:"個頻道", planTitle:"月費方案：5,000 ARS", planRule:"免費試用 30 天，次月 10 日前付款。", register:"儲存 / 開始 30 天免費試用", paidBtn:"已付款（啟用 30 天）", lockedTitle:"免費試用已結束", lockedDesc:"請於每月 10 日前支付 5,000 ARS 以繼續觀看。", voice:"zh-HK" },
+      ja: { live:"ライブ放送", movies:"映画・ドラマ", kids:"アニメ(キッズ)", sports:"スポーツ", news:"ニュース", culture:"アート・文化", radio:"ラジオ", anime:"アニメ", manga:"マンガ", membership:"メンバーシップ", pick:"チャンネルを選択", open:"開く", next:"次へ", search:"検索...", world:"全世界", channels:"チャンネル", planTitle:"月額プラン: 5,000 ARS", planRule:"30日間無料。翌月10日期限。", register:"保存 / 30日無料開始", paidBtn:"支払い済み（30日有効化）", lockedTitle:"無料期間終了", lockedDesc:"継続するには10日までに5,000 ARSお支払いください。", voice:"ja-JP" },
+      ar: { live:"قنوات مباشرة", movies:"أفلام ومسلسلات", kids:"رسوم متحركة", sports:"رياضة", news:"أخبار", culture:"فن وثقافة", radio:"راديو", anime:"أنمي", manga:"مانجا", membership:"العضوية", pick:"اختر قناة", open:"فتح", next:"التالي", search:"بحث...", world:"كل العالم", channels:"قناة", planTitle:"الخطة الشهرية: 5000 بيزو", planRule:"30 يومًا مجانًا. الدفع قبل يوم 10 من الشهر التالي.", register:"حفظ / بدء 30 يومًا مجانًا", paidBtn:"تم الدفع (تفعيل 30 يومًا)", lockedTitle:"انتهت الفترة المجانية", lockedDesc:"ادفع 5000 بيزو قبل يوم 10 للمتابعة.", voice:"ar-EG" },
+      ko: { live:"실시간 채널", movies:"영화 & 시리즈", kids:"만화", sports:"스포츠", news:"뉴스", culture:"예술과 문화", radio:"라디오", anime:"애니메", manga:"만화책", membership:"멤버십", pick:"채널 선택", open:"열기", next:"다음", search:"검색...", world:"전 세계", channels:"채널", planTitle:"월간 플랜: 5,000 ARS", planRule:"30일 무료. 다음 달 10일 납부.", register:"저장 / 30일 무료 시작", paidBtn:"결제 완료 (30일 연장)", lockedTitle:"무료 체험 종료", lockedDesc:"계속 시청하려면 매월 10일까지 5,000 ARS를 결제하세요.", voice:"ko-KR" }
+    };
+
     const M3U = {
       live: "https://iptv-org.github.io/iptv/index.m3u",
       movies: "https://iptv-org.github.io/iptv/categories/movies.m3u",
@@ -76,14 +160,114 @@
       culture: "https://iptv-org.github.io/iptv/categories/culture.m3u",
       anime: "https://iptv-org.github.io/iptv/categories/animation.m3u"
     };
-    const MANGA = [
+
+    const MANGA_SOURCES = [
       { name: "MangaDex", country: "WEB", url: "https://mangadex.org", ext: true },
       { name: "WEBTOON", country: "WEB", url: "https://www.webtoons.com", ext: true },
-      { name: "MANGA Plus", country: "JP", url: "https://mangaplus.shueisha.co.jp", ext: true }
+      { name: "ComicK", country: "WEB", url: "https://comick.io", ext: true },
+      { name: "MANGA Plus (Shueisha)", country: "JP", url: "https://mangaplus.shueisha.co.jp", ext: true },
+      { name: "Viz Shonen Jump", country: "US", url: "https://www.viz.com/shonenjump", ext: true },
+      { name: "Tapas Comics", country: "US", url: "https://tapas.io", ext: true },
+      { name: "BookWalker Global", country: "JP", url: "https://global.bookwalker.jp", ext: true },
+      { name: "Piccoma", country: "JP", url: "https://piccoma.com", ext: true },
+      { name: "Kuaikan Manhua", country: "CN", url: "https://www.kuaikanmanhua.com", ext: true },
+      { name: "Naver Webtoon", country: "KR", url: "https://comic.naver.com", ext: true },
+      { name: "Lezhin Comics", country: "KR", url: "https://www.lezhin.com", ext: true },
+      { name: "GlobalComix", country: "WEB", url: "https://globalcomix.com", ext: true }
     ];
-    let cat = "live", list = [], idx = -1, hls = null;
+
+    let lang = localStorage.getItem("vixi_lang") || "es";
+    let aiMode = localStorage.getItem("vixi_ai_mode") || "off";
+    let cat = "live", list = [], idx = -1, hls = null, recog = null;
     const video = document.getElementById("video"), audio = document.getElementById("audio"), grid = document.getElementById("grid");
     const q = document.getElementById("q"), country = document.getElementById("country");
+    const lockOverlay = document.getElementById("lockOverlay"), subBox = document.getElementById("subBox");
+
+    function getMember() {
+      try { return JSON.parse(localStorage.getItem("vixi_member") || "null"); } catch { return null; }
+    }
+    function isLocked() {
+      const m = getMember();
+      if (!m || !m.validUntil) return false;
+      return Date.now() > m.validUntil;
+    }
+    function updateLockUI() {
+      const locked = isLocked();
+      lockOverlay.classList.toggle("show", locked);
+      if (locked) { video.pause(); audio.pause(); }
+      const m = getMember();
+      const box = document.getElementById("memberStatus");
+      if (!m) {
+        box.textContent = "Registrá tus datos para iniciar tus 30 días gratis.";
+      } else {
+        const d = new Date(m.validUntil);
+        box.textContent = `${m.name} ${m.last} (${m.doc}) — ${locked ? "VENCIDA" : "ACTIVA"} hasta ${d.toLocaleDateString()}`;
+      }
+    }
+
+    function applyLang(l) {
+      lang = I18N[l] ? l : "es";
+      localStorage.setItem("vixi_lang", lang);
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+      document.getElementById("langSelect").value = lang;
+      const t = I18N[lang];
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const k = el.dataset.i18n;
+        if (t[k]) el.textContent = t[k];
+      });
+      q.placeholder = t.search;
+      render();
+    }
+
+    async function translateText(text, targetLang) {
+      try {
+        const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${encodeURIComponent(targetLang)}&dt=t&q=${encodeURIComponent(text)}`;
+        const r = await fetch(url);
+        if (!r.ok) return text;
+        const j = await r.json();
+        return (j?.[0] || []).map(part => part?.[0] || "").join("") || text;
+      } catch {
+        return text;
+      }
+    }
+
+    function speakText(text) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = I18N[lang]?.voice || "es-AR";
+      window.speechSynthesis.speak(u);
+    }
+
+    async function handleTranscript(rawText) {
+      if (!rawText || aiMode === "off") return;
+      const translated = await translateText(rawText, lang);
+      if (aiMode === "text" || aiMode === "both") {
+        subBox.textContent = translated;
+        subBox.classList.add("show");
+      }
+      if (aiMode === "voice" || aiMode === "both") {
+        speakText(translated);
+      }
+    }
+
+    function setupAITranslator() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return;
+      if (recog) { try { recog.stop(); } catch {} recog = null; }
+      if (aiMode === "off") { subBox.classList.remove("show"); return; }
+      recog = new SR();
+      recog.continuous = true;
+      recog.interimResults = false;
+      recog.onresult = e => {
+        const txt = e.results?.[e.results.length - 1]?.[0]?.transcript;
+        if (txt) handleTranscript(txt);
+      };
+      recog.onerror = () => {};
+      recog.onend = () => { if (aiMode !== "off") { try { recog.start(); } catch {} } };
+      try { recog.start(); } catch {}
+    }
 
     function parseM3U(txt) {
       const out = []; let cur = null;
@@ -100,12 +284,30 @@
       return out;
     }
 
+    async function fetchMangaDex() {
+      try {
+        const r = await fetch("https://api.mangadex.org/manga?limit=48&includes[]=cover_art&order[followedCount]=desc");
+        if (!r.ok) return [];
+        const j = await r.json();
+        return (j?.data || []).map(m => {
+          const titles = m.attributes?.title || {};
+          const name = titles.en || titles["es-la"] || titles.es || titles.ja || Object.values(titles)[0] || "Manga";
+          const langCode = (m.attributes?.originalLanguage || "JP").toUpperCase();
+          return { name, country: langCode, url: `https://mangadex.org/title/${m.id}`, ext: true };
+        });
+      } catch {
+        return [];
+      }
+    }
+
     async function load(next) {
       cat = next; idx = -1;
       document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.cat === cat));
       grid.innerHTML = "<div class='meta'>Cargando...</div>";
-      if (cat === "manga") { list = MANGA; }
-      else if (cat === "radio") {
+      if (cat === "manga") {
+        const md = await fetchMangaDex();
+        list = [...MANGA_SOURCES, ...md];
+      } else if (cat === "radio") {
         const r = await fetch("https://de1.api.radio-browser.info/json/stations/topvote/300").catch(() => null);
         const d = r && r.ok ? await r.json() : [];
         list = d.filter(s => s.url_resolved).map(s => ({ name: s.name, country: s.countrycode || "RAD", url: s.url_resolved, audio: true }));
@@ -118,7 +320,7 @@
         }
       }
       const countries = [...new Set(list.map(x => (x.country || "").toUpperCase()).filter(Boolean))].sort();
-      country.innerHTML = "<option value=''>Todo el mundo</option>" + countries.map(c => `<option value="${c}">${c}</option>`).join("");
+      country.innerHTML = `<option value=''>${I18N[lang].world}</option>` + countries.map(c => `<option value="${c}">${c}</option>`).join("");
       render();
     }
 
@@ -129,7 +331,7 @@
 
     function render() {
       const items = filtered();
-      document.getElementById("count").textContent = items.length + " canales";
+      document.getElementById("count").textContent = `${items.length} ${I18N[lang].channels}`;
       grid.innerHTML = "";
       items.forEach((item, i) => {
         const d = document.createElement("div");
@@ -141,6 +343,7 @@
     }
 
     function play(item, i) {
+      if (isLocked()) { document.getElementById("memberModal").classList.add("open"); return; }
       idx = i;
       document.getElementById("nowTitle").textContent = item.name;
       document.getElementById("extLink").href = item.url;
@@ -162,7 +365,50 @@
 
     document.querySelectorAll(".tab").forEach(b => b.onclick = () => load(b.dataset.cat));
     document.getElementById("nextBtn").onclick = () => { const items = filtered(); if (items.length) { const n = (idx + 1) % items.length; play(items[n], n); } };
+    document.getElementById("langSelect").onchange = e => applyLang(e.target.value);
+    document.getElementById("aiMode").onchange = e => {
+      aiMode = e.target.value;
+      localStorage.setItem("vixi_ai_mode", aiMode);
+      setupAITranslator();
+    };
+    document.getElementById("aiTestBtn").onclick = () => {
+      if (aiMode === "off") {
+        aiMode = "both";
+        document.getElementById("aiMode").value = "both";
+        localStorage.setItem("vixi_ai_mode", aiMode);
+      }
+      handleTranscript("Live broadcast translation active for this movie.");
+    };
     q.oninput = render; country.onchange = render;
+
+    const modal = document.getElementById("memberModal");
+    document.getElementById("memberBtn").onclick = () => { updateLockUI(); modal.classList.add("open"); };
+    document.getElementById("unlockOpenBtn").onclick = () => { updateLockUI(); modal.classList.add("open"); };
+    document.getElementById("closeModal").onclick = () => modal.classList.remove("open");
+
+    document.getElementById("saveMember").onclick = () => {
+      const name = document.getElementById("mName").value.trim();
+      const last = document.getElementById("mLast").value.trim();
+      const mCountry = document.getElementById("mCountry").value.trim();
+      const doc = document.getElementById("mDoc").value.trim();
+      if (!name || !last || !doc) return;
+      const now = Date.now();
+      const existing = getMember();
+      const validUntil = existing?.validUntil || (now + 30 * 24 * 60 * 60 * 1000);
+      localStorage.setItem("vixi_member", JSON.stringify({ name, last, country: mCountry, doc, validUntil }));
+      updateLockUI();
+    };
+    document.getElementById("markPaid").onclick = () => {
+      const m = getMember() || { name: "Usuario", last: "", country: "", doc: "" };
+      m.validUntil = Date.now() + 30 * 24 * 60 * 60 * 1000;
+      localStorage.setItem("vixi_member", JSON.stringify(m));
+      updateLockUI();
+    };
+
+    document.getElementById("aiMode").value = aiMode;
+    applyLang(lang);
+    updateLockUI();
+    setupAITranslator();
     load("live");
   </script>
 </body>
