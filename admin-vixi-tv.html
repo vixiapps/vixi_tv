@@ -163,7 +163,7 @@
       return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
     }
 
-    async function sbFetch(path, opts = {}) {
+    async function sbFetch(path, opts = {}, alertOnError = false) {
       if (!hasCloud()) return null;
       const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
         ...opts,
@@ -174,25 +174,29 @@
           ...(opts.headers || {})
         }
       });
-      if (!res.ok) return null;
       const txt = await res.text();
+      if (!res.ok) {
+        if (alertOnError) alert(`Supabase error ${res.status}: ${txt}`);
+        return null;
+      }
       return txt ? JSON.parse(txt) : [];
     }
 
     async function cloudLoadMembers() {
-      const rows = await sbFetch("vixi_members?select=*&order=updated_at.desc");
+      const rows = await sbFetch("vixi_members?select=*", {}, true);
       if (!Array.isArray(rows)) return;
       const ledger = {};
       for (const r of rows) {
-        const key = normDoc(r.doc_key || r.doc_raw);
+        const key = normDoc(r.doc_key || r.doc_raw || r.full_name);
         if (!key) continue;
+        const parsedExp = r.valid_until ? new Date(r.valid_until).getTime() : 0;
         ledger[key] = {
-          doc: r.doc_raw || key,
+          doc: r.doc_raw || r.doc_key || key,
           name: r.full_name || "",
           last: "",
           country: r.country || "AR",
           trialUsed: !!r.trial_used,
-          validUntil: r.valid_until ? new Date(r.valid_until).getTime() : (Date.now() + 5 * DAY),
+          validUntil: Number.isFinite(parsedExp) ? parsedExp : 0,
           blocked: !!r.blocked,
           exception: !!r.exception_access
         };
@@ -215,11 +219,11 @@
           exception_access: !!u.exception,
           updated_at: new Date().toISOString()
         })
-      });
+      }, true);
     }
 
     async function cloudLoadAds() {
-      const rows = await sbFetch("vixi_ads?select=*&order=created_at.desc");
+      const rows = await sbFetch("vixi_ads?select=*");
       if (!Array.isArray(rows)) return;
       const mapped = rows.map(r => ({
         id: r.id,
@@ -229,7 +233,7 @@
         code: r.code,
         pack: r.pack,
         price: r.price_ars ? `$${Number(r.price_ars).toLocaleString("es-AR")} ARS` : "$5.000 ARS",
-        expires: new Date(r.expires_at).getTime(),
+        expires: r.expires_at ? new Date(r.expires_at).getTime() : (Date.now() + 30 * DAY),
         active: r.active !== false
       }));
       writeJson("vixi_ads", mapped);
@@ -249,11 +253,11 @@
           expires_at: new Date(Number(ad.expires || Date.now() + 30 * DAY)).toISOString(),
           active: true
         })
-      });
+      }, true);
     }
 
     async function cloudLoadMessages() {
-      const rows = await sbFetch("vixi_messages?select=*&order=created_at.desc");
+      const rows = await sbFetch("vixi_messages?select=*");
       if (!Array.isArray(rows)) return;
       const mapped = rows.map(r => ({
         id: r.id,
@@ -270,7 +274,7 @@
       await sbFetch(`vixi_messages?id=eq.${encodeURIComponent(msg.id)}`, {
         method: "PATCH",
         body: JSON.stringify({ resolved })
-      });
+      }, true);
     }
 
     function markUpdatedTime() {
@@ -334,7 +338,7 @@
     function syncUserToMemberApp(u) {
       const m = readJson("vixi_member", null);
       if (m && normDoc(m.doc) === u.key) {
-        const blocked = !u.exception && (u.blocked || Date.now() > Number(u.validUntil || 0));
+        const blocked = !u.exception && (u.blocked || (Number(u.validUntil || 0) > 0 && Date.now() > Number(u.validUntil || 0)));
         writeJson("vixi_member", { ...m, validUntil: u.validUntil, blocked });
       }
     }
@@ -358,7 +362,9 @@
 
     function fmtRemaining(u) {
       if (u.exception) return "Excepción activa (sin cobro)";
-      const diff = Number(u.validUntil || 0) - Date.now();
+      const exp = Number(u.validUntil || 0);
+      if (!exp) return "Sin vencimiento cargado";
+      const diff = exp - Date.now();
       if (diff <= 0) return "0d 0h (no puede re-probar gratis)";
       return `${Math.floor(diff / DAY)}d ${Math.floor((diff % DAY) / 3600000)}h`;
     }
@@ -396,13 +402,14 @@
       box.innerHTML = users.map(u => {
         const isBlk = !u.exception && (u.blocked || (Number(u.validUntil || 0) > 0 && now > Number(u.validUntil || 0)));
         const pill = u.exception ? `<span class="pill exc">EXCEPCIÓN</span>` : (isBlk ? `<span class="pill blk">BLOQUEADO</span>` : `<span class="pill ok">ACTIVO</span>`);
+        const venceTxt = Number(u.validUntil || 0) > 0 ? new Date(u.validUntil).toLocaleDateString() : "Sin fecha";
         return `
           <div class="card">
             <div class="card-head">
               <div>
                 <strong>${u.name || "-"} ${u.last || ""}</strong> ${pill}
                 <div class="meta">Doc: <code>${u.doc || u.key}</code> · País: ${u.country || "AR"} · Prueba usada: <code>SÍ</code></div>
-                <div class="meta">Contador: <strong>${fmtRemaining(u)}</strong> · Vence: ${new Date(u.validUntil || now).toLocaleDateString()}</div>
+                <div class="meta">Contador: <strong>${fmtRemaining(u)}</strong> · Vence: ${venceTxt}</div>
               </div>
               <div class="bar">
                 <button class="btn btn-ok btn-sm" onclick="userAct('${u.key}','paid')">Pagó (+30d)</button>
@@ -430,7 +437,7 @@
       if (act === "del") {
         delete ledger[key];
         writeJson(LEDGER_KEY, ledger);
-        await sbFetch(`vixi_members?doc_key=eq.${encodeURIComponent(key)}`, { method: "DELETE" });
+        await sbFetch(`vixi_members?doc_key=eq.${encodeURIComponent(key)}`, { method: "DELETE" }, true);
         renderAll();
         return;
       }
@@ -498,7 +505,7 @@
       const target = ads[i];
       ads.splice(i, 1);
       writeJson("vixi_ads", ads);
-      if (target?.code) await sbFetch(`vixi_ads?code=eq.${encodeURIComponent(target.code)}`, { method: "DELETE" });
+      if (target?.code) await sbFetch(`vixi_ads?code=eq.${encodeURIComponent(target.code)}`, { method: "DELETE" }, true);
       renderAll();
     };
 
@@ -521,7 +528,7 @@
       await sbFetch("vixi_messages", {
         method: "POST",
         body: JSON.stringify({ area, sender_name: from, body: text, resolved: false })
-      });
+      }, true);
       document.getElementById("mText").value = "";
       renderAll();
     };
