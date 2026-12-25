@@ -3,9 +3,229 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Vixi TV</title>
+    <title>VIXI TV</title>
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+    <style>
+      :root {
+        --bg: #0b1220;
+        --panel: #131c31;
+        --border: #23304f;
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --accent: #0ea5e9;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        min-height: 100vh;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 20px;
+        background: var(--panel);
+        border-bottom: 1px solid var(--border);
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-weight: 700;
+        font-size: 1.1rem;
+        letter-spacing: 0.5px;
+      }
+      .brand img {
+        height: 40px;
+        width: auto;
+        border-radius: 6px;
+      }
+      .badge {
+        font-size: 0.75rem;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: rgba(14, 165, 233, 0.15);
+        color: var(--accent);
+        border: 1px solid rgba(14, 165, 233, 0.35);
+      }
+      main {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 20px;
+        display: grid;
+        gap: 20px;
+      }
+      .tester {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .tester input {
+        flex: 1;
+        min-width: 240px;
+        padding: 12px 14px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--panel);
+        color: var(--text);
+        font-size: 0.95rem;
+      }
+      .tester button {
+        padding: 12px 20px;
+        border: none;
+        border-radius: 8px;
+        background: var(--accent);
+        color: #fff;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .player-wrap {
+        background: #000;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow: hidden;
+      }
+      video {
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        display: block;
+        background: #000;
+      }
+      .status {
+        padding: 10px 14px;
+        background: var(--panel);
+        border-top: 1px solid var(--border);
+        font-size: 0.85rem;
+        color: var(--muted);
+      }
+      .channels {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 12px;
+      }
+      .ch-btn {
+        text-align: left;
+        padding: 14px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--panel);
+        color: var(--text);
+        cursor: pointer;
+        transition: border-color 0.15s;
+      }
+      .ch-btn:hover, .ch-btn.active {
+        border-color: var(--accent);
+      }
+      .ch-btn small {
+        display: block;
+        color: var(--muted);
+        margin-top: 4px;
+      }
+    </style>
   </head>
-  <body style="margin:0;display:grid;place-items:center;min-height:100vh;background:#0b1220;">
-    <img src="./logo.jpeg" alt="Vixi TV" style="max-width:280px;height:auto;" />
+  <body>
+    <header>
+      <div class="brand">
+        <img src="./logo.jpeg" alt="VIXI TV" />
+        <span>VIXI TV</span>
+      </div>
+      <span class="badge">Prueba en vivo</span>
+    </header>
+
+    <main>
+      <div class="tester">
+        <input id="customUrl" type="url" placeholder="Pegá acá el link .m3u8 o .mp4 de un canal para probar..." />
+        <button id="playBtn" type="button">Probar canal</button>
+      </div>
+
+      <div class="player-wrap">
+        <video id="video" controls autoplay playsinline></video>
+        <div id="status" class="status">Listo. Elegí un canal de abajo o pegá un enlace .m3u8 arriba.</div>
+      </div>
+
+      <section>
+        <h3 style="margin: 0 0 12px; font-size: 1rem; color: var(--muted);">Canales de prueba</h3>
+        <div id="channels" class="channels"></div>
+      </section>
+    </main>
+
+    <script>
+      // Agregá o reemplazá canales acá
+      const CANALES = [
+        {
+          nombre: "Test HLS (Mux)",
+          categoria: "Prueba técnica",
+          url: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"
+        },
+        {
+          nombre: "Canal 2 (Reemplazar)",
+          categoria: "Sin configurar",
+          url: ""
+        }
+      ];
+
+      const video = document.getElementById("video");
+      const statusEl = document.getElementById("status");
+      const customUrl = document.getElementById("customUrl");
+      const playBtn = document.getElementById("playBtn");
+      const channelsEl = document.getElementById("channels");
+      let hls = null;
+
+      function setStatus(msg) {
+        statusEl.textContent = msg;
+      }
+
+      function reproducir(url, nombre = "Canal personalizado") {
+        if (!url) {
+          setStatus("Este canal no tiene una URL cargada todavía.");
+          return;
+        }
+
+        if (hls) {
+          hls.destroy();
+          hls = null;
+        }
+
+        setStatus(`Cargando: ${nombre}...`);
+
+        if (url.includes(".m3u8") && Hls.isSupported()) {
+          hls = new Hls();
+          hls.loadSource(url);
+          hls.attachMedia(video);
+          hls.on(Hls.Events.MANIFEST_PARSED, () => {
+            video.play().catch(() => {});
+            setStatus(`Reproduciendo: ${nombre}`);
+          });
+          hls.on(Hls.Events.ERROR, (event, data) => {
+            if (data.fatal) {
+              setStatus(`Error al reproducir "${nombre}": puede estar caído o bloqueado por CORS.`);
+            }
+          });
+        } else if (video.canPlayType("application/vnd.apple.mpegurl") || !url.includes(".m3u8")) {
+          video.src = url;
+          video.play().catch(() => {});
+          setStatus(`Reproduciendo: ${nombre}`);
+        } else {
+          setStatus("Tu navegador no soporta este formato de stream.");
+        }
+      }
+
+      CANALES.forEach((canal) => {
+        const btn = document.createElement("button");
+        btn.className = "ch-btn";
+        btn.innerHTML = `<strong>${canal.nombre}</strong><small>${canal.categoria}</small>`;
+        btn.onclick = () => {
+          document.querySelectorAll(".ch-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          reproducir(canal.url, canal.nombre);
+        };
+        channelsEl.appendChild(btn);
+      });
+
+      playBtn.onclick = () => reproducir(customUrl.value.trim(), "Enlace pegado");
+    </script>
   </body>
 </html>
