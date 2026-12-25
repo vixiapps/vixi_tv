@@ -118,7 +118,6 @@
         <strong id="nowTitle">Elegí un canal</strong>
         <button id="prevBtn" class="btn" type="button">Anterior</button>
         <button id="nextBtn" class="btn btn-primary" type="button">Siguiente</button>
-        <button id="castBtn" class="btn" type="button">Reproducir en TV</button>
       </div>
       <div id="streamStatus" class="meta"></div>
 
@@ -418,20 +417,6 @@
       }
       render();
     }
-
-    document.getElementById("castBtn").onclick = async () => {
-      try {
-        if (video.remote && typeof video.remote.prompt === "function") {
-          await video.remote.prompt();
-          return;
-        }
-        if (document.pictureInPictureEnabled && video.readyState >= 2) {
-          await video.requestPictureInPicture();
-          return;
-        }
-      } catch {}
-      streamStatus.textContent = "Usá el Cast del navegador (Chrome/Edge: menú ⋮ → Transmitir) o duplicá pantalla en tu TV.";
-    };
 
     document.querySelectorAll(".tab").forEach(b => b.onclick = () => load(b.dataset.cat));
     document.getElementById("prevBtn").onclick = () => { const items = filtered(); if (items.length) { const n = (idx - 1 + items.length) % items.length; play(items[n], n); } };
