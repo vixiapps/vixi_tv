@@ -207,7 +207,7 @@
       <input id="mDoc" type="text" placeholder="DNI / ID / Pasaporte" />
       <div class="pay-box">
         <strong>Plan Mensual: $5.000 ARS</strong><br />
-        <span>30 días gratis. Vence el día 10 del mes siguiente.</span><br /><br />
+        <span>5 días de prueba (1 por documento). Vence el día 10 del mes siguiente.</span><br /><br />
         <strong>Oferta Publicidad (30 días):</strong> <code>1 video = $5.000 ARS</code> · <code>3 videos = $12.000 ARS</code><br />
         <strong>Soporte / Administración:</strong> <code>vixiapps@gmail.com</code> (respuesta sujeta a demora)<br /><br />
         <strong>Lemon Cash (ARS / Pesos):</strong><br />
@@ -227,7 +227,7 @@
         <strong>SWIFT / BIC (USD, sin IBAN):</strong><br />
         SWIFT / BIC: <code>LEADUS49</code> · Cuenta: <code>210701218425</code> · ABA: <code>101019644</code>
       </div>
-      <button id="saveMember" class="btn btn-primary" type="button">Guardar / Iniciar prueba 30 días</button>
+      <button id="saveMember" class="btn btn-primary" type="button">Guardar / Iniciar prueba 5 días</button>
       <button id="markPaid" class="btn btn-gold" type="button">Ya pagué (activar 30 días)</button>
     </div>
   </div>
@@ -249,6 +249,11 @@
   <script>
     const APK_URL = "./vixi-tv.apk";
     const SUPPORT_EMAIL = "vixiapps@gmail.com";
+    const TRIAL_DAYS = 5;
+    const DAY = 24 * 60 * 60 * 1000;
+    const SUPABASE_URL = "https://optlexpimacnbutxjyvc.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_fIL_yabOuNlZT4QTkgwWjg_jBRXoM7n";
+    const DOC_LEDGER_KEY = "vixi_doc_ledger";
 
     const M3U_COUNTRIES = {
       argentina: ["ar"],
@@ -289,6 +294,57 @@
     const q = document.getElementById("q"), country = document.getElementById("country");
     const lockOverlay = document.getElementById("lockOverlay"), adPanel = document.getElementById("adPanel");
     const streamStatus = document.getElementById("streamStatus"), formatBadge = document.getElementById("formatBadge");
+
+    const readLedger = () => { try { return JSON.parse(localStorage.getItem(DOC_LEDGER_KEY) || "{}"); } catch { return {}; } };
+    const writeLedger = v => localStorage.setItem(DOC_LEDGER_KEY, JSON.stringify(v));
+    const normDoc = d => String(d || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+    const hasCloud = () => Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
+
+    async function cloudFetchMember(docKey) {
+      if (!hasCloud() || !docKey) return null;
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/vixi_members?doc_key=eq.${encodeURIComponent(docKey)}&select=*`, {
+          headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` }
+        });
+        if (!res.ok) return null;
+        const rows = await res.json();
+        return rows?.[0] || null;
+      } catch { return null; }
+    }
+
+    async function cloudUpsertMember(row) {
+      if (!hasCloud()) return null;
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/vixi_members?on_conflict=doc_key`, {
+          method: "POST",
+          headers: {
+            apikey: SUPABASE_ANON_KEY,
+            Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+            "Content-Type": "application/json",
+            Prefer: "resolution=merge-duplicates,return=representation"
+          },
+          body: JSON.stringify(row)
+        });
+        if (!res.ok) return null;
+        const rows = await res.json();
+        return rows?.[0] || null;
+      } catch { return null; }
+    }
+
+    async function cloudInsertMessage(payload) {
+      if (!hasCloud()) return;
+      try {
+        await fetch(`${SUPABASE_URL}/rest/v1/vixi_messages`, {
+          method: "POST",
+          headers: {
+            apikey: SUPABASE_ANON_KEY,
+            Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(payload)
+        });
+      } catch {}
+    }
 
     function dedupe(items) {
       const seen = new Set();
@@ -343,19 +399,31 @@
     function getMember() {
       try { return JSON.parse(localStorage.getItem("vixi_member") || "null"); } catch { return null; }
     }
+
     function isLocked() {
       const m = getMember();
-      if (!m || !m.validUntil) return false;
-      return Date.now() > m.validUntil;
+      if (!m) return false;
+      const rec = readLedger()[normDoc(m.doc)];
+      if (rec?.exception) return false;
+      if (rec?.blocked || m.blocked) return true;
+      const exp = rec?.validUntil ?? m.validUntil;
+      return exp ? Date.now() > Number(exp) : false;
     }
+
     function updateLockUI() {
       const locked = isLocked();
       lockOverlay.classList.toggle("show", locked);
       if (locked) { video.pause(); audio.pause(); }
       const m = getMember();
       const box = document.getElementById("memberStatus");
-      if (!m) box.textContent = "Registrá tus datos para iniciar tus 30 días gratis.";
-      else box.textContent = `${m.name} ${m.last} (${m.doc}) — ${locked ? "VENCIDA" : "ACTIVA"} hasta ${new Date(m.validUntil).toLocaleDateString()}`;
+      if (!m) {
+        box.textContent = `Registrá tus datos para iniciar tus ${TRIAL_DAYS} días de prueba (1 por documento).`;
+        return;
+      }
+      const rec = readLedger()[normDoc(m.doc)] || {};
+      const exp = rec.validUntil ?? m.validUntil;
+      const estado = rec.exception ? "EXCEPCIÓN" : (locked ? "BLOQUEADA / VENCIDA" : "ACTIVA");
+      box.textContent = `${m.name} ${m.last} (${m.doc}) — ${estado}${exp && !rec.exception ? " hasta " + new Date(exp).toLocaleDateString() : ""}`;
     }
 
     function parseM3U(txt, fallbackCountry = "INT") {
@@ -474,7 +542,7 @@
         const d = document.createElement("div");
         d.className = "card" + (i === idx ? " active" : "");
         const fav = isFav(item);
-        const daysLeft = item.expires ? Math.max(1, Math.ceil((item.expires - Date.now()) / (24 * 60 * 60 * 1000))) : null;
+        const daysLeft = item.expires ? Math.max(1, Math.ceil((item.expires - Date.now()) / DAY)) : null;
         const thumb = (cat === "ads" && item.url && !item.url.includes(".m3u8")) ? `<video class="ad-thumb" src="${item.url}" muted preload="metadata"></video>` : "";
         d.innerHTML = `
           ${thumb}
@@ -556,29 +624,31 @@
         `Canal actual: ${channel}`,
         `Mensaje:\n${body}`
       ].join("\n");
-      return { subject, text };
+      return { area, name, reply, code, channel, body, subject, text };
     }
 
-    document.getElementById("sendMailBtn").onclick = () => {
-      const body = document.getElementById("msgBody").value.trim();
+    document.getElementById("sendMailBtn").onclick = async () => {
+      const payload = buildSupportPayload();
       const status = document.getElementById("msgStatus");
-      if (!body) { status.textContent = "Escribí tu mensaje antes de enviar."; return; }
-      const { subject, text } = buildSupportPayload();
+      if (!payload.body) { status.textContent = "Escribí tu mensaje antes de enviar."; return; }
       try {
         const logs = JSON.parse(localStorage.getItem("vixi_msg_drafts") || "[]");
-        logs.unshift({ date: new Date().toISOString(), subject, text });
+        logs.unshift({ date: new Date().toISOString(), subject: payload.subject, text: payload.text });
         localStorage.setItem("vixi_msg_drafts", JSON.stringify(logs.slice(0, 20)));
       } catch {}
-      window.location.href = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
+      await cloudInsertMessage({
+        area: payload.area, sender_name: payload.name, contact: payload.reply,
+        advertiser_code: payload.code, channel_name: payload.channel, body: payload.body
+      });
+      window.location.href = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(payload.subject)}&body=${encodeURIComponent(payload.text)}`;
       status.textContent = `Abriendo correo hacia ${SUPPORT_EMAIL} (respuesta sujeta a demora).`;
     };
 
     document.getElementById("copyMailBtn").onclick = async () => {
-      const body = document.getElementById("msgBody").value.trim();
+      const payload = buildSupportPayload();
       const status = document.getElementById("msgStatus");
-      if (!body) { status.textContent = "Escribí un mensaje para copiar."; return; }
-      const { subject, text } = buildSupportPayload();
-      const full = `Para: ${SUPPORT_EMAIL}\nAsunto: ${subject}\n\n${text}`;
+      if (!payload.body) { status.textContent = "Escribí un mensaje para copiar."; return; }
+      const full = `Para: ${SUPPORT_EMAIL}\nAsunto: ${payload.subject}\n\n${payload.text}`;
       try {
         await navigator.clipboard.writeText(full);
         status.textContent = `Copiado. Pegalo en tu correo a ${SUPPORT_EMAIL}.`;
@@ -611,7 +681,7 @@
       const msg = document.getElementById("adMsg");
       if (!name || !url || !code) { msg.textContent = "Completá marca, URL del video y código."; return; }
       const ads = getAds();
-      ads.unshift({ name, country: "PUBLICIDAD", url, expires: Date.now() + 30 * 24 * 60 * 60 * 1000 });
+      ads.unshift({ name, country: "PUBLICIDAD", url, expires: Date.now() + 30 * DAY });
       localStorage.setItem("vixi_ads", JSON.stringify(ads));
       msg.textContent = "Publicidad publicada por 30 días.";
       if (cat === "ads") { list = ads; render(); }
@@ -627,21 +697,72 @@
     document.getElementById("apkBtn").onclick = () => apkModal.classList.add("open");
     document.getElementById("closeApkModal").onclick = () => apkModal.classList.remove("open");
 
-    document.getElementById("saveMember").onclick = () => {
+    document.getElementById("saveMember").onclick = async () => {
       const name = document.getElementById("mName").value.trim();
       const last = document.getElementById("mLast").value.trim();
-      const mCountry = document.getElementById("mCountry").value.trim();
+      const mCountry = document.getElementById("mCountry").value.trim() || "AR";
       const doc = document.getElementById("mDoc").value.trim();
-      if (!name || !last || !doc) { updateLockUI(); return; }
-      const existing = getMember();
-      const validUntil = existing?.validUntil || (Date.now() + 30 * 24 * 60 * 60 * 1000);
-      localStorage.setItem("vixi_member", JSON.stringify({ name, last, country: mCountry, doc, validUntil }));
+      const key = normDoc(doc);
+      const box = document.getElementById("memberStatus");
+      if (!name || !last || !key) { updateLockUI(); return; }
+
+      const remote = await cloudFetchMember(key);
+      const ledger = readLedger();
+      const localRec = ledger[key];
+
+      const rec = remote ? {
+        doc: remote.doc_raw,
+        name, last, country: remote.country || mCountry,
+        trialUsed: true,
+        validUntil: new Date(remote.valid_until).getTime(),
+        blocked: !!remote.blocked,
+        exception: !!remote.exception_access
+      } : localRec;
+
+      if (rec) {
+        ledger[key] = rec;
+        writeLedger(ledger);
+        const activeNow = rec.exception || (!rec.blocked && Date.now() <= Number(rec.validUntil || 0));
+        localStorage.setItem("vixi_member", JSON.stringify({ name, last, country: mCountry, doc, validUntil: rec.validUntil, blocked: !activeNow }));
+        if (!activeNow) {
+          box.textContent = `El documento ${doc} ya utilizó su prueba de ${TRIAL_DAYS} días y requiere pago ($5.000 ARS).`;
+          lockOverlay.classList.add("show");
+          video.pause(); audio.pause();
+          return;
+        }
+        updateLockUI();
+        return;
+      }
+
+      const validUntil = Date.now() + TRIAL_DAYS * DAY;
+      const fresh = { doc, name, last, country: mCountry, trialUsed: true, validUntil, blocked: false, exception: false };
+      ledger[key] = fresh;
+      writeLedger(ledger);
+      localStorage.setItem("vixi_member", JSON.stringify({ name, last, country: mCountry, doc, validUntil, blocked: false }));
+
+      await cloudUpsertMember({
+        doc_key: key, doc_raw: doc, full_name: `${name} ${last}`.trim(),
+        country: mCountry, trial_used: true, valid_until: new Date(validUntil).toISOString(),
+        blocked: false, exception_access: false
+      });
       updateLockUI();
     };
-    document.getElementById("markPaid").onclick = () => {
-      const m = getMember() || { name: "Usuario", last: "", country: "", doc: "" };
-      m.validUntil = Date.now() + 30 * 24 * 60 * 60 * 1000;
-      localStorage.setItem("vixi_member", JSON.stringify(m));
+
+    document.getElementById("markPaid").onclick = async () => {
+      const m = getMember() || { name: "Usuario", last: "", country: "AR", doc: "" };
+      const key = normDoc(m.doc);
+      const validUntil = Date.now() + 30 * DAY;
+      if (key) {
+        const ledger = readLedger();
+        ledger[key] = { ...(ledger[key] || {}), doc: m.doc, name: m.name, last: m.last, trialUsed: true, validUntil, blocked: false, exception: false };
+        writeLedger(ledger);
+        await cloudUpsertMember({
+          doc_key: key, doc_raw: m.doc, full_name: `${m.name} ${m.last}`.trim(),
+          country: m.country || "AR", trial_used: true, valid_until: new Date(validUntil).toISOString(),
+          blocked: false, exception_access: false
+        });
+      }
+      localStorage.setItem("vixi_member", JSON.stringify({ ...m, validUntil, blocked: false }));
       updateLockUI();
     };
 
