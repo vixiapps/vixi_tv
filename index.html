@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Vixi TV — 3D Global</title>
-  <link rel="icon" type="image/png" href="./logo-vixi.png" />
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
   <style>
     * { box-sizing: border-box; }
@@ -16,13 +15,12 @@
     main { padding: 12px 16px 28px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
     .header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; background: #0a1224; border: 1px solid #1e293b; border-radius: 12px; padding: 10px 14px; }
     .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 1.25rem; letter-spacing: 0.5px; }
-    .logo { width: 44px; height: 44px; border-radius: 10px; background: #0a152c; border: 1px solid #38bdf8; display: grid; place-items: center; overflow: hidden; }
-    .logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .logo { width: 44px; height: 44px; border-radius: 10px; background: linear-gradient(135deg, #0c4a6e, #020617); border: 1.5px solid #38bdf8; display: grid; place-items: center; flex-shrink: 0; box-shadow: 0 0 12px rgba(56,189,248,0.25); }
     .header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .video-wrap { position: relative; width: 100%; background: #000; border-radius: 12px; overflow: hidden; border: 1px solid #1e293b; }
-    video { width: 100%; height: auto; min-height: 360px; max-height: 62vh; display: block; background: #000; }
+    video { width: 100%; height: auto; min-height: 380px; max-height: 66vh; display: block; background: #000; }
     audio { width: 100%; margin-top: 8px; border-radius: 10px; }
-    .sub-box { position: absolute; left: 50%; bottom: 14%; transform: translateX(-50%); max-width: 90%; background: rgba(2, 6, 23, 0.9); border: 1px solid rgba(56,189,248,0.6); color: #f8fafc; padding: 8px 14px; border-radius: 10px; font-size: 1.05rem; font-weight: 700; text-align: center; pointer-events: none; display: none; z-index: 6; }
+    .sub-box { position: absolute; left: 50%; bottom: 12%; transform: translateX(-50%); max-width: 92%; background: rgba(2, 6, 23, 0.92); border: 1px solid rgba(56,189,248,0.7); color: #f8fafc; padding: 8px 14px; border-radius: 10px; font-size: 1.05rem; font-weight: 700; text-align: center; pointer-events: none; display: none; z-index: 6; }
     .sub-box.show { display: block; }
     .lock-overlay { position: absolute; inset: 0; background: rgba(7, 13, 26, 0.94); display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 20px; text-align: center; z-index: 10; }
     .lock-overlay.show { display: flex; }
@@ -31,16 +29,16 @@
     input { flex: 1; min-width: 180px; cursor: text; }
     .btn-primary { background: linear-gradient(180deg, #0284c7, #0369a1); border-color: #7dd3fc; }
     .btn-gold { background: linear-gradient(180deg, #f59e0b, #d97706); border-color: #fde68a; color: #0f172a; }
-    .btn-ai { background: linear-gradient(180deg, #0d9488, #0f766e); border-color: #5eead4; }
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 9px; }
     .card { padding: 11px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; cursor: pointer; display: flex; flex-direction: column; gap: 4px; }
     .card.active { border-color: #f59e0b; }
     .meta { font-size: 12px; color: #94a3b8; }
-    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.78); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
     .modal-bg.open { display: flex; }
-    .modal { background: #0f172a; border: 1px solid #334155; border-radius: 16px; max-width: 460px; width: 100%; padding: 18px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 20px 40px rgba(0,0,0,0.6); }
+    .modal { background: #0f172a; border: 1px solid #334155; border-radius: 16px; max-width: 540px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 20px 40px rgba(0,0,0,0.65); }
     .modal h2 { margin: 0; font-size: 1.2rem; }
-    .pay-box { background: #0a1224; border: 1px solid #334155; border-radius: 10px; padding: 10px 12px; font-size: 0.88rem; line-height: 1.45; }
+    .pay-box { background: #0a1224; border: 1px solid #334155; border-radius: 10px; padding: 12px; font-size: 0.85rem; line-height: 1.55; word-break: break-word; }
+    .pay-box code { background: #1e293b; color: #7dd3fc; padding: 1px 5px; border-radius: 4px; font-size: 0.82rem; }
     @media (max-width: 820px) { .app { grid-template-columns: 1fr; } aside { flex-direction: row; flex-wrap: wrap; } .tab { width: auto; flex: 1 1 130px; text-align: center; } }
   </style>
 </head>
@@ -61,17 +59,26 @@
     <main>
       <header class="header">
         <div class="brand">
-          <div class="logo">
-            <img id="vixiLogoImg" src="./logo-vixi.png" alt="VIXI TV" />
+          <div class="logo" aria-label="VIXI TV Logo">
+            <svg width="32" height="32" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="vxGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#38bdf8"/>
+                  <stop offset="1" stop-color="#f59e0b"/>
+                </linearGradient>
+              </defs>
+              <path d="M5 10L12.5 26L20 10" stroke="url(#vxGrad)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M22 10L31 26M31 10L22 26" stroke="#f8fafc" stroke-width="2.8" stroke-linecap="round"/>
+            </svg>
           </div>
           <span>VIXI <span style="color:#38bdf8;">TV</span></span>
         </div>
         <div class="header-actions">
           <select id="aiMode" aria-label="Traductor IA">
-            <option value="off">IA Traductor: OFF</option>
-            <option value="text">IA Subtítulos (texto)</option>
-            <option value="voice">IA Voz (doblaje)</option>
-            <option value="both">IA Texto + Voz</option>
+            <option value="off">IA Auto: OFF</option>
+            <option value="text">IA Subtítulos auto</option>
+            <option value="voice">IA Voz auto</option>
+            <option value="both">IA Texto + Voz auto</option>
           </select>
           <select id="langSelect" aria-label="Idioma">
             <option value="es">🇦🇷 Español</option>
@@ -104,8 +111,6 @@
       <div class="bar">
         <strong id="nowTitle" data-i18n="pick">Elegí un canal</strong>
         <a id="extLink" class="btn" href="#" target="_blank" rel="noopener" data-i18n="open">Abrir</a>
-        <input id="aiPhrase" type="text" placeholder="Pegar diálogo o frase para traducir/leer..." />
-        <button id="aiTranslateBtn" class="btn btn-ai" type="button">Traducir IA</button>
         <button id="nextBtn" class="btn btn-primary" type="button" data-i18n="next">Siguiente</button>
       </div>
       <div class="bar">
@@ -130,19 +135,30 @@
       <input id="mDoc" type="text" placeholder="DNI / ID / Pasaporte" />
       <div class="pay-box">
         <strong data-i18n="planTitle">Plan Mensual: $5.000 ARS</strong><br />
-        <span data-i18n="planRule">30 días gratis. Vence el día 10 del mes siguiente.</span><br />
-        <span><strong>Alias / CBU:</strong> <span id="payAliasDisplay"></span></span>
+        <span data-i18n="planRule">30 días gratis. Vence el día 10 del mes siguiente.</span><br /><br />
+        <strong>Lemon Cash (ARS / Pesos):</strong><br />
+        $lemontag: <code>norber2212</code> · Alias: <code>njv2026</code><br />
+        CVU: <code>0000168300000015976372</code><br /><br />
+        <strong>Cripto / USDT (Red Polygon):</strong><br />
+        Dirección: <code>0x55c8d3f03304d6bbbdde62cdfe0e7667c84a0dee</code><br />
+        Mínimo: <code>2,00 US$</code> · Tasa por depositar: <code>Gratis</code><br /><br />
+        <strong>Cripto / Wallet (Ethereum ERC20):</strong><br />
+        Dirección: <code>0x55c8d3f03304d6bbbdde62cdfe0e7667c84a0dee</code><br />
+        Mínimo: <code>1,00 US$</code> · Tasa por depositar: <code>Gratis</code><br /><br />
+        <strong>EE. UU. (ACH / Wire / FedNow / RTP — USD):</strong><br />
+        Titular: <code>NORBERTO JOSE VILLARREAL</code><br />
+        Dirección: <code>ANTARTIDA, Banda del rio salí, 4109, AR</code><br />
+        Cuenta: <code>210701218425</code> · Routing (ABA): <code>101019644</code> · Tipo: <code>Checking</code><br />
+        Banco: <code>Lead Bank, 1801 Main Street, Kansas City, MO, 64108, US</code><br /><br />
+        <strong>SWIFT / BIC (USD, sin IBAN):</strong><br />
+        SWIFT / BIC: <code>LEADUS49</code> · Cuenta: <code>210701218425</code> · ABA: <code>101019644</code>
       </div>
-      <input id="payAliasInput" type="text" placeholder="Tu Alias / CBU / CVU para cobro" />
       <button id="saveMember" class="btn btn-primary" type="button" data-i18n="register">Guardar / Iniciar prueba 30 días</button>
       <button id="markPaid" class="btn btn-gold" type="button" data-i18n="paidBtn">Ya pagué (activar 30 días)</button>
     </div>
   </div>
 
   <script>
-    const VIXI_LOGO_URL = "./logo-vixi.png";
-    const DEFAULT_PAY_ALIAS = "vixi.tv.pagos";
-
     const I18N = {
       es: { live:"Canales en Vivo", movies:"Películas y Series", kids:"Dibujos", sports:"Deportes", news:"Noticias", culture:"Arte y Cultura", radio:"Radios", anime:"Anime", manga:"Manga", membership:"Membresía", pick:"Elegí un canal", open:"Abrir", next:"Siguiente", search:"Buscar...", world:"Todo el mundo", channels:"canales", planTitle:"Plan Mensual: $5.000 ARS", planRule:"30 días gratis. Vence el día 10 del mes siguiente.", register:"Guardar / Iniciar prueba 30 días", paidBtn:"Ya pagué (activar 30 días)", lockedTitle:"Período gratuito finalizado", lockedDesc:"Aboná $5.000 ARS mensuales antes del día 10 para seguir viendo.", voice:"es-AR" },
       en: { live:"Live Channels", movies:"Movies & Series", kids:"Cartoons", sports:"Sports", news:"News", culture:"Art & Culture", radio:"Radios", anime:"Anime", manga:"Manga", membership:"Membership", pick:"Choose a channel", open:"Open", next:"Next", search:"Search...", world:"Worldwide", channels:"channels", planTitle:"Monthly Plan: $5,000 ARS", planRule:"30 days free. Due on the 10th of the next month.", register:"Save / Start 30-day trial", paidBtn:"I paid (activate 30 days)", lockedTitle:"Free trial ended", lockedDesc:"Pay $5,000 ARS monthly by the 10th to continue watching.", voice:"en-US" },
@@ -167,6 +183,36 @@
       anime: "https://iptv-org.github.io/iptv/categories/animation.m3u"
     };
 
+    const AR_CHANNELS = [
+      { name: "Canal 10 Tucumán (Vivo)", country: "AR-TUC", url: "https://canal10.com.ar/", ext: true },
+      { name: "Canal 10 Tucumán (YouTube Live)", country: "AR-TUC", url: "https://www.youtube.com/@canal10tuc/live", ext: true },
+      { name: "El Ocho / Canal 8 Tucumán (YouTube Live)", country: "AR-TUC", url: "https://www.youtube.com/c/Canal8tucuman/streams", ext: true },
+      { name: "+Perfil (TDA / HLS)", country: "AR-CABA", url: "https://unlimited1-us.dps.live/perfiltv/perfiltv.smil/perfiltv/livestream2/chunks.m3u8" },
+      { name: "Buenos Aires — TV Pública", country: "AR-BA", url: "https://www.tvpublica.com.ar/", ext: true },
+      { name: "Catamarca — El Ancasti / Canal Provincial", country: "AR-CAT", url: "https://iptv-org.github.io/iptv/countries/ar.m3u", ext: true },
+      { name: "Chaco — Chaco TV", country: "AR-CHA", url: "https://iptv-org.github.io/iptv/countries/ar.m3u", ext: true },
+      { name: "Chubut — Canal 7 Rawson", country: "AR-CHU", url: "https://iptv-org.github.io/iptv/countries/ar.m3u", ext: true },
+      { name: "Córdoba — Canal 10 / SRT", country: "AR-CBA", url: "https://iptv-org.github.io/iptv/countries/ar.m3u", ext: true },
+      { name: "Corrientes — 13 Max TV", country: "AR-COR", url: "https://iptv-org.github.io/iptv/countries/ar.m3u", ext: true },
+      { name: "Entre Ríos — Canal 9 Litoral", country: "AR-ER", url: "https://iptv-org.github.io/iptv/countries/ar.m3u", ext: true },
+      { name: "Formosa — Lapacho TV", country: "AR-FOR", url: "https://iptv-org.github.io/iptv/countries/ar.m3u", ext: true },
+      { name: "Jujuy — Canal 7 Jujuy", country: "AR-JUJ", url: "https://iptv-org.github.io/iptv/countries/ar.m3u", ext: true },
+      { name: "La Pampa — TVPP", country: "AR-LP", url: "https://iptv-org.github.io/iptv/countries/ar.m3u", ext: true },
+      { name: "La Rioja — Canal 9 La Rioja", country: "AR-LR", url: "https://iptv-org.github.io/iptv/countries/ar.m3u", ext: true },
+      { name: "Mendoza — Canal 9 Televida", country: "AR-MZA", url: "https://iptv-org.github.io/iptv/countries/ar.m3u", ext: true },
+      { name: "Misiones — Canal 12", country: "AR-MIS", url: "https://iptv-org.github.io/iptv/countries/ar.m3u", ext: true },
+      { name: "Neuquén — Canal 7 Neuquén", country: "AR-NEU", url: "https://iptv-org.github.io/iptv/countries/ar.m3u", ext: true },
+      { name: "Río Negro — Canal 10", country: "AR-RN", url: "https://iptv-org.github.io/iptv/countries/ar.m3u", ext: true },
+      { name: "Salta — Canal 9 / Multivisión", country: "AR-SAL", url: "https://iptv-org.github.io/iptv/countries/ar.m3u", ext: true },
+      { name: "San Juan — Canal 8 San Juan", country: "AR-SJ", url: "https://iptv-org.github.io/iptv/countries/ar.m3u", ext: true },
+      { name: "San Luis — Canal 13 San Luis", country: "AR-SL", url: "https://iptv-org.github.io/iptv/countries/ar.m3u", ext: true },
+      { name: "Santa Cruz — Canal 9 Santa Cruz", country: "AR-SC", url: "https://iptv-org.github.io/iptv/countries/ar.m3u", ext: true },
+      { name: "Santa Fe — Canal 5 Rosario / Telefe", country: "AR-SF", url: "https://iptv-org.github.io/iptv/countries/ar.m3u", ext: true },
+      { name: "Santiago del Estero — Canal 7", country: "AR-SDE", url: "https://iptv-org.github.io/iptv/countries/ar.m3u", ext: true },
+      { name: "Tierra del Fuego — TV Pública Fueguina", country: "AR-TDF", url: "https://iptv-org.github.io/iptv/countries/ar.m3u", ext: true },
+      { name: "Tucumán — Canal 10 / El Ocho", country: "AR-TUC", url: "https://canal10.com.ar/", ext: true }
+    ];
+
     const MANGA_SOURCES = [
       { name: "MangaDex", country: "WEB", url: "https://mangadex.org", ext: true },
       { name: "WEBTOON", country: "WEB", url: "https://www.webtoons.com", ext: true },
@@ -181,15 +227,6 @@
     const q = document.getElementById("q"), country = document.getElementById("country");
     const lockOverlay = document.getElementById("lockOverlay"), subBox = document.getElementById("subBox");
 
-    function initLogo() {
-      const img = document.getElementById("vixiLogoImg");
-      img.src = VIXI_LOGO_URL;
-    }
-
-    function getAlias() {
-      return localStorage.getItem("vixi_pay_alias") || DEFAULT_PAY_ALIAS;
-    }
-
     function getMember() {
       try { return JSON.parse(localStorage.getItem("vixi_member") || "null"); } catch { return null; }
     }
@@ -202,9 +239,6 @@
       const locked = isLocked();
       lockOverlay.classList.toggle("show", locked);
       if (locked) { video.pause(); audio.pause(); }
-      const alias = getAlias();
-      document.getElementById("payAliasDisplay").textContent = alias;
-      document.getElementById("payAliasInput").value = alias;
       const m = getMember();
       const box = document.getElementById("memberStatus");
       if (!m) {
@@ -251,9 +285,9 @@
     }
 
     async function handleTranscript(rawText) {
-      if (!rawText) return;
+      if (!rawText || aiMode === "off") return;
       const translated = await translateText(rawText, lang);
-      if (aiMode === "text" || aiMode === "both" || aiMode === "off") {
+      if (aiMode === "text" || aiMode === "both") {
         subBox.textContent = translated;
         subBox.classList.add("show");
       }
@@ -265,14 +299,20 @@
     function setupAITranslator() {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (recog) { try { recog.stop(); } catch {} recog = null; }
-      if (aiMode === "off") return;
-      if (!SR) return;
+      if (aiMode === "off") { subBox.classList.remove("show"); return; }
+      if (!SR) {
+        subBox.textContent = "Este navegador no soporta reconocimiento automático de voz.";
+        subBox.classList.add("show");
+        return;
+      }
       recog = new SR();
       recog.continuous = true;
-      recog.interimResults = false;
+      recog.interimResults = true;
+      recog.lang = I18N[lang]?.voice || "es-AR";
       recog.onresult = e => {
-        const txt = e.results?.[e.results.length - 1]?.[0]?.transcript;
-        if (txt) handleTranscript(txt);
+        const res = e.results?.[e.results.length - 1];
+        const txt = res?.[0]?.transcript;
+        if (txt && res.isFinal) handleTranscript(txt);
       };
       recog.onerror = () => {};
       recog.onend = () => { if (aiMode !== "off") { try { recog.start(); } catch {} } };
@@ -328,6 +368,11 @@
           const r2 = await fetch("https://iptv-org.github.io/iptv/categories/series.m3u").catch(() => null);
           if (r2 && r2.ok) list = list.concat(parseM3U(await r2.text()));
         }
+        if (cat === "live") {
+          const rAr = await fetch("https://iptv-org.github.io/iptv/countries/ar.m3u").catch(() => null);
+          const arList = rAr && rAr.ok ? parseM3U(await rAr.text()) : [];
+          list = [...AR_CHANNELS, ...arList, ...list];
+        }
       }
       const countries = [...new Set(list.map(x => (x.country || "").toUpperCase()).filter(Boolean))].sort();
       country.innerHTML = `<option value=''>${I18N[lang].world}</option>` + countries.map(c => `<option value="${c}">${c}</option>`).join("");
@@ -375,16 +420,11 @@
 
     document.querySelectorAll(".tab").forEach(b => b.onclick = () => load(b.dataset.cat));
     document.getElementById("nextBtn").onclick = () => { const items = filtered(); if (items.length) { const n = (idx + 1) % items.length; play(items[n], n); } };
-    document.getElementById("langSelect").onchange = e => applyLang(e.target.value);
+    document.getElementById("langSelect").onchange = e => { applyLang(e.target.value); if (aiMode !== "off") setupAITranslator(); };
     document.getElementById("aiMode").onchange = e => {
       aiMode = e.target.value;
       localStorage.setItem("vixi_ai_mode", aiMode);
-      if (aiMode === "off") subBox.classList.remove("show");
       setupAITranslator();
-    };
-    document.getElementById("aiTranslateBtn").onclick = () => {
-      const txt = document.getElementById("aiPhrase").value.trim();
-      if (txt) handleTranscript(txt);
     };
     q.oninput = render; country.onchange = render;
 
@@ -394,8 +434,6 @@
     document.getElementById("closeModal").onclick = () => modal.classList.remove("open");
 
     document.getElementById("saveMember").onclick = () => {
-      const aliasVal = document.getElementById("payAliasInput").value.trim();
-      if (aliasVal) localStorage.setItem("vixi_pay_alias", aliasVal);
       const name = document.getElementById("mName").value.trim();
       const last = document.getElementById("mLast").value.trim();
       const mCountry = document.getElementById("mCountry").value.trim();
@@ -408,15 +446,12 @@
       updateLockUI();
     };
     document.getElementById("markPaid").onclick = () => {
-      const aliasVal = document.getElementById("payAliasInput").value.trim();
-      if (aliasVal) localStorage.setItem("vixi_pay_alias", aliasVal);
       const m = getMember() || { name: "Usuario", last: "", country: "", doc: "" };
       m.validUntil = Date.now() + 30 * 24 * 60 * 60 * 1000;
       localStorage.setItem("vixi_member", JSON.stringify(m));
       updateLockUI();
     };
 
-    initLogo();
     document.getElementById("aiMode").value = aiMode;
     applyLang(lang);
     updateLockUI();
