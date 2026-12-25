@@ -3,452 +3,167 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Vixi TV — 3D Global</title>
+  <title>Vixi TV</title>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
   <style>
-    :root {
-      --bg: #050911;
-      --sidebar: #09101f;
-      --panel: #0f192d;
-      --card: #162440;
-      --accent: #38bdf8;
-      --accent-dark: #0369a1;
-      --live: #ef4444;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-    }
     * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; height: 100%; }
-    body {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: radial-gradient(circle at top left, #15284a, var(--bg) 60%);
-      color: var(--text);
-      min-height: 100vh;
-    }
-    .app {
-      display: grid;
-      grid-template-columns: 240px 1fr;
-      min-height: 100vh;
-    }
-    aside {
-      background: var(--sidebar);
-      border-right: 1px solid rgba(255,255,255,0.08);
-      padding: 16px 12px 24px;
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-      position: sticky;
-      top: 0;
-      height: 100vh;
-      overflow-y: auto;
-    }
-    .brand {
-      font-weight: 900;
-      font-size: 1.3rem;
-      padding: 4px 8px 12px;
-      letter-spacing: 0.5px;
-      border-bottom: 1px solid rgba(255,255,255,0.08);
-      margin-bottom: 4px;
-    }
-    .brand span { color: var(--accent); }
-    .tab-3d {
-      appearance: none;
-      width: 100%;
-      text-align: left;
-      border: 1px solid rgba(255,255,255,0.16);
-      background: linear-gradient(180deg, #1e345a, #0e1a30);
-      color: var(--text);
-      padding: 11px 14px;
-      border-radius: 12px;
-      font-weight: 800;
-      font-size: 0.92rem;
-      cursor: pointer;
-      box-shadow: 0 5px 0 #04070f, 0 8px 16px rgba(0,0,0,0.45);
-      transition: transform 0.1s ease, box-shadow 0.1s ease, border-color 0.15s ease;
-    }
-    .tab-3d:hover { transform: translateX(3px); border-color: var(--accent); }
-    .tab-3d.active {
-      background: linear-gradient(180deg, #0284c7, var(--accent-dark));
-      border-color: #7dd3fc;
-      box-shadow: 0 2px 0 #082f49, 0 6px 14px rgba(2,132,199,0.5);
-      transform: translateY(2px);
-    }
-    @media (max-width: 860px) {
-      .app { grid-template-columns: 1fr; }
-      aside { position: static; height: auto; flex-direction: row; flex-wrap: wrap; }
-      .brand { width: 100%; }
-      .tab-3d { width: auto; flex: 1 1 140px; text-align: center; }
-    }
-    main {
-      padding: 16px 20px 36px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-    .topbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .filters { display: flex; gap: 8px; flex: 1; max-width: 560px; }
-    input, select {
-      background: var(--card);
-      color: var(--text);
-      border: 1px solid rgba(255,255,255,0.16);
-      border-radius: 10px;
-      padding: 9px 12px;
-      font-size: 0.92rem;
-    }
-    input { flex: 1; }
-    .player-panel {
-      background: var(--panel);
-      border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 16px;
-      padding: 14px;
-      box-shadow: 0 14px 30px rgba(0,0,0,0.45);
-    }
-    video, audio {
-      width: 100%;
-      border-radius: 12px;
-      background: #000;
-      max-height: 430px;
-    }
-    .now-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      justify-content: space-between;
-      margin-top: 10px;
-    }
-    .pill {
-      background: var(--live);
-      color: #fff;
-      font-size: 0.72rem;
-      font-weight: 900;
-      padding: 3px 8px;
-      border-radius: 999px;
-      margin-right: 6px;
-    }
-    .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-    .btn {
-      background: var(--card);
-      color: var(--text);
-      border: 1px solid rgba(255,255,255,0.16);
-      border-radius: 10px;
-      padding: 8px 13px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      cursor: pointer;
-      text-decoration: none;
-    }
-    .btn:hover { border-color: var(--accent); }
-    .status { color: var(--muted); font-size: 0.85rem; margin-top: 8px; }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-      gap: 10px;
-    }
-    .card {
-      background: linear-gradient(160deg, #1b2e52, #0e172a);
-      border: 1px solid rgba(255,255,255,0.12);
-      border-radius: 13px;
-      padding: 12px;
-      cursor: pointer;
-      box-shadow: 0 4px 0 #050912;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 8px;
-      transition: transform 0.1s ease, border-color 0.12s ease;
-    }
-    .card:hover { transform: translateY(-2px); border-color: var(--accent); }
-    .card.active {
-      border-color: #f59e0b;
-      box-shadow: 0 0 0 1px #f59e0b, 0 4px 0 #050912;
-    }
-    .title { font-weight: 700; font-size: 0.92rem; line-height: 1.25; }
-    .meta { font-size: 0.78rem; color: var(--muted); }
+    body { margin: 0; font-family: system-ui, sans-serif; background: #070d1a; color: #f8fafc; }
+    .app { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
+    aside { background: #0a1224; border-right: 1px solid #1e293b; padding: 14px 10px; display: flex; flex-direction: column; gap: 8px; }
+    .tab { width: 100%; text-align: left; padding: 11px 12px; border-radius: 10px; border: 1px solid #334155; background: linear-gradient(180deg, #1e293b, #0f172a); color: #f8fafc; font-weight: 800; cursor: pointer; box-shadow: 0 4px 0 #020617; }
+    .tab.active { background: linear-gradient(180deg, #0284c7, #0369a1); border-color: #7dd3fc; transform: translateY(2px); box-shadow: 0 2px 0 #082f49; }
+    main { padding: 14px 18px 28px; display: flex; flex-direction: column; gap: 12px; }
+    .top-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .top-tabs .tab { width: auto; }
+    video, audio { width: 100%; max-height: 400px; border-radius: 10px; background: #000; }
+    .bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    input, select, .btn { padding: 8px 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; text-decoration: none; font-weight: 700; cursor: pointer; }
+    input { flex: 1; min-width: 180px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 9px; }
+    .card { padding: 11px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; cursor: pointer; display: flex; flex-direction: column; gap: 4px; }
+    .card.active { border-color: #f59e0b; }
+    .meta { font-size: 12px; color: #94a3b8; }
+    @media (max-width: 820px) { .app { grid-template-columns: 1fr; } aside { flex-direction: row; flex-wrap: wrap; } .tab { width: auto; } }
   </style>
 </head>
 <body>
   <div class="app">
-    <aside id="tabs">
-      <div class="brand">VIXI <span>TV</span> · 3D</div>
-      <button class="tab-3d active" data-tab="live">Canales en Vivo</button>
-      <button class="tab-3d" data-tab="movies">Películas y Series</button>
-      <button class="tab-3d" data-tab="news">Noticias</button>
-      <button class="tab-3d" data-tab="culture">Arte y Cultura</button>
-      <button class="tab-3d" data-tab="kids">Dibujos</button>
-      <button class="tab-3d" data-tab="sports">Deportes</button>
-      <button class="tab-3d" data-tab="anime">Anime</button>
-      <button class="tab-3d" data-tab="manga">Manga</button>
-      <button class="tab-3d" data-tab="music">Música</button>
-      <button class="tab-3d" data-tab="docs">Documentales</button>
-      <button class="tab-3d" data-tab="radio">Radios</button>
+    <aside id="sideTabs">
+      <button class="tab active" data-cat="live">Canales en Vivo</button>
+      <button class="tab" data-cat="movies">Películas y Series</button>
+      <button class="tab" data-cat="kids">Dibujos</button>
+      <button class="tab" data-cat="sports">Deportes</button>
+      <button class="tab" data-cat="news">Noticias</button>
+      <button class="tab" data-cat="culture">Arte y Cultura</button>
+      <button class="tab" data-cat="radio">Radios</button>
+      <button class="tab" data-cat="anime">Anime</button>
+      <button class="tab" data-cat="manga">Manga</button>
     </aside>
-
     <main>
-      <div class="topbar">
-        <div>
-          <h1 id="sectionTitle" style="margin:0; font-size:1.25rem;">Canales en Vivo</h1>
-          <span id="countLabel" class="meta">Cargando...</span>
-        </div>
-        <div class="filters">
-          <input id="search" type="search" placeholder="Buscar canal, país, película..." />
-          <select id="countryFilter"><option value="">Todo el mundo</option></select>
-        </div>
+      <div class="top-tabs" id="topTabs">
+        <button class="tab active" data-cat="live">Canales en Vivo</button>
+        <button class="tab" data-cat="movies">Películas y Series</button>
+        <button class="tab" data-cat="kids">Dibujos</button>
+        <button class="tab" data-cat="sports">Deportes</button>
+        <button class="tab" data-cat="news">Noticias</button>
+        <button class="tab" data-cat="culture">Arte y Cultura</button>
+        <button class="tab" data-cat="radio">Radios</button>
+        <button class="tab" data-cat="anime">Anime</button>
+        <button class="tab" data-cat="manga">Manga</button>
       </div>
-
-      <section class="player-panel">
-        <video id="video" controls autoplay playsinline></video>
-        <audio id="audio" controls style="display:none; margin-top:8px;"></audio>
-        <div class="now-row">
-          <div><span class="pill">EN VIVO</span><strong id="nowTitle">Elegí un canal de la lista</strong></div>
-          <span id="nowMeta" class="meta"></span>
-        </div>
-        <div class="actions">
-          <a id="openExternal" class="btn" href="#" target="_blank" rel="noopener">Abrir en pestaña</a>
-          <button id="copyBtn" class="btn" type="button">Copiar enlace</button>
-          <button id="nextBtn" class="btn" type="button">Siguiente ▶</button>
-        </div>
-        <div id="status" class="status">Listo.</div>
-      </section>
-
-      <section id="grid" class="grid"></section>
+      <video id="video" controls autoplay playsinline></video>
+      <audio id="audio" controls style="display:none;"></audio>
+      <div class="bar">
+        <strong id="nowTitle">Elegí un canal</strong>
+        <a id="extLink" class="btn" href="#" target="_blank" rel="noopener">Abrir</a>
+        <button id="nextBtn" class="btn" type="button">Siguiente</button>
+      </div>
+      <div class="bar">
+        <input id="q" type="search" placeholder="Buscar..." />
+        <select id="country"><option value="">Todo el mundo</option></select>
+        <span id="count" class="meta">0</span>
+      </div>
+      <div id="grid" class="grid"></div>
     </main>
   </div>
-
   <script>
-    const SUPABASE_URL = "https://optlexpimacnbutjyvc.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_fIL_yabOuNlZT4QTkgwWjg_jBRXoM7n";
-
-    const M3U_SOURCES = {
+    const M3U = {
       live: "https://iptv-org.github.io/iptv/index.m3u",
       movies: "https://iptv-org.github.io/iptv/categories/movies.m3u",
-      news: "https://iptv-org.github.io/iptv/categories/news.m3u",
-      culture: "https://iptv-org.github.io/iptv/categories/culture.m3u",
       kids: "https://iptv-org.github.io/iptv/categories/kids.m3u",
       sports: "https://iptv-org.github.io/iptv/categories/sports.m3u",
-      anime: "https://iptv-org.github.io/iptv/categories/animation.m3u",
-      music: "https://iptv-org.github.io/iptv/categories/music.m3u",
-      docs: "https://iptv-org.github.io/iptv/categories/documentary.m3u"
+      news: "https://iptv-org.github.io/iptv/categories/news.m3u",
+      culture: "https://iptv-org.github.io/iptv/categories/culture.m3u",
+      anime: "https://iptv-org.github.io/iptv/categories/animation.m3u"
     };
+    const MANGA = [
+      { name: "MangaDex", country: "WEB", url: "https://mangadex.org", ext: true },
+      { name: "WEBTOON", country: "WEB", url: "https://www.webtoons.com", ext: true },
+      { name: "MANGA Plus", country: "JP", url: "https://mangaplus.shueisha.co.jp", ext: true }
+    ];
+    let cat = "live", list = [], idx = -1, hls = null;
+    const video = document.getElementById("video"), audio = document.getElementById("audio"), grid = document.getElementById("grid");
+    const q = document.getElementById("q"), country = document.getElementById("country");
 
-    const EXTRA_SOURCES = {
-      manga: [
-        { name: "MangaDex", country: "WEB", url: "https://mangadex.org", externalOnly: true },
-        { name: "WEBTOON", country: "WEB", url: "https://www.webtoons.com", externalOnly: true },
-        { name: "ComicK", country: "WEB", url: "https://comick.io", externalOnly: true },
-        { name: "MANGA Plus (Shueisha)", country: "JP", url: "https://mangaplus.shueisha.co.jp", externalOnly: true }
-      ]
-    };
-
-    let tab = "live";
-    let items = [];
-    let currentIdx = -1;
-    let hls = null;
-
-    const video = document.getElementById("video");
-    const audio = document.getElementById("audio");
-    const grid = document.getElementById("grid");
-    const statusEl = document.getElementById("status");
-    const searchEl = document.getElementById("search");
-    const countryEl = document.getElementById("countryFilter");
-
-    function parseM3U(text, limit = 1000) {
-      const lines = text.split(/\r?\n/);
-      const out = [];
-      let info = null;
-      for (const raw of lines) {
-        const line = raw.trim();
-        if (line.startsWith("#EXTINF:")) {
-          const m = line.match(/tvg-country="([^"]*)"/i);
-          info = { name: line.split(",").pop()?.trim() || "Canal", country: m ? m[1] : "INT" };
-        } else if (line && !line.startsWith("#") && info) {
-          out.push({ ...info, url: line });
-          info = null;
-          if (out.length >= limit) break;
+    function parseM3U(txt) {
+      const out = []; let cur = null;
+      for (const raw of txt.split(/\r?\n/)) {
+        const l = raw.trim();
+        if (l.startsWith("#EXTINF:")) {
+          const m = l.match(/tvg-country="([^"]*)"/i);
+          cur = { name: l.split(",").pop().trim() || "Canal", country: m ? m[1] : "INT" };
+        } else if (l && !l.startsWith("#") && cur) {
+          out.push({ ...cur, url: l }); cur = null;
+          if (out.length >= 1200) break;
         }
       }
       return out;
     }
 
-    async function fetchSupabase(category) {
-      try {
-        const r = await fetch(`${SUPABASE_URL}/rest/v1/channels?category=eq.${encodeURIComponent(category)}&select=*`, {
-          headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
-        });
-        if (!r.ok) return [];
-        const d = await r.json();
-        return Array.isArray(d) ? d.map(x => ({
-          name: x.name || x.title || "Canal",
-          country: x.country || "DB",
-          url: x.url || x.stream_url,
-          isAudio: Boolean(x.is_audio)
-        })).filter(x => x.url) : [];
-      } catch { return []; }
-    }
-
-    async function fetchRadios() {
-      try {
-        const r = await fetch("https://de1.api.radio-browser.info/json/stations/topvote/300");
-        if (!r.ok) return [];
-        const d = await r.json();
-        return d.filter(s => s.url_resolved).map(s => ({
-          name: s.name,
-          country: s.countrycode || "RAD",
-          url: s.url_resolved,
-          isAudio: true
-        }));
-      } catch { return []; }
-    }
-
-    async function fetchArchiveMovies() {
-      try {
-        const q = encodeURIComponent('(collection:feature_films OR collection:moviesandfilms) AND format:"MPEG4"');
-        const r = await fetch(`https://archive.org/advancedsearch.php?q=${q}&fl[]=identifier,title&rows=120&page=1&output=json`);
-        if (!r.ok) return [];
-        const j = await r.json();
-        return (j?.response?.docs || []).map(d => ({
-          name: d.title || d.identifier,
-          country: "ARCHIVE",
-          url: `https://archive.org/details/${encodeURIComponent(d.identifier)}`,
-          externalOnly: true
-        }));
-      } catch { return []; }
-    }
-
-    async function loadTab(nextTab) {
-      tab = nextTab;
-      currentIdx = -1;
-      const btn = document.querySelector(`.tab-3d[data-tab="${tab}"]`);
-      document.getElementById("sectionTitle").textContent = btn ? btn.textContent : tab;
-      statusEl.textContent = "Cargando lista mundial...";
-      grid.innerHTML = "";
-
-      let list = await fetchSupabase(tab);
-
-      if (tab === "radio") {
-        list = list.concat(await fetchRadios());
-      } else if (tab === "manga") {
-        list = list.concat(EXTRA_SOURCES.manga);
-      } else if (tab === "movies") {
-        const [m3uRes, archRes] = await Promise.all([
-          fetch(M3U_SOURCES.movies).then(r => r.ok ? r.text() : "").catch(() => ""),
-          fetch("https://iptv-org.github.io/iptv/categories/series.m3u").then(r => r.ok ? r.text() : "").catch(() => "")
-        ]);
-        if (m3uRes) list = list.concat(parseM3U(m3uRes, 600));
-        if (archRes) list = list.concat(parseM3U(archRes, 400));
-        list = list.concat(await fetchArchiveMovies());
-      } else if (M3U_SOURCES[tab]) {
-        try {
-          const r = await fetch(M3U_SOURCES[tab]);
-          if (r.ok) list = list.concat(parseM3U(await r.text(), 1000));
-        } catch {}
+    async function load(next) {
+      cat = next; idx = -1;
+      document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.cat === cat));
+      grid.innerHTML = "<div class='meta'>Cargando...</div>";
+      if (cat === "manga") { list = MANGA; }
+      else if (cat === "radio") {
+        const r = await fetch("https://de1.api.radio-browser.info/json/stations/topvote/300").catch(() => null);
+        const d = r && r.ok ? await r.json() : [];
+        list = d.filter(s => s.url_resolved).map(s => ({ name: s.name, country: s.countrycode || "RAD", url: s.url_resolved, audio: true }));
+      } else {
+        const r = await fetch(M3U[cat]).catch(() => null);
+        list = r && r.ok ? parseM3U(await r.text()) : [];
+        if (cat === "movies") {
+          const r2 = await fetch("https://iptv-org.github.io/iptv/categories/series.m3u").catch(() => null);
+          if (r2 && r2.ok) list = list.concat(parseM3U(await r2.text()));
+        }
       }
-
-      items = list;
-      const countries = [...new Set(items.map(i => (i.country || "").toUpperCase()).filter(Boolean))].sort();
-      countryEl.innerHTML = `<option value="">Todo el mundo</option>` + countries.map(c => `<option value="${c}">${c}</option>`).join("");
+      const countries = [...new Set(list.map(x => (x.country || "").toUpperCase()).filter(Boolean))].sort();
+      country.innerHTML = "<option value=''>Todo el mundo</option>" + countries.map(c => `<option value="${c}">${c}</option>`).join("");
       render();
-      statusEl.textContent = `${items.length} canales/títulos cargados.`;
     }
 
     function filtered() {
-      const q = searchEl.value.trim().toLowerCase();
-      const c = countryEl.value;
-      return items.filter(i => (!q || i.name.toLowerCase().includes(q) || (i.country || "").toLowerCase().includes(q))
-        && (!c || (i.country || "").toUpperCase() === c));
+      const s = q.value.trim().toLowerCase(), c = country.value;
+      return list.filter(x => (!s || x.name.toLowerCase().includes(s) || (x.country || "").toLowerCase().includes(s)) && (!c || (x.country || "").toUpperCase() === c));
     }
 
     function render() {
-      const list = filtered();
-      document.getElementById("countLabel").textContent = `${list.length} opciones`;
+      const items = filtered();
+      document.getElementById("count").textContent = items.length + " canales";
       grid.innerHTML = "";
-      list.forEach((item, i) => {
-        const div = document.createElement("div");
-        div.className = "card" + (i === currentIdx ? " active" : "");
-        div.innerHTML = `<div class="title">${esc(item.name)}</div><div class="meta">${esc(item.country || "INT")}</div>`;
-        div.onclick = () => play(item, i);
-        grid.appendChild(div);
+      items.forEach((item, i) => {
+        const d = document.createElement("div");
+        d.className = "card" + (i === idx ? " active" : "");
+        d.innerHTML = `<strong>${item.name.replace(/</g,"<")}</strong><span class="meta">${item.country || "INT"}</span>`;
+        d.onclick = () => play(item, i);
+        grid.appendChild(d);
       });
     }
 
     function play(item, i) {
-      currentIdx = i;
+      idx = i;
       document.getElementById("nowTitle").textContent = item.name;
-      document.getElementById("nowMeta").textContent = item.country || "INT";
-      document.getElementById("openExternal").href = item.url;
-      document.getElementById("copyBtn").onclick = () => navigator.clipboard?.writeText(item.url);
-
+      document.getElementById("extLink").href = item.url;
       if (hls) { hls.destroy(); hls = null; }
-
-      if (item.externalOnly) {
-        video.pause();
-        audio.pause();
-        statusEl.textContent = "Tocá 'Abrir en pestaña' para ver este título.";
-        render();
-        return;
-      }
-
-      if (item.isAudio || tab === "radio") {
-        video.style.display = "none";
-        video.pause();
-        audio.style.display = "block";
-        audio.src = item.url;
-        audio.play().catch(() => {});
-        statusEl.textContent = "Reproduciendo radio...";
-        render();
-        return;
-      }
-
-      audio.style.display = "none";
-      audio.pause();
-      video.style.display = "block";
-
-      if (item.url.includes(".m3u8") && window.Hls && Hls.isSupported()) {
-        hls = new Hls();
-        hls.loadSource(item.url);
-        hls.attachMedia(video);
-        hls.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {}));
-        hls.on(Hls.Events.ERROR, () => {
-          statusEl.textContent = "Sin señal en el reproductor; tocá 'Siguiente ▶' o 'Abrir en pestaña'.";
-        });
+      if (item.ext) { video.pause(); audio.pause(); render(); return; }
+      if (item.audio || cat === "radio") {
+        video.style.display = "none"; video.pause();
+        audio.style.display = "block"; audio.src = item.url; audio.play().catch(() => {});
       } else {
-        video.src = item.url;
-        video.play().catch(() => {
-          statusEl.textContent = "Si no arranca, tocá 'Siguiente ▶' o 'Abrir en pestaña'.";
-        });
+        audio.style.display = "none"; audio.pause();
+        video.style.display = "block";
+        if (item.url.includes(".m3u8") && window.Hls && Hls.isSupported()) {
+          hls = new Hls(); hls.loadSource(item.url); hls.attachMedia(video);
+          hls.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {}));
+        } else { video.src = item.url; video.play().catch(() => {}); }
       }
       render();
     }
 
-    function esc(s) {
-      return String(s).replace(/[&<>"']/g, m => ({ "&":"&","<":"<",">":">",'"':""","'":"'" }[m]));
-    }
-
-    document.getElementById("tabs").addEventListener("click", e => {
-      const b = e.target.closest(".tab-3d");
-      if (!b) return;
-      document.querySelectorAll(".tab-3d").forEach(x => x.classList.remove("active"));
-      b.classList.add("active");
-      loadTab(b.dataset.tab);
-    });
-
-    document.getElementById("nextBtn").addEventListener("click", () => {
-      const list = filtered();
-      if (!list.length) return;
-      const n = (currentIdx + 1) % list.length;
-      play(list[n], n);
-    });
-
-    searchEl.addEventListener("input", render);
-    countryEl.addEventListener("change", render);
-
-    loadTab("live");
+    document.querySelectorAll(".tab").forEach(b => b.onclick = () => load(b.dataset.cat));
+    document.getElementById("nextBtn").onclick = () => { const items = filtered(); if (items.length) { const n = (idx + 1) % items.length; play(items[n], n); } };
+    q.oninput = render; country.onchange = render;
+    load("live");
   </script>
 </body>
 </html>
