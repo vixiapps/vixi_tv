@@ -7,11 +7,11 @@
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
   <style>
     :root {
-      --bg: #070b14;
-      --panel: #0f172a;
-      --card: #131f36;
+      --bg: #060a12;
+      --panel: #0e1628;
+      --card: #15223b;
       --accent: #38bdf8;
-      --accent2: #f59e0b;
+      --live: #ef4444;
       --text: #f8fafc;
       --muted: #94a3b8;
     }
@@ -19,239 +19,189 @@
     body {
       margin: 0;
       font-family: system-ui, -apple-system, sans-serif;
-      background: radial-gradient(circle at top, #13223d, var(--bg) 65%);
+      background: radial-gradient(circle at top left, #16294a, var(--bg) 60%);
       color: var(--text);
       min-height: 100vh;
     }
-    header {
+    .app {
+      display: grid;
+      grid-template-columns: 230px 1fr;
+      min-height: 100vh;
+    }
+    /* Solapas 3D lateral izquierda */
+    aside {
+      background: #090f1d;
+      border-right: 1px solid rgba(255,255,255,0.08);
+      padding: 16px 12px;
       display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-      justify-content: space-between;
-      padding: 14px 18px;
-      background: rgba(15, 23, 42, 0.9);
-      border-bottom: 1px solid rgba(255,255,255,0.08);
+      flex-direction: column;
+      gap: 9px;
       position: sticky;
       top: 0;
-      z-index: 20;
+      height: 100vh;
+      overflow-y: auto;
     }
-    .brand { font-weight: 800; font-size: 1.2rem; letter-spacing: 0.5px; }
+    .brand { font-weight: 900; font-size: 1.2rem; padding: 4px 6px 10px; letter-spacing: 0.4px; }
     .brand span { color: var(--accent); }
-    .controls { display: flex; gap: 8px; flex: 1; max-width: 520px; }
+    .tab-3d {
+      appearance: none;
+      width: 100%;
+      text-align: left;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: linear-gradient(180deg, #1d3257, #0d182d);
+      color: var(--text);
+      padding: 11px 13px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #04070f, 0 10px 16px rgba(0,0,0,0.45);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.15s ease;
+    }
+    .tab-3d:hover { transform: translateX(3px); border-color: var(--accent); }
+    .tab-3d.active {
+      background: linear-gradient(180deg, #0284c7, #0369a1);
+      border-color: #7dd3fc;
+      box-shadow: 0 2px 0 #082f49, 0 6px 14px rgba(2,132,199,0.5);
+      transform: translateY(2px);
+    }
+    @media (max-width: 860px) {
+      .app { grid-template-columns: 1fr; }
+      aside { position: static; height: auto; flex-direction: row; flex-wrap: wrap; }
+      .brand { width: 100%; }
+      .tab-3d { width: auto; flex: 1 1 140px; text-align: center; }
+    }
+
+    main { padding: 16px 18px 32px; display: flex; flex-direction: column; gap: 14px; }
+    .topbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+    .filters { display: flex; gap: 8px; flex: 1; max-width: 540px; }
     input, select {
       background: var(--card);
       color: var(--text);
       border: 1px solid rgba(255,255,255,0.14);
       border-radius: 10px;
       padding: 9px 12px;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
     }
     input { flex: 1; }
 
-    /* Solapas 3D */
-    .tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      padding: 14px 18px 6px;
-    }
-    .tab-3d {
-      appearance: none;
-      border: 1px solid rgba(255,255,255,0.16);
-      background: linear-gradient(180deg, #1e3358, #0f1b33);
-      color: var(--text);
-      padding: 9px 14px;
-      border-radius: 12px;
-      font-weight: 700;
-      font-size: 0.9rem;
-      cursor: pointer;
-      box-shadow: 0 5px 0 #060b16, 0 10px 18px rgba(0,0,0,0.45);
-      transform: translateY(0);
-      transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.15s ease;
-    }
-    .tab-3d:hover { transform: translateY(-2px); box-shadow: 0 7px 0 #060b16, 0 14px 22px rgba(0,0,0,0.55); }
-    .tab-3d.active {
-      background: linear-gradient(180deg, #0284c7, #0369a1);
-      border-color: #7dd3fc;
-      box-shadow: 0 2px 0 #082f49, 0 6px 14px rgba(2,132,199,0.45);
-      transform: translateY(3px);
-    }
-
-    .layout {
-      display: grid;
-      grid-template-columns: 1.15fr 1fr;
-      gap: 16px;
-      padding: 12px 18px 28px;
-    }
-    @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
-
-    .player-box {
+    .player-panel {
       background: var(--panel);
       border: 1px solid rgba(255,255,255,0.1);
       border-radius: 16px;
       padding: 14px;
       box-shadow: 0 14px 30px rgba(0,0,0,0.45);
-      position: sticky;
-      top: 76px;
-      align-self: start;
     }
-    video, audio {
-      width: 100%;
-      border-radius: 12px;
-      background: #000;
-      max-height: 420px;
-    }
-    .now { margin-top: 10px; display: flex; justify-content: space-between; gap: 10px; align-items: center; flex-wrap: wrap; }
-    .badge { background: #dc2626; color: #fff; font-size: 0.75rem; font-weight: 800; padding: 3px 8px; border-radius: 999px; }
-    .actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    video, audio { width: 100%; border-radius: 12px; background: #000; max-height: 410px; }
+    .now-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-top: 10px; }
+    .pill { background: var(--live); color: #fff; font-size: 0.72rem; font-weight: 900; padding: 3px 8px; border-radius: 999px; margin-right: 6px; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
     .btn {
       background: var(--card);
       color: var(--text);
       border: 1px solid rgba(255,255,255,0.16);
-      padding: 7px 12px;
       border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
       cursor: pointer;
       text-decoration: none;
-      font-size: 0.85rem;
-      font-weight: 600;
     }
     .status { color: var(--muted); font-size: 0.85rem; margin-top: 8px; }
 
-    .list-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
       gap: 10px;
-      max-height: 72vh;
-      overflow-y: auto;
-      padding-right: 4px;
     }
     .card {
-      background: linear-gradient(160deg, #172744, #0d1629);
+      background: linear-gradient(160deg, #1a2c4d, #0d1629);
       border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 14px;
+      border-radius: 13px;
       padding: 12px;
       cursor: pointer;
       box-shadow: 0 4px 0 #050912;
-      transition: transform 0.12s ease, border-color 0.12s ease;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       gap: 8px;
+      transition: transform 0.1s ease, border-color 0.12s ease;
     }
     .card:hover { transform: translateY(-2px); border-color: var(--accent); }
-    .card.playing { border-color: var(--accent2); box-shadow: 0 0 0 1px var(--accent2), 0 4px 0 #050912; }
-    .card-title { font-weight: 700; font-size: 0.92rem; line-height: 1.25; }
-    .card-meta { font-size: 0.78rem; color: var(--muted); }
+    .card.active { border-color: #f59e0b; box-shadow: 0 0 0 1px #f59e0b, 0 4px 0 #050912; }
+    .title { font-weight: 700; font-size: 0.92rem; line-height: 1.25; }
+    .meta { font-size: 0.78rem; color: var(--muted); }
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand">VIXI <span>TV</span> · 3D</div>
-    <div class="controls">
-      <input id="search" type="search" placeholder="Buscar canal, país, peli, anime..." />
-      <select id="countryFilter">
-        <option value="">Todo el mundo</option>
-      </select>
-    </div>
-  </header>
+  <div class="app">
+    <aside id="tabs">
+      <div class="brand">VIXI <span>TV</span> · 3D</div>
+      <button class="tab-3d active" data-tab="live">Canales en Vivo</button>
+      <button class="tab-3d" data-tab="movies">Películas y Series</button>
+      <button class="tab-3d" data-tab="kids">Dibujos</button>
+      <button class="tab-3d" data-tab="sports">Deportes</button>
+      <button class="tab-3d" data-tab="news">Noticias</button>
+      <button class="tab-3d" data-tab="culture">Arte y Cultura</button>
+      <button class="tab-3d" data-tab="radio">Radios</button>
+      <button class="tab-3d" data-tab="manga">Manga</button>
+      <button class="tab-3d" data-tab="anime">Anime</button>
+    </aside>
 
-  <nav class="tabs" id="tabs">
-    <button class="tab-3d active" data-tab="live">Canales en Vivo</button>
-    <button class="tab-3d" data-tab="news">Noticias</button>
-    <button class="tab-3d" data-tab="kids">Dibujos</button>
-    <button class="tab-3d" data-tab="sports">Deportes</button>
-    <button class="tab-3d" data-tab="culture">Arte y Cultura</button>
-    <button class="tab-3d" data-tab="radio">Radios</button>
-    <button class="tab-3d" data-tab="movies">Películas</button>
-    <button class="tab-3d" data-tab="series">Series</button>
-    <button class="tab-3d" data-tab="manga">Manga</button>
-    <button class="tab-3d" data-tab="anime">Anime</button>
-  </nav>
-
-  <main class="layout">
-    <section class="player-box">
-      <video id="video" controls autoplay playsinline></video>
-      <audio id="audio" controls style="display:none; margin-top:8px;"></audio>
-      <div class="now">
+    <main>
+      <div class="topbar">
         <div>
-          <span class="badge">EN VIVO</span>
-          <strong id="nowTitle">Elegí un canal de la lista</strong>
+          <h1 id="sectionTitle" style="margin:0; font-size:1.25rem;">Canales en Vivo</h1>
+          <span id="countLabel" class="meta">Cargando...</span>
         </div>
-        <span id="nowMeta" class="card-meta"></span>
+        <div class="filters">
+          <input id="search" type="search" placeholder="Buscar canal, país, peli, anime..." />
+          <select id="countryFilter"><option value="">Todo el mundo</option></select>
+        </div>
       </div>
-      <div class="actions">
-        <a id="openExternal" class="btn" href="#" target="_blank" rel="noopener">Abrir en pestaña</a>
-        <button id="copyUrl" class="btn" type="button">Copiar enlace</button>
-        <button id="nextBtn" class="btn" type="button">Siguiente ▶</button>
-      </div>
-      <div id="status" class="status">Cargando grilla mundial...</div>
-    </section>
 
-    <section>
-      <div class="list-header">
-        <h2 id="sectionTitle" style="margin:0; font-size:1.1rem;">Canales en Vivo</h2>
-        <span id="countLabel" class="card-meta">0 canales</span>
-      </div>
-      <div id="grid" class="grid"></div>
-    </section>
-  </main>
+      <section class="player-panel">
+        <video id="video" controls autoplay playsinline></video>
+        <audio id="audio" controls style="display:none; margin-top:8px;"></audio>
+        <div class="now-row">
+          <div><span class="pill">EN VIVO</span><strong id="nowTitle">Tocá cualquier canal o título</strong></div>
+          <span id="nowMeta" class="meta"></span>
+        </div>
+        <div class="actions">
+          <a id="openExternal" class="btn" href="#" target="_blank" rel="noopener">Abrir en pestaña</a>
+          <button id="nextBtn" class="btn" type="button">Siguiente ▶</button>
+        </div>
+        <div id="status" class="status">Listo.</div>
+      </section>
+
+      <section id="grid" class="grid"></section>
+    </main>
+  </div>
 
   <script>
     const SUPABASE_URL = "https://optlexpimacnbutjyvc.supabase.co";
     const SUPABASE_KEY = "sb_publishable_fIL_yabOuNlZT4QTkgwWjg_jBRXoM7n";
 
-    const FALLBACK = {
-      live: [
-        { name: "DW Español", country: "DE", url: "https://dwamdstream104.akamaized.net/hls/live/2015530/dwstream104/index.m3u8" },
-        { name: "France 24 Español", country: "FR", url: "https://stream.france24.com/hls/live/2037280/F24_ES_HI_HLS/master.m3u8" },
-        { name: "NASA TV Public", country: "US", url: "https://ntv1.akamaized.net/hls/live/2014075/NASA-NTV1-HLS/master.m3u8" }
-      ],
-      news: [
-        { name: "DW Español Noticias", country: "DE", url: "https://dwamdstream104.akamaized.net/hls/live/2015530/dwstream104/index.m3u8" },
-        { name: "France 24 EN", country: "FR", url: "https://stream.france24.com/hls/live/2037272/F24_EN_HI_HLS/master.m3u8" }
-      ],
-      kids: [
-        { name: "Cartoon / Kids Stream", country: "INT", url: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8" }
-      ],
-      sports: [
-        { name: "Red Bull TV", country: "AT", url: "https://rbmn-live.akamaized.net/hls/live/590964/BoRB-AT/master.m3u8" }
-      ],
-      culture: [
-        { name: "NASA TV Media", country: "US", url: "https://ntv2.akamaized.net/hls/live/2013923/NASA-NTV2-HLS/master.m3u8" }
-      ],
-      radio: [
-        { name: "Radio Paradise Main", country: "US", url: "https://stream.radioparadise.com/aac-320", isAudio: true }
-      ],
-      movies: [
-        { name: "Big Buck Bunny (Demo)", country: "INT", url: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8" }
-      ],
-      series: [
-        { name: "Tears of Steel (Demo)", country: "INT", url: "https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8" }
-      ],
-      manga: [
-        { name: "MangaDex (Portal)", country: "INT", url: "https://mangadex.org", externalOnly: true }
-      ],
-      anime: [
-        { name: "Anime Demo Stream", country: "JP", url: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8" }
-      ]
-    };
-
-    const PLAYLIST_MAP = {
+    const M3U_SOURCES = {
       live: "https://iptv-org.github.io/iptv/index.m3u",
-      news: "https://iptv-org.github.io/iptv/categories/news.m3u",
       kids: "https://iptv-org.github.io/iptv/categories/kids.m3u",
       sports: "https://iptv-org.github.io/iptv/categories/sports.m3u",
+      news: "https://iptv-org.github.io/iptv/categories/news.m3u",
       culture: "https://iptv-org.github.io/iptv/categories/culture.m3u",
-      movies: "https://iptv-org.github.io/iptv/categories/movies.m3u",
-      series: "https://iptv-org.github.io/iptv/categories/series.m3u",
       anime: "https://iptv-org.github.io/iptv/categories/animation.m3u"
     };
 
-    let currentTab = "live";
+    const FALLBACK = {
+      manga: [
+        { name: "MangaDex", country: "WEB", url: "https://mangadex.org", externalOnly: true },
+        { name: "ComicK", country: "WEB", url: "https://comick.io", externalOnly: true },
+        { name: "Webtoon", country: "WEB", url: "https://www.webtoons.com", externalOnly: true }
+      ]
+    };
+
+    let tab = "live";
     let items = [];
-    let currentIndex = -1;
+    let currentIdx = -1;
     let hls = null;
 
     const video = document.getElementById("video");
@@ -261,180 +211,183 @@
     const searchEl = document.getElementById("search");
     const countryEl = document.getElementById("countryFilter");
 
-    function parseM3U(text) {
+    function parseM3U(text, limit = 800) {
       const lines = text.split(/\r?\n/);
       const out = [];
-      let pending = null;
+      let info = null;
       for (const raw of lines) {
         const line = raw.trim();
         if (line.startsWith("#EXTINF:")) {
-          const tvAttrs = line.match(/tvg-country="([^"]*)"/i);
-          const title = line.split(",").pop()?.trim() || "Canal";
-          pending = { name: title, country: tvAttrs ? tvAttrs[1] : "INT" };
-        } else if (line && !line.startsWith("#") && pending) {
-          out.push({ ...pending, url: line });
-          pending = null;
+          const m = line.match(/tvg-country="([^"]*)"/i);
+          info = { name: line.split(",").pop()?.trim() || "Canal", country: m ? m[1] : "INT" };
+        } else if (line && !line.startsWith("#") && info) {
+          out.push({ ...info, url: line });
+          info = null;
+          if (out.length >= limit) break;
         }
       }
-      return out.slice(0, 600);
+      return out;
     }
 
-    async function fetchSupabaseItems(tab) {
+    async function fetchSupabase(category) {
       try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/channels?category=eq.${encodeURIComponent(tab)}&select=*`, {
+        const r = await fetch(`${SUPABASE_URL}/rest/v1/channels?category=eq.${encodeURIComponent(category)}&select=*`, {
           headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
         });
-        if (!res.ok) return [];
-        const data = await res.json();
-        return Array.isArray(data) ? data.map(d => ({
-          name: d.name || d.title || "Canal",
-          country: d.country || "DB",
-          url: d.url || d.stream_url,
-          isAudio: Boolean(d.is_audio)
+        if (!r.ok) return [];
+        const d = await r.json();
+        return Array.isArray(d) ? d.map(x => ({
+          name: x.name || x.title || "Canal",
+          country: x.country || "DB",
+          url: x.url || x.stream_url,
+          isAudio: Boolean(x.is_audio)
         })).filter(x => x.url) : [];
+      } catch { return []; }
+    }
+
+    async function fetchArchiveMovies() {
+      try {
+        const q = encodeURIComponent('(collection:feature_films OR collection:moviesandfilms OR mediatype:movies) AND format:"MPEG4"');
+        const r = await fetch(`https://archive.org/advancedsearch.php?q=${q}&fl[]=identifier,title&rows=120&page=1&output=json`);
+        if (!r.ok) return [];
+        const j = await r.json();
+        const docs = j?.response?.docs || [];
+        return docs.map(d => ({
+          name: d.title || d.identifier,
+          country: "ARCHIVE",
+          url: `https://archive.org/details/${encodeURIComponent(d.identifier)}`,
+          externalOnly: true
+        }));
       } catch { return []; }
     }
 
     async function fetchRadios() {
       try {
-        const res = await fetch("https://de1.api.radio-browser.info/json/stations/topvote/150");
-        if (!res.ok) return FALLBACK.radio;
-        const data = await res.json();
-        return data.filter(s => s.url_resolved).map(s => ({
+        const r = await fetch("https://de1.api.radio-browser.info/json/stations/topvote/250");
+        if (!r.ok) return [];
+        const d = await r.json();
+        return d.filter(s => s.url_resolved).map(s => ({
           name: s.name,
           country: s.countrycode || "RAD",
           url: s.url_resolved,
           isAudio: true
         }));
-      } catch { return FALLBACK.radio; }
+      } catch { return []; }
     }
 
-    async function loadTab(tab) {
-      currentTab = tab;
-      const activeBtn = document.querySelector(`.tab-3d[data-tab="${tab}"]`);
-      document.getElementById("sectionTitle").textContent = activeBtn ? activeBtn.textContent : tab;
-      statusEl.textContent = "Buscando canales disponibles...";
+    async function loadTab(nextTab) {
+      tab = nextTab;
+      const btn = document.querySelector(`.tab-3d[data-tab="${tab}"]`);
+      document.getElementById("sectionTitle").textContent = btn ? btn.textContent : tab;
+      statusEl.textContent = "Cargando grilla...";
+      grid.innerHTML = "";
 
-      const dbItems = await fetchSupabaseItems(tab);
-      let list = [...dbItems];
+      const db = await fetchSupabase(tab);
+      let list = [...db];
 
       if (tab === "radio") {
         list = list.concat(await fetchRadios());
-      } else if (PLAYLIST_MAP[tab]) {
+      } else if (tab === "movies") {
+        list = list.concat(await fetchArchiveMovies());
         try {
-          const r = await fetch(PLAYLIST_MAP[tab]);
-          if (r.ok) {
-            const txt = await r.text();
-            list = list.concat(parseM3U(txt));
-          }
+          const r = await fetch("https://iptv-org.github.io/iptv/categories/movies.m3u");
+          if (r.ok) list = list.concat(parseM3U(await r.text(), 300));
+        } catch {}
+      } else if (tab === "manga") {
+        list = list.concat(FALLBACK.manga);
+      } else if (M3U_SOURCES[tab]) {
+        try {
+          const r = await fetch(M3U_SOURCES[tab]);
+          if (r.ok) list = list.concat(parseM3U(await r.text(), 800));
         } catch {}
       }
 
-      if (!list.length) list = FALLBACK[tab] || [];
       items = list;
-      populateCountries(items);
-      renderGrid();
-      statusEl.textContent = `Listo: ${items.length} opciones cargadas. Tocá cualquiera para probar.`;
-    }
-
-    function populateCountries(list) {
-      const prev = countryEl.value;
-      const countries = [...new Set(list.map(i => (i.country || "").toUpperCase()).filter(Boolean))].sort();
+      const countries = [...new Set(items.map(i => (i.country || "").toUpperCase()).filter(Boolean))].sort();
       countryEl.innerHTML = `<option value="">Todo el mundo</option>` + countries.map(c => `<option value="${c}">${c}</option>`).join("");
-      if (countries.includes(prev)) countryEl.value = prev;
+      render();
+      statusEl.textContent = `${items.length} opciones cargadas. Tocá una para probar.`;
     }
 
-    function filteredItems() {
+    function filtered() {
       const q = searchEl.value.trim().toLowerCase();
       const c = countryEl.value;
-      return items.filter(i => {
-        const okQ = !q || i.name.toLowerCase().includes(q) || (i.country || "").toLowerCase().includes(q);
-        const okC = !c || (i.country || "").toUpperCase() === c;
-        return okQ && okC;
-      });
+      return items.filter(i => (!q || i.name.toLowerCase().includes(q) || (i.country || "").toLowerCase().includes(q))
+        && (!c || (i.country || "").toUpperCase() === c));
     }
 
-    function renderGrid() {
-      const list = filteredItems();
-      document.getElementById("countLabel").textContent = `${list.length} opciones`;
+    function render() {
+      const list = filtered();
+      document.getElementById("countLabel").textContent = `${list.length} títulos / canales`;
       grid.innerHTML = "";
-      list.forEach((item, idx) => {
-        const card = document.createElement("div");
-        card.className = "card" + (idx === currentIndex ? " playing" : "");
-        card.innerHTML = `<div class="card-title">${escapeHtml(item.name)}</div><div class="card-meta">${escapeHtml(item.country || "INT")}</div>`;
-        card.onclick = () => playItem(item, idx);
-        grid.appendChild(card);
+      list.forEach((item, i) => {
+        const div = document.createElement("div");
+        div.className = "card" + (i === currentIdx ? " active" : "");
+        div.innerHTML = `<div class="title">${esc(item.name)}</div><div class="meta">${esc(item.country || "INT")}</div>`;
+        div.onclick = () => play(item, i);
+        grid.appendChild(div);
       });
     }
 
-    function playItem(item, idx = -1) {
-      currentIndex = idx;
+    function play(item, i) {
+      currentIdx = i;
       document.getElementById("nowTitle").textContent = item.name;
       document.getElementById("nowMeta").textContent = item.country || "INT";
       document.getElementById("openExternal").href = item.url;
-      document.getElementById("copyUrl").onclick = () => navigator.clipboard?.writeText(item.url);
-
       if (hls) { hls.destroy(); hls = null; }
 
       if (item.externalOnly) {
-        video.style.display = "none";
-        audio.style.display = "none";
-        statusEl.textContent = "Este recurso se abre mejor en pestaña externa.";
+        video.pause(); audio.pause();
+        statusEl.textContent = "Este título se abre mejor en 'Abrir en pestaña'.";
+        render();
         return;
       }
-
-      if (item.isAudio || currentTab === "radio") {
-        video.style.display = "none";
-        video.pause();
-        audio.style.display = "block";
-        audio.src = item.url;
+      if (item.isAudio || tab === "radio") {
+        video.style.display = "none"; video.pause();
+        audio.style.display = "block"; audio.src = item.url;
         audio.play().catch(() => {});
-        statusEl.textContent = "Reproduciendo audio...";
+        statusEl.textContent = "Reproduciendo radio...";
+        render();
         return;
       }
-
-      audio.style.display = "none";
-      audio.pause();
+      audio.style.display = "none"; audio.pause();
       video.style.display = "block";
-
       if (item.url.includes(".m3u8") && window.Hls && Hls.isSupported()) {
         hls = new Hls();
         hls.loadSource(item.url);
         hls.attachMedia(video);
         hls.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {}));
         hls.on(Hls.Events.ERROR, () => {
-          statusEl.textContent = "Sin señal en el reproductor integrado; probá el siguiente o 'Abrir en pestaña'.";
+          statusEl.textContent = "Sin señal en el reproductor; tocá 'Siguiente ▶' o 'Abrir en pestaña'.";
         });
       } else {
         video.src = item.url;
         video.play().catch(() => {
-          statusEl.textContent = "Si no arranca, probá el siguiente canal o 'Abrir en pestaña'.";
+          statusEl.textContent = "Si no arranca, probá 'Siguiente ▶' o 'Abrir en pestaña'.";
         });
       }
-      renderGrid();
+      render();
     }
 
-    function escapeHtml(s) {
+    function esc(s) {
       return String(s).replace(/[&<>"']/g, m => ({ "&":"&","<":"<",">":">",'"':""","'":"'" }[m]));
     }
 
     document.getElementById("tabs").addEventListener("click", e => {
-      const btn = e.target.closest(".tab-3d");
-      if (!btn) return;
-      document.querySelectorAll(".tab-3d").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      loadTab(btn.dataset.tab);
+      const b = e.target.closest(".tab-3d");
+      if (!b) return;
+      document.querySelectorAll(".tab-3d").forEach(x => x.classList.remove("active"));
+      b.classList.add("active");
+      loadTab(b.dataset.tab);
     });
-
     document.getElementById("nextBtn").addEventListener("click", () => {
-      const list = filteredItems();
+      const list = filtered();
       if (!list.length) return;
-      const next = (currentIndex + 1) % list.length;
-      playItem(list[next], next);
+      const n = (currentIdx + 1) % list.length;
+      play(list[n], n);
     });
-
-    searchEl.addEventListener("input", renderGrid);
-    countryEl.addEventListener("change", renderGrid);
+    searchEl.addEventListener("input", render);
+    countryEl.addEventListener("change", render);
 
     loadTab("live");
   </script>
