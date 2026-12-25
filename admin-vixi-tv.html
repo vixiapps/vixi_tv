@@ -151,7 +151,7 @@
     const LEDGER_KEY = "vixi_doc_ledger";
     const DAY = 24 * 60 * 60 * 1000;
     const SUPABASE_URL = "https://optlexpimacnbutxjyvc.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable_fIL_yabOuNlZT4QTkgwWjg_jBRXoM7n";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9wdGxleHBpbWFjbmJ1dHhqeXZjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgxNTQyNDQsImV4cCI6MjExMzczMDI0NH0.4UVE7LkHtwHN-766mHM6EZk7xz3iEEuSQi6TVEtIEto";
 
     const readJson = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || JSON.stringify(d)); } catch { return d; } };
     const writeJson = (k, v) => localStorage.setItem(k, JSON.stringify(v));
@@ -182,15 +182,17 @@
     async function cloudLoadMembers() {
       const rows = await sbFetch("vixi_members?select=*&order=updated_at.desc");
       if (!Array.isArray(rows)) return;
-      const ledger = readJson(LEDGER_KEY, {});
+      const ledger = {};
       for (const r of rows) {
-        ledger[r.doc_key] = {
-          doc: r.doc_raw,
-          name: r.full_name,
+        const key = normDoc(r.doc_key || r.doc_raw);
+        if (!key) continue;
+        ledger[key] = {
+          doc: r.doc_raw || key,
+          name: r.full_name || "",
           last: "",
           country: r.country || "AR",
           trialUsed: !!r.trial_used,
-          validUntil: new Date(r.valid_until).getTime(),
+          validUntil: r.valid_until ? new Date(r.valid_until).getTime() : (Date.now() + 5 * DAY),
           blocked: !!r.blocked,
           exception: !!r.exception_access
         };
@@ -218,7 +220,7 @@
 
     async function cloudLoadAds() {
       const rows = await sbFetch("vixi_ads?select=*&order=created_at.desc");
-      if (!Array.isArray(rows) || !rows.length) return;
+      if (!Array.isArray(rows)) return;
       const mapped = rows.map(r => ({
         id: r.id,
         name: r.brand,
@@ -252,7 +254,7 @@
 
     async function cloudLoadMessages() {
       const rows = await sbFetch("vixi_messages?select=*&order=created_at.desc");
-      if (!Array.isArray(rows) || !rows.length) return;
+      if (!Array.isArray(rows)) return;
       const mapped = rows.map(r => ({
         id: r.id,
         date: r.created_at,
@@ -326,21 +328,6 @@
 
     function getLedgerUsers() {
       const ledger = readJson(LEDGER_KEY, {});
-      const m = readJson("vixi_member", null);
-      if (m && normDoc(m.doc)) {
-        const k = normDoc(m.doc);
-        ledger[k] = {
-          doc: m.doc,
-          name: m.name || ledger[k]?.name || "",
-          last: m.last || ledger[k]?.last || "",
-          country: m.country || ledger[k]?.country || "AR",
-          trialUsed: true,
-          validUntil: ledger[k]?.validUntil ?? m.validUntil ?? (Date.now() + 5 * DAY),
-          blocked: !!(ledger[k]?.blocked || m.blocked),
-          exception: !!ledger[k]?.exception
-        };
-        writeJson(LEDGER_KEY, ledger);
-      }
       return Object.entries(ledger).map(([key, u]) => ({ key, ...u }));
     }
 
@@ -357,7 +344,8 @@
       const ledger = readJson(LEDGER_KEY, {});
       let lockedNow = 0;
       for (const [k, u] of Object.entries(ledger)) {
-        const expired = now > Number(u.validUntil || 0);
+        const hasDate = Number(u.validUntil || 0) > 0;
+        const expired = hasDate && now > Number(u.validUntil || 0);
         const blocked = !u.exception && (u.blocked || expired);
         ledger[k] = { ...u, blocked, trialUsed: true };
         if (blocked) lockedNow++;
@@ -380,7 +368,7 @@
       const ads = readJson("vixi_ads", []);
       const msgs = readJson("vixi_msg_drafts", []);
       const now = Date.now();
-      const blocked = users.filter(u => !u.exception && (u.blocked || now > Number(u.validUntil || 0))).length;
+      const blocked = users.filter(u => !u.exception && (u.blocked || (Number(u.validUntil || 0) > 0 && now > Number(u.validUntil || 0)))).length;
       const exc = users.filter(u => u.exception).length;
       document.getElementById("kpis").innerHTML = `
         <div class="kpi"><div class="lbl">Documentos</div><div class="val">${users.length}</div></div>
@@ -397,7 +385,7 @@
       const f = document.getElementById("uFilter").value;
       const now = Date.now();
       const users = getLedgerUsers().filter(u => {
-        const isBlk = !u.exception && (u.blocked || now > Number(u.validUntil || 0));
+        const isBlk = !u.exception && (u.blocked || (Number(u.validUntil || 0) > 0 && now > Number(u.validUntil || 0)));
         if (f === "active" && isBlk) return false;
         if (f === "exc" && !u.exception) return false;
         if (f === "blocked" && !isBlk) return false;
@@ -406,7 +394,7 @@
       const box = document.getElementById("usersList");
       if (!users.length) { box.innerHTML = `<div class="meta">Sin registros.</div>`; return; }
       box.innerHTML = users.map(u => {
-        const isBlk = !u.exception && (u.blocked || now > Number(u.validUntil || 0));
+        const isBlk = !u.exception && (u.blocked || (Number(u.validUntil || 0) > 0 && now > Number(u.validUntil || 0)));
         const pill = u.exception ? `<span class="pill exc">EXCEPCIÓN</span>` : (isBlk ? `<span class="pill blk">BLOQUEADO</span>` : `<span class="pill ok">ACTIVO</span>`);
         return `
           <div class="card">
