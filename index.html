@@ -11,7 +11,7 @@
     * { box-sizing: border-box; }
     body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #070d1a; color: #f8fafc; }
     .app { display: grid; grid-template-columns: 230px 1fr; min-height: 100vh; }
-    .app.theater aside, .app.theater .grid, .app.theater .filter-bar, .app.theater .ad-panel { display: none; }
+    .app.theater aside, .app.theater .grid, .app.theater .filter-bar, .app.theater .ad-panel, .app.theater .support-footer { display: none; }
     .app.theater { grid-template-columns: 1fr; }
     aside { background: #0a1224; border-right: 1px solid #1e293b; padding: 14px 10px; display: flex; flex-direction: column; gap: 7px; overflow-y: auto; }
     .tab { width: 100%; text-align: left; padding: 10px 12px; border-radius: 10px; border: 1px solid #334155; background: linear-gradient(180deg, #1e293b, #0f172a); color: #f8fafc; font-weight: 800; cursor: pointer; box-shadow: 0 3px 0 #020617; font-size: 0.9rem; }
@@ -30,8 +30,9 @@
     .lock-overlay { position: absolute; inset: 0; background: rgba(7, 13, 26, 0.94); display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 20px; text-align: center; z-index: 10; }
     .lock-overlay.show { display: flex; }
     .bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    input, select, .btn { padding: 8px 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; text-decoration: none; font-weight: 700; cursor: pointer; font-size: 0.9rem; }
-    input { flex: 1; min-width: 180px; cursor: text; }
+    input, select, textarea, .btn { padding: 8px 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; text-decoration: none; font-weight: 700; cursor: pointer; font-size: 0.9rem; font-family: inherit; }
+    input, textarea { flex: 1; min-width: 180px; cursor: text; font-weight: 500; }
+    textarea { width: 100%; min-height: 92px; resize: vertical; }
     .btn-primary { background: linear-gradient(180deg, #0284c7, #0369a1); border-color: #7dd3fc; }
     .btn-gold { background: linear-gradient(180deg, #f59e0b, #d97706); border-color: #fde68a; color: #0f172a; }
     .btn-apk { background: linear-gradient(180deg, #059669, #047857); border-color: #6ee7b7; color: #ecfdf5; }
@@ -47,6 +48,8 @@
     .meta { font-size: 12px; color: #94a3b8; }
     .ad-panel { display: none; background: #0a1224; border: 1px solid #f59e0b; border-radius: 12px; padding: 16px; flex-direction: column; gap: 10px; }
     .ad-panel.show { display: flex; }
+    .support-footer { margin-top: 8px; background: #0a1224; border: 1px solid #1e293b; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+    .support-notice { background: #0f172a; border-left: 3px solid #38bdf8; border-radius: 8px; padding: 10px 12px; font-size: 0.85rem; color: #cbd5e1; line-height: 1.5; }
     .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.78); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
     .modal-bg.open { display: flex; }
     .modal { background: #0f172a; border: 1px solid #334155; border-radius: 16px; max-width: 540px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 20px 40px rgba(0,0,0,0.65); }
@@ -140,11 +143,12 @@
       <div id="streamStatus" class="meta"></div>
 
       <section id="adPanel" class="ad-panel">
-        <h3 style="margin:0; color:#fbbf24;">📢 Canal de Publicidad Vixi TV — $5.000 ARS por video (30 días)</h3>
+        <h3 style="margin:0; color:#fbbf24;">📢 Canal de Publicidad Vixi TV — Oferta 30 días</h3>
         <div class="pay-box">
-          <strong>Tarifa por cantidad (30 días cada publicidad):</strong><br />
-          1 video = <code>$5.000 ARS</code> · 2 videos = <code>$10.000 ARS</code> · 3 videos = <code>$15.000 ARS</code><br /><br />
-          Aboná en <strong>Lemon Cash</strong> (<code>norber2212</code> / Alias: <code>njv2026</code> / CVU: <code>0000168300000015976372</code>) o en <strong>USDT Polygon</strong> (<code>0x55c8d3f03304d6bbbdde62cdfe0e7667c84a0dee</code>, mín. <code>2,00 US$</code>).
+          <strong>Oferta vigente (30 días cada publicidad):</strong><br />
+          <strong>1 video = $5.000 ARS</strong> · <strong>3 videos = $12.000 ARS</strong> (ahorrás $3.000 ARS)<br /><br />
+          Aboná en <strong>Lemon Cash</strong> (<code>norber2212</code> / Alias: <code>njv2026</code> / CVU: <code>0000168300000015976372</code>) o en <strong>USDT Polygon</strong> (<code>0x55c8d3f03304d6bbbdde62cdfe0e7667c84a0dee</code>, mín. <code>2,00 US$</code>).<br />
+          Consultas y comprobantes: <code>vixiapps@gmail.com</code>.
         </div>
         <div class="bar">
           <input id="adTitle" type="text" placeholder="Nombre de la marca / campaña" />
@@ -161,6 +165,32 @@
         <span id="count" class="meta">0</span>
       </div>
       <div id="grid" class="grid"></div>
+
+      <footer class="support-footer" id="supportFooter">
+        <div class="bar" style="justify-content:space-between;">
+          <h3 style="margin:0; color:#38bdf8;">✉️ Soporte Técnico y Administrativo — Vixi TV</h3>
+          <span class="badge">Correo oficial: vixiapps@gmail.com</span>
+        </div>
+        <div class="support-notice">
+          <strong>Aviso importante:</strong> Vixi TV es administrado y mantenido por una sola persona. La revisión de errores, sugerencias y comprobantes de anunciantes <strong>no es inmediata y puede demorar</strong> según horarios de trabajo y ruta. Gracias por tu paciencia.
+        </div>
+        <div class="bar">
+          <select id="msgArea" aria-label="Área de contacto">
+            <option value="Soporte técnico">Soporte técnico (errores / canales)</option>
+            <option value="Administración y anunciantes">Administración / Anunciantes (1x $5.000 · 3x $12.000)</option>
+            <option value="Sugerencia">Sugerencia de canal o mejora</option>
+          </select>
+          <input id="msgName" type="text" placeholder="Tu nombre o marca" />
+          <input id="msgReply" type="text" placeholder="Tu correo o contacto (opcional)" />
+          <input id="msgCode" type="text" placeholder="Código de anunciante (si aplica)" />
+        </div>
+        <textarea id="msgBody" placeholder="Describí el error, la sugerencia o tu consulta de publicidad..."></textarea>
+        <div class="bar">
+          <button id="sendMailBtn" class="btn btn-primary" type="button">Enviar por correo a vixiapps@gmail.com</button>
+          <button id="copyMailBtn" class="btn" type="button">Copiar correo y mensaje</button>
+          <span id="msgStatus" class="meta"></span>
+        </div>
+      </footer>
     </main>
   </div>
 
@@ -178,6 +208,8 @@
       <div class="pay-box">
         <strong>Plan Mensual: $5.000 ARS</strong><br />
         <span>30 días gratis. Vence el día 10 del mes siguiente.</span><br /><br />
+        <strong>Oferta Publicidad (30 días):</strong> <code>1 video = $5.000 ARS</code> · <code>3 videos = $12.000 ARS</code><br />
+        <strong>Soporte / Administración:</strong> <code>vixiapps@gmail.com</code> (respuesta sujeta a demora)<br /><br />
         <strong>Lemon Cash (ARS / Pesos):</strong><br />
         $lemontag: <code>norber2212</code> · Alias: <code>njv2026</code><br />
         CVU: <code>0000168300000015976372</code><br /><br />
@@ -216,6 +248,7 @@
 
   <script>
     const APK_URL = "./vixi-tv.apk";
+    const SUPPORT_EMAIL = "vixiapps@gmail.com";
 
     const M3U_COUNTRIES = {
       argentina: ["ar"],
@@ -506,6 +539,53 @@
       }
       render();
     }
+
+    function buildSupportPayload() {
+      const area = document.getElementById("msgArea").value;
+      const name = document.getElementById("msgName").value.trim() || "Sin nombre";
+      const reply = document.getElementById("msgReply").value.trim() || "No informado";
+      const code = document.getElementById("msgCode").value.trim() || "N/A";
+      const body = document.getElementById("msgBody").value.trim();
+      const channel = currentItem?.name || "Ninguno";
+      const subject = `[Vixi TV - ${area}] ${name}`;
+      const text = [
+        `Área: ${area}`,
+        `Nombre/Marca: ${name}`,
+        `Contacto: ${reply}`,
+        `Código anunciante: ${code}`,
+        `Canal actual: ${channel}`,
+        `Mensaje:\n${body}`
+      ].join("\n");
+      return { subject, text };
+    }
+
+    document.getElementById("sendMailBtn").onclick = () => {
+      const body = document.getElementById("msgBody").value.trim();
+      const status = document.getElementById("msgStatus");
+      if (!body) { status.textContent = "Escribí tu mensaje antes de enviar."; return; }
+      const { subject, text } = buildSupportPayload();
+      try {
+        const logs = JSON.parse(localStorage.getItem("vixi_msg_drafts") || "[]");
+        logs.unshift({ date: new Date().toISOString(), subject, text });
+        localStorage.setItem("vixi_msg_drafts", JSON.stringify(logs.slice(0, 20)));
+      } catch {}
+      window.location.href = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
+      status.textContent = `Abriendo correo hacia ${SUPPORT_EMAIL} (respuesta sujeta a demora).`;
+    };
+
+    document.getElementById("copyMailBtn").onclick = async () => {
+      const body = document.getElementById("msgBody").value.trim();
+      const status = document.getElementById("msgStatus");
+      if (!body) { status.textContent = "Escribí un mensaje para copiar."; return; }
+      const { subject, text } = buildSupportPayload();
+      const full = `Para: ${SUPPORT_EMAIL}\nAsunto: ${subject}\n\n${text}`;
+      try {
+        await navigator.clipboard.writeText(full);
+        status.textContent = `Copiado. Pegalo en tu correo a ${SUPPORT_EMAIL}.`;
+      } catch {
+        status.textContent = `Enviá tu consulta a ${SUPPORT_EMAIL}.`;
+      }
+    };
 
     document.querySelectorAll(".tab").forEach(b => b.onclick = () => load(b.dataset.cat));
     document.getElementById("prevBtn").onclick = () => { const items = filtered(); if (items.length) { const n = (idx - 1 + items.length) % items.length; play(items[n], n); } };
