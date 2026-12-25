@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Vixi TV — 3D Global</title>
+  <link rel="icon" type="image/png" href="./logo-vixi.png" />
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
   <style>
     * { box-sizing: border-box; }
@@ -15,13 +16,13 @@
     main { padding: 12px 16px 28px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
     .header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; background: #0a1224; border: 1px solid #1e293b; border-radius: 12px; padding: 10px 14px; }
     .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 1.25rem; letter-spacing: 0.5px; }
-    .logo { width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, #0284c7, #38bdf8); display: grid; place-items: center; box-shadow: 0 3px 10px rgba(56,189,248,0.45); }
-    .logo svg { width: 20px; height: 20px; fill: #fff; }
+    .logo { width: 44px; height: 44px; border-radius: 10px; background: #0a152c; border: 1px solid #38bdf8; display: grid; place-items: center; overflow: hidden; }
+    .logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
     .header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .video-wrap { position: relative; width: 100%; background: #000; border-radius: 12px; overflow: hidden; border: 1px solid #1e293b; }
     video { width: 100%; height: auto; min-height: 360px; max-height: 62vh; display: block; background: #000; }
     audio { width: 100%; margin-top: 8px; border-radius: 10px; }
-    .sub-box { position: absolute; left: 50%; bottom: 14%; transform: translateX(-50%); max-width: 90%; background: rgba(2, 6, 23, 0.88); border: 1px solid rgba(56,189,248,0.5); color: #f8fafc; padding: 8px 14px; border-radius: 10px; font-size: 1.05rem; font-weight: 700; text-align: center; pointer-events: none; display: none; z-index: 6; }
+    .sub-box { position: absolute; left: 50%; bottom: 14%; transform: translateX(-50%); max-width: 90%; background: rgba(2, 6, 23, 0.9); border: 1px solid rgba(56,189,248,0.6); color: #f8fafc; padding: 8px 14px; border-radius: 10px; font-size: 1.05rem; font-weight: 700; text-align: center; pointer-events: none; display: none; z-index: 6; }
     .sub-box.show { display: block; }
     .lock-overlay { position: absolute; inset: 0; background: rgba(7, 13, 26, 0.94); display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 20px; text-align: center; z-index: 10; }
     .lock-overlay.show { display: flex; }
@@ -61,7 +62,7 @@
       <header class="header">
         <div class="brand">
           <div class="logo">
-            <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            <img id="vixiLogoImg" src="./logo-vixi.png" alt="VIXI TV" />
           </div>
           <span>VIXI <span style="color:#38bdf8;">TV</span></span>
         </div>
@@ -103,7 +104,8 @@
       <div class="bar">
         <strong id="nowTitle" data-i18n="pick">Elegí un canal</strong>
         <a id="extLink" class="btn" href="#" target="_blank" rel="noopener" data-i18n="open">Abrir</a>
-        <button id="aiTestBtn" class="btn btn-ai" type="button">Probar dictado/traducción</button>
+        <input id="aiPhrase" type="text" placeholder="Pegar diálogo o frase para traducir/leer..." />
+        <button id="aiTranslateBtn" class="btn btn-ai" type="button">Traducir IA</button>
         <button id="nextBtn" class="btn btn-primary" type="button" data-i18n="next">Siguiente</button>
       </div>
       <div class="bar">
@@ -129,14 +131,18 @@
       <div class="pay-box">
         <strong data-i18n="planTitle">Plan Mensual: $5.000 ARS</strong><br />
         <span data-i18n="planRule">30 días gratis. Vence el día 10 del mes siguiente.</span><br />
-        <span><strong>Pago / Alias:</strong> <span id="payAlias">CARGAR_TU_ALIAS_O_CBU</span></span>
+        <span><strong>Alias / CBU:</strong> <span id="payAliasDisplay"></span></span>
       </div>
+      <input id="payAliasInput" type="text" placeholder="Tu Alias / CBU / CVU para cobro" />
       <button id="saveMember" class="btn btn-primary" type="button" data-i18n="register">Guardar / Iniciar prueba 30 días</button>
       <button id="markPaid" class="btn btn-gold" type="button" data-i18n="paidBtn">Ya pagué (activar 30 días)</button>
     </div>
   </div>
 
   <script>
+    const VIXI_LOGO_URL = "./logo-vixi.png";
+    const DEFAULT_PAY_ALIAS = "vixi.tv.pagos";
+
     const I18N = {
       es: { live:"Canales en Vivo", movies:"Películas y Series", kids:"Dibujos", sports:"Deportes", news:"Noticias", culture:"Arte y Cultura", radio:"Radios", anime:"Anime", manga:"Manga", membership:"Membresía", pick:"Elegí un canal", open:"Abrir", next:"Siguiente", search:"Buscar...", world:"Todo el mundo", channels:"canales", planTitle:"Plan Mensual: $5.000 ARS", planRule:"30 días gratis. Vence el día 10 del mes siguiente.", register:"Guardar / Iniciar prueba 30 días", paidBtn:"Ya pagué (activar 30 días)", lockedTitle:"Período gratuito finalizado", lockedDesc:"Aboná $5.000 ARS mensuales antes del día 10 para seguir viendo.", voice:"es-AR" },
       en: { live:"Live Channels", movies:"Movies & Series", kids:"Cartoons", sports:"Sports", news:"News", culture:"Art & Culture", radio:"Radios", anime:"Anime", manga:"Manga", membership:"Membership", pick:"Choose a channel", open:"Open", next:"Next", search:"Search...", world:"Worldwide", channels:"channels", planTitle:"Monthly Plan: $5,000 ARS", planRule:"30 days free. Due on the 10th of the next month.", register:"Save / Start 30-day trial", paidBtn:"I paid (activate 30 days)", lockedTitle:"Free trial ended", lockedDesc:"Pay $5,000 ARS monthly by the 10th to continue watching.", voice:"en-US" },
@@ -165,15 +171,7 @@
       { name: "MangaDex", country: "WEB", url: "https://mangadex.org", ext: true },
       { name: "WEBTOON", country: "WEB", url: "https://www.webtoons.com", ext: true },
       { name: "ComicK", country: "WEB", url: "https://comick.io", ext: true },
-      { name: "MANGA Plus (Shueisha)", country: "JP", url: "https://mangaplus.shueisha.co.jp", ext: true },
-      { name: "Viz Shonen Jump", country: "US", url: "https://www.viz.com/shonenjump", ext: true },
-      { name: "Tapas Comics", country: "US", url: "https://tapas.io", ext: true },
-      { name: "BookWalker Global", country: "JP", url: "https://global.bookwalker.jp", ext: true },
-      { name: "Piccoma", country: "JP", url: "https://piccoma.com", ext: true },
-      { name: "Kuaikan Manhua", country: "CN", url: "https://www.kuaikanmanhua.com", ext: true },
-      { name: "Naver Webtoon", country: "KR", url: "https://comic.naver.com", ext: true },
-      { name: "Lezhin Comics", country: "KR", url: "https://www.lezhin.com", ext: true },
-      { name: "GlobalComix", country: "WEB", url: "https://globalcomix.com", ext: true }
+      { name: "MANGA Plus (Shueisha)", country: "JP", url: "https://mangaplus.shueisha.co.jp", ext: true }
     ];
 
     let lang = localStorage.getItem("vixi_lang") || "es";
@@ -182,6 +180,15 @@
     const video = document.getElementById("video"), audio = document.getElementById("audio"), grid = document.getElementById("grid");
     const q = document.getElementById("q"), country = document.getElementById("country");
     const lockOverlay = document.getElementById("lockOverlay"), subBox = document.getElementById("subBox");
+
+    function initLogo() {
+      const img = document.getElementById("vixiLogoImg");
+      img.src = VIXI_LOGO_URL;
+    }
+
+    function getAlias() {
+      return localStorage.getItem("vixi_pay_alias") || DEFAULT_PAY_ALIAS;
+    }
 
     function getMember() {
       try { return JSON.parse(localStorage.getItem("vixi_member") || "null"); } catch { return null; }
@@ -195,6 +202,9 @@
       const locked = isLocked();
       lockOverlay.classList.toggle("show", locked);
       if (locked) { video.pause(); audio.pause(); }
+      const alias = getAlias();
+      document.getElementById("payAliasDisplay").textContent = alias;
+      document.getElementById("payAliasInput").value = alias;
       const m = getMember();
       const box = document.getElementById("memberStatus");
       if (!m) {
@@ -241,9 +251,9 @@
     }
 
     async function handleTranscript(rawText) {
-      if (!rawText || aiMode === "off") return;
+      if (!rawText) return;
       const translated = await translateText(rawText, lang);
-      if (aiMode === "text" || aiMode === "both") {
+      if (aiMode === "text" || aiMode === "both" || aiMode === "off") {
         subBox.textContent = translated;
         subBox.classList.add("show");
       }
@@ -254,9 +264,9 @@
 
     function setupAITranslator() {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) return;
       if (recog) { try { recog.stop(); } catch {} recog = null; }
-      if (aiMode === "off") { subBox.classList.remove("show"); return; }
+      if (aiMode === "off") return;
+      if (!SR) return;
       recog = new SR();
       recog.continuous = true;
       recog.interimResults = false;
@@ -286,7 +296,7 @@
 
     async function fetchMangaDex() {
       try {
-        const r = await fetch("https://api.mangadex.org/manga?limit=48&includes[]=cover_art&order[followedCount]=desc");
+        const r = await fetch("https://api.mangadex.org/manga?limit=48&order[followedCount]=desc");
         if (!r.ok) return [];
         const j = await r.json();
         return (j?.data || []).map(m => {
@@ -369,15 +379,12 @@
     document.getElementById("aiMode").onchange = e => {
       aiMode = e.target.value;
       localStorage.setItem("vixi_ai_mode", aiMode);
+      if (aiMode === "off") subBox.classList.remove("show");
       setupAITranslator();
     };
-    document.getElementById("aiTestBtn").onclick = () => {
-      if (aiMode === "off") {
-        aiMode = "both";
-        document.getElementById("aiMode").value = "both";
-        localStorage.setItem("vixi_ai_mode", aiMode);
-      }
-      handleTranscript("Live broadcast translation active for this movie.");
+    document.getElementById("aiTranslateBtn").onclick = () => {
+      const txt = document.getElementById("aiPhrase").value.trim();
+      if (txt) handleTranscript(txt);
     };
     q.oninput = render; country.onchange = render;
 
@@ -387,11 +394,13 @@
     document.getElementById("closeModal").onclick = () => modal.classList.remove("open");
 
     document.getElementById("saveMember").onclick = () => {
+      const aliasVal = document.getElementById("payAliasInput").value.trim();
+      if (aliasVal) localStorage.setItem("vixi_pay_alias", aliasVal);
       const name = document.getElementById("mName").value.trim();
       const last = document.getElementById("mLast").value.trim();
       const mCountry = document.getElementById("mCountry").value.trim();
       const doc = document.getElementById("mDoc").value.trim();
-      if (!name || !last || !doc) return;
+      if (!name || !last || !doc) { updateLockUI(); return; }
       const now = Date.now();
       const existing = getMember();
       const validUntil = existing?.validUntil || (now + 30 * 24 * 60 * 60 * 1000);
@@ -399,12 +408,15 @@
       updateLockUI();
     };
     document.getElementById("markPaid").onclick = () => {
+      const aliasVal = document.getElementById("payAliasInput").value.trim();
+      if (aliasVal) localStorage.setItem("vixi_pay_alias", aliasVal);
       const m = getMember() || { name: "Usuario", last: "", country: "", doc: "" };
       m.validUntil = Date.now() + 30 * 24 * 60 * 60 * 1000;
       localStorage.setItem("vixi_member", JSON.stringify(m));
       updateLockUI();
     };
 
+    initLogo();
     document.getElementById("aiMode").value = aiMode;
     applyLang(lang);
     updateLockUI();
