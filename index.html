@@ -8,7 +8,7 @@
   <link rel="icon" type="image/jpeg" href="./logo.jpeg" />
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
   <style>
-    * { box-sizing: border-box; }
+- { box-sizing: border-box; }
     body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #070d1a; color: #f8fafc; }
     .app { display: grid; grid-template-columns: 230px 1fr; min-height: 100vh; }
     .app.theater aside, .app.theater .grid, .app.theater .filter-bar, .app.theater .ad-panel, .app.theater .support-footer { display: none; }
@@ -52,6 +52,8 @@
     .support-notice { background: #0f172a; border-left: 3px solid #38bdf8; border-radius: 8px; padding: 10px 12px; font-size: 0.85rem; color: #cbd5e1; line-height: 1.5; }
     .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.78); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
     .modal-bg.open { display: flex; }
+    .gate-bg { position: fixed; inset: 0; background: rgba(4, 8, 18, 0.96); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 9999; }
+    .gate-bg.open { display: flex; }
     .modal { background: #0f172a; border: 1px solid #334155; border-radius: 16px; max-width: 540px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 20px 40px rgba(0,0,0,0.65); }
     .modal h2 { margin: 0; font-size: 1.2rem; }
     .pay-box { background: #0a1224; border: 1px solid #334155; border-radius: 10px; padding: 12px; font-size: 0.85rem; line-height: 1.55; word-break: break-word; }
@@ -60,6 +62,21 @@
   </style>
 </head>
 <body>
+  <div id="reqRegModal" class="gate-bg">
+    <div class="modal" style="max-width:440px;">
+      <h2>VIXI TV — Registro obligatorio</h2>
+      <div class="pay-box">
+        Para activar tu prueba gratuita de <strong>2 días</strong> (1 por documento) y ver los canales, completá tus datos. Quedan registrados en el sistema para el control de membresía.
+      </div>
+      <input id="rName" type="text" placeholder="Nombre" />
+      <input id="rLast" type="text" placeholder="Apellido" />
+      <input id="rCountry" type="text" placeholder="País (ej. AR)" value="AR" />
+      <input id="rDoc" type="text" placeholder="DNI / ID / Pasaporte" />
+      <button id="rSubmit" class="btn btn-primary" type="button">Registrarme y activar 2 días</button>
+      <div id="rMsg" class="meta" style="color:#fca5a5;"></div>
+    </div>
+  </div>
+
   <div class="app" id="appRoot">
     <aside id="sideTabs">
       <button class="tab active" data-cat="argentina">🇦🇷 Argentina</button>
@@ -207,7 +224,7 @@
       <input id="mDoc" type="text" placeholder="DNI / ID / Pasaporte" />
       <div class="pay-box">
         <strong>Plan Mensual: $5.000 ARS</strong><br />
-        <span>5 días de prueba (1 por documento). Vence el día 10 del mes siguiente.</span><br /><br />
+        <span>2 días de prueba (1 por documento). Vence el día 10 del mes siguiente.</span><br /><br />
         <strong>Oferta Publicidad (30 días):</strong> <code>1 video = $5.000 ARS</code> · <code>3 videos = $12.000 ARS</code><br />
         <strong>Soporte / Administración:</strong> <code>vixiapps@gmail.com</code> (respuesta sujeta a demora)<br /><br />
         <strong>Lemon Cash (ARS / Pesos):</strong><br />
@@ -227,7 +244,7 @@
         <strong>SWIFT / BIC (USD, sin IBAN):</strong><br />
         SWIFT / BIC: <code>LEADUS49</code> · Cuenta: <code>210701218425</code> · ABA: <code>101019644</code>
       </div>
-      <button id="saveMember" class="btn btn-primary" type="button">Guardar / Iniciar prueba 5 días</button>
+      <button id="saveMember" class="btn btn-primary" type="button">Guardar / Iniciar prueba 2 días</button>
       <button id="markPaid" class="btn btn-gold" type="button">Ya pagué (activar 30 días)</button>
     </div>
   </div>
@@ -249,7 +266,7 @@
   <script>
     const APK_URL = "./vixi-tv.apk";
     const SUPPORT_EMAIL = "vixiapps@gmail.com";
-    const TRIAL_DAYS = 5;
+    const TRIAL_DAYS = 2;
     const DAY = 24 * 60 * 60 * 1000;
     const SUPABASE_URL = "https://optlexpimacnbutxjyvc.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9wdGxleHBpbWFjbmJ1dHhqeXZjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgxNTQyNDQsImV4cCI6MjExMzczMDI0NH0.4UVE7LkHtwHN-766mHM6EZk7xz3iEEuSQi6TVEtIEto";
@@ -294,6 +311,7 @@
     const q = document.getElementById("q"), country = document.getElementById("country");
     const lockOverlay = document.getElementById("lockOverlay"), adPanel = document.getElementById("adPanel");
     const streamStatus = document.getElementById("streamStatus"), formatBadge = document.getElementById("formatBadge");
+    const reqRegModal = document.getElementById("reqRegModal");
 
     const readLedger = () => { try { return JSON.parse(localStorage.getItem(DOC_LEDGER_KEY) || "{}"); } catch { return {}; } };
     const writeLedger = v => localStorage.setItem(DOC_LEDGER_KEY, JSON.stringify(v));
@@ -400,9 +418,25 @@
       try { return JSON.parse(localStorage.getItem("vixi_member") || "null"); } catch { return null; }
     }
 
-    function isLocked() {
+    function isRegistered() {
       const m = getMember();
-      if (!m) return false;
+      return Boolean(m && normDoc(m.doc));
+    }
+
+    function enforceRegistrationGate() {
+      if (!isRegistered()) {
+        reqRegModal.classList.add("open");
+        video.pause();
+        audio.pause();
+        return false;
+      }
+      reqRegModal.classList.remove("open");
+      return true;
+    }
+
+    function isLocked() {
+      if (!isRegistered()) return true;
+      const m = getMember();
       const rec = readLedger()[normDoc(m.doc)];
       if (rec?.exception) return false;
       if (rec?.blocked || m.blocked) return true;
@@ -411,8 +445,9 @@
     }
 
     function updateLockUI() {
+      const regOk = enforceRegistrationGate();
       const locked = isLocked();
-      lockOverlay.classList.toggle("show", locked);
+      lockOverlay.classList.toggle("show", regOk && locked);
       if (locked) { video.pause(); audio.pause(); }
       const m = getMember();
       const box = document.getElementById("memberStatus");
@@ -424,6 +459,55 @@
       const exp = rec.validUntil ?? m.validUntil;
       const estado = rec.exception ? "EXCEPCIÓN" : (locked ? "BLOQUEADA / VENCIDA" : "ACTIVA");
       box.textContent = `${m.name} ${m.last} (${m.doc}) — ${estado}${exp && !rec.exception ? " hasta " + new Date(exp).toLocaleDateString() : ""}`;
+    }
+
+    async function registerAndStartTrial(name, last, mCountry, doc, msgEl) {
+      const key = normDoc(doc);
+      if (!name || !last || !key) {
+        if (msgEl) msgEl.textContent = "Completá Nombre, Apellido y DNI/ID válido.";
+        return false;
+      }
+      const remote = await cloudFetchMember(key);
+      const ledger = readLedger();
+      const localRec = ledger[key];
+
+      const rec = remote ? {
+        doc: remote.doc_raw || doc,
+        name, last, country: remote.country || mCountry,
+        trialUsed: true,
+        validUntil: new Date(remote.valid_until).getTime(),
+        blocked: !!remote.blocked,
+        exception: !!remote.exception_access
+      } : localRec;
+
+      if (rec) {
+        ledger[key] = rec;
+        writeLedger(ledger);
+        const activeNow = rec.exception || (!rec.blocked && Date.now() <= Number(rec.validUntil || 0));
+        localStorage.setItem("vixi_member", JSON.stringify({ name, last, country: mCountry, doc: rec.doc || doc, validUntil: rec.validUntil, blocked: !activeNow }));
+        if (!activeNow) {
+          if (msgEl) msgEl.textContent = `El documento ${doc} ya utilizó su prueba de ${TRIAL_DAYS} días y requiere pago ($5.000 ARS).`;
+          updateLockUI();
+          return false;
+        }
+        updateLockUI();
+        return true;
+      }
+
+      const validUntil = Date.now() + TRIAL_DAYS * DAY;
+      const fresh = { doc, name, last, country: mCountry, trialUsed: true, validUntil, blocked: false, exception: false };
+      ledger[key] = fresh;
+      writeLedger(ledger);
+      localStorage.setItem("vixi_member", JSON.stringify({ name, last, country: mCountry, doc, validUntil, blocked: false }));
+
+      await cloudUpsertMember({
+        doc_key: key, doc_raw: doc, full_name: `${name} ${last}`.trim(),
+        country: mCountry, trial_used: true, valid_until: new Date(validUntil).toISOString(),
+        blocked: false, exception_access: false
+      });
+      if (msgEl) msgEl.textContent = "";
+      updateLockUI();
+      return true;
     }
 
     function parseM3U(txt, fallbackCountry = "INT") {
@@ -559,6 +643,7 @@
     }
 
     function play(item, i) {
+      if (!enforceRegistrationGate()) return;
       if (isLocked() && cat !== "ads") { document.getElementById("memberModal").classList.add("open"); return; }
       idx = i;
       currentItem = item;
@@ -697,55 +782,31 @@
     document.getElementById("apkBtn").onclick = () => apkModal.classList.add("open");
     document.getElementById("closeApkModal").onclick = () => apkModal.classList.remove("open");
 
+    document.getElementById("rSubmit").onclick = async () => {
+      const name = document.getElementById("rName").value.trim();
+      const last = document.getElementById("rLast").value.trim();
+      const mCountry = document.getElementById("rCountry").value.trim() || "AR";
+      const doc = document.getElementById("rDoc").value.trim();
+      const msgEl = document.getElementById("rMsg");
+      const ok = await registerAndStartTrial(name, last, mCountry, doc, msgEl);
+      if (ok && !isLocked()) {
+        reqRegModal.classList.remove("open");
+        if (currentItem) play(currentItem, idx);
+      }
+    };
+
     document.getElementById("saveMember").onclick = async () => {
       const name = document.getElementById("mName").value.trim();
       const last = document.getElementById("mLast").value.trim();
       const mCountry = document.getElementById("mCountry").value.trim() || "AR";
       const doc = document.getElementById("mDoc").value.trim();
-      const key = normDoc(doc);
       const box = document.getElementById("memberStatus");
-      if (!name || !last || !key) { updateLockUI(); return; }
-
-      const remote = await cloudFetchMember(key);
-      const ledger = readLedger();
-      const localRec = ledger[key];
-
-      const rec = remote ? {
-        doc: remote.doc_raw,
-        name, last, country: remote.country || mCountry,
-        trialUsed: true,
-        validUntil: new Date(remote.valid_until).getTime(),
-        blocked: !!remote.blocked,
-        exception: !!remote.exception_access
-      } : localRec;
-
-      if (rec) {
-        ledger[key] = rec;
-        writeLedger(ledger);
-        const activeNow = rec.exception || (!rec.blocked && Date.now() <= Number(rec.validUntil || 0));
-        localStorage.setItem("vixi_member", JSON.stringify({ name, last, country: mCountry, doc, validUntil: rec.validUntil, blocked: !activeNow }));
-        if (!activeNow) {
-          box.textContent = `El documento ${doc} ya utilizó su prueba de ${TRIAL_DAYS} días y requiere pago ($5.000 ARS).`;
-          lockOverlay.classList.add("show");
-          video.pause(); audio.pause();
-          return;
-        }
-        updateLockUI();
-        return;
+      const ok = await registerAndStartTrial(name, last, mCountry, doc, null);
+      if (!ok && normDoc(doc)) {
+        box.textContent = `El documento ${doc} ya utilizó su prueba de ${TRIAL_DAYS} días y requiere pago ($5.000 ARS).`;
+        lockOverlay.classList.add("show");
+        video.pause(); audio.pause();
       }
-
-      const validUntil = Date.now() + TRIAL_DAYS * DAY;
-      const fresh = { doc, name, last, country: mCountry, trialUsed: true, validUntil, blocked: false, exception: false };
-      ledger[key] = fresh;
-      writeLedger(ledger);
-      localStorage.setItem("vixi_member", JSON.stringify({ name, last, country: mCountry, doc, validUntil, blocked: false }));
-
-      await cloudUpsertMember({
-        doc_key: key, doc_raw: doc, full_name: `${name} ${last}`.trim(),
-        country: mCountry, trial_used: true, valid_until: new Date(validUntil).toISOString(),
-        blocked: false, exception_access: false
-      });
-      updateLockUI();
     };
 
     document.getElementById("markPaid").onclick = async () => {
