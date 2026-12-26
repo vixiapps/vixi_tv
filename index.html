@@ -8,7 +8,7 @@
   <link rel="icon" type="image/jpeg" href="./logo.jpeg" />
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
   <style>
-- { box-sizing: border-box; }
+    * { box-sizing: border-box; }
     body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #070d1a; color: #f8fafc; }
     .app { display: grid; grid-template-columns: 230px 1fr; min-height: 100vh; }
     .app.theater aside, .app.theater .grid, .app.theater .filter-bar, .app.theater .ad-panel, .app.theater .support-footer { display: none; }
@@ -259,12 +259,12 @@
         Instalá la aplicación oficial de Vixi TV en tu dispositivo Android para acceder más rápido a todos los canales y radios.<br /><br />
         En Android también podés agregarla desde el menú del navegador (<em>Instalar aplicación</em> / <em>Agregar a pantalla principal</em>). En PC/Windows usá la opción de instalar app del navegador.
       </div>
-      <a id="apkDownloadLink" class="btn btn-apk" href="./vixi-tv.apk" download="vixi-tv.apk">Descargar vixi-tv.apk</a>
+      <a id="apkDownloadLink" class="btn btn-apk" href="https://github.com/vixiapps/vixi_tv/releases/download/v1.0/vixi-tv.apk" download="vixi-tv.apk">Descargar vixi-tv.apk</a>
     </div>
   </div>
 
   <script>
-    const APK_URL = "./vixi-tv.apk";
+    const APK_URL = "https://github.com/vixiapps/vixi_tv/releases/download/v1.0/vixi-tv.apk";
     const SUPPORT_EMAIL = "vixiapps@gmail.com";
     const TRIAL_DAYS = 2;
     const DAY = 24 * 60 * 60 * 1000;
