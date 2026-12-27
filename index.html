@@ -77,8 +77,21 @@
     .btn-primary { background: linear-gradient(180deg, #0284c7, #0369a1); border-color: #7dd3fc; }
     .btn-gold { background: linear-gradient(180deg, #f59e0b, #d97706); border-color: #fde68a; color: #0f172a; }
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 9px; }
-    .card { padding: 11px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; cursor: pointer; display: flex; flex-direction: column; gap: 5px; }
+    .card { padding: 11px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; cursor: pointer; display: flex; flex-direction: column; gap: 5px; position: relative; }
     .card.active { border-color: #f59e0b; }
+    .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .fav-btn {
+      border: 1px solid #475569;
+      background: #1e293b;
+      color: #cbd5e1;
+      border-radius: 7px;
+      padding: 2px 7px;
+      font-size: 1rem;
+      line-height: 1.2;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .fav-btn.active { border-color: #f59e0b; background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
     .meta { font-size: 12px; color: #94a3b8; }
     .arcade-panel { display: none; background: #0a1224; border: 1px solid #1e293b; border-radius: 12px; padding: 14px; }
     .game-area { display: none; margin-top: 12px; }
@@ -160,6 +173,7 @@
   <div id="tvCursor"></div>
   <div class="app" id="appRoot">
     <aside id="sideTabs">
+      <button class="tab" data-cat="favorites" type="button">⭐ Favoritos</button>
       <button class="tab active" data-cat="argentina" type="button">🇦🇷 Argentina</button>
       <button class="tab" data-cat="hispanos" type="button">🗣️ Hispanos (MX/BO/PY/PE)</button>
       <button class="tab" data-cat="latam" type="button">🌎 Latam</button>
@@ -210,7 +224,7 @@
       <div id="streamStatus" class="meta"></div>
 
       <div class="bar filter-bar">
-        <input id="q" type="search" placeholder="Buscar canal, streaming o país..." />
+        <input id="q" type="search" placeholder="Buscar canal, película, streaming o país..." />
         <select id="country"><option value="">Todos</option></select>
         <span id="count" class="meta">0</span>
       </div>
@@ -374,18 +388,6 @@
       telenovelas: [`${IPTV_BASE}/categories/series.m3u`, `${IPTV_BASE}/categories/drama.m3u`],
       cartoons: [`${IPTV_BASE}/categories/animation.m3u`, `${IPTV_BASE}/categories/kids.m3u`],
       docs: [`${IPTV_BASE}/categories/documentary.m3u`, `${IPTV_BASE}/categories/science.m3u`, `${IPTV_BASE}/categories/education.m3u`],
-      streaming: [
-        `${IPTV_BASE}/categories/general.m3u`,
-        `${IPTV_BASE}/categories/entertainment.m3u`,
-        `${IPTV_BASE}/categories/music.m3u`,
-        `${IPTV_BASE}/categories/culture.m3u`,
-        `${IPTV_BASE}/categories/travel.m3u`,
-        `${IPTV_BASE}/categories/lifestyle.m3u`,
-        `${IPTV_BASE}/categories/auto.m3u`,
-        `${IPTV_BASE}/categories/cooking.m3u`,
-        `${IPTV_BASE}/categories/relax.m3u`,
-        `${IPTV_BASE}/categories/shop.m3u`
-      ],
       sports: [`${IPTV_BASE}/categories/sports.m3u`]
     };
 
@@ -401,6 +403,53 @@
       { name: "Dibujos — Big Buck Bunny", country: "CASTELLANO", url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" },
       { name: "Dibujos — Elephants Dream", country: "CASTELLANO", url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4" }
     ];
+
+    const STREAMING_WEB = [
+      { name: "Neura Media (Fantino — Twitch)", country: "AR-WEB", embed: "twitch", channel: "neuramedia", url: "https://www.twitch.tv/neuramedia" },
+      { name: "Neura Media (YouTube Streams)", country: "AR-WEB", external: true, url: "https://www.youtube.com/@NeuraMedia/streams" },
+      { name: "Nexus Stream (YouTube)", country: "AR-WEB", external: true, url: "https://www.youtube.com/@nexusstreamar" },
+      { name: "Luzu TV (Streaming Web)", country: "AR-WEB", external: true, url: "https://www.youtube.com/@luzutv" },
+      { name: "OLGA (Streaming Web)", country: "AR-WEB", external: true, url: "https://www.youtube.com/@olgaenvivo" },
+      { name: "Blender (Streaming Web)", country: "AR-WEB", external: true, url: "https://www.youtube.com/@blender" },
+      { name: "Gelatina (Streaming Web)", country: "AR-WEB", external: true, url: "https://www.youtube.com/@somosgelatina" },
+      { name: "Vorterix (Streaming Web)", country: "AR-WEB", external: true, url: "https://www.youtube.com/@VorterixOficial" },
+      { name: "Futurock (Streaming Web)", country: "AR-WEB", external: true, url: "https://www.youtube.com/@FuturockOk" },
+      { name: "Carajo Stream (Streaming Web)", country: "AR-WEB", external: true, url: "https://www.youtube.com/@carajostream" }
+    ];
+
+    const FAV_KEY = "vixi_favorites_v1";
+    function loadFavs() {
+      try { return JSON.parse(localStorage.getItem(FAV_KEY) || "[]"); } catch (_) { return []; }
+    }
+    let favorites = loadFavs();
+    const favId = it => `${(it.url || it.channel || it.name || "").toLowerCase().trim()}|${(it.name || "").toLowerCase().trim()}`;
+    const isFav = it => favorites.some(f => favId(f) === favId(it));
+    function saveFavs() {
+      try { localStorage.setItem(FAV_KEY, JSON.stringify(favorites)); } catch (_) {}
+    }
+    window.toggleFav = (event, i) => {
+      event.stopPropagation();
+      const list = filtered();
+      const it = list[i];
+      if (!it) return;
+      const id = favId(it);
+      if (favorites.some(f => favId(f) === id)) {
+        favorites = favorites.filter(f => favId(f) !== id);
+      } else {
+        favorites.unshift({
+          name: it.name,
+          country: it.country || "FAV",
+          url: it.url || "",
+          audio: !!it.audio,
+          embed: it.embed || "",
+          channel: it.channel || "",
+          external: !!it.external
+        });
+      }
+      saveFavs();
+      if (cat === "favorites") items = [...favorites];
+      render();
+    };
 
     const video = document.getElementById("video"), embedFrame = document.getElementById("embedFrame"), camView = document.getElementById("camView"), audio = document.getElementById("audio");
     const grid = document.getElementById("grid"), q = document.getElementById("q"), country = document.getElementById("country"), statusEl = document.getElementById("streamStatus");
@@ -431,7 +480,7 @@
     function dedupe(arr) {
       const seen = new Set();
       return arr.filter(x => {
-        const k = `${(x.url || x.camImg || "").toLowerCase().trim()}|${(x.name || "").toLowerCase().trim()}`;
+        const k = favId(x);
         if (seen.has(k)) return false;
         seen.add(k); return true;
       });
@@ -447,24 +496,27 @@
       }
       clearInterval(loopTimer);
       grid.style.display = "grid"; arcadePanel.style.display = "none";
-      grid.innerHTML = "<div class='meta'>Cargando canales de streaming...</div>";
 
-      if (cat === "movies") {
-        const rem = await fetchList(SOURCES.movies, "CINE/SERIE");
-        items = dedupe([...HISPANIC_MOVIES, ...rem.filter(x => !isNews(x.name) && !isDeadAntena(x.name))]);
-      } else if (cat === "cartoons") {
-        const rem = await fetchList(SOURCES.cartoons, "ANIME");
-        items = dedupe([...HISPANIC_CARTOONS, ...rem.filter(x => !isNews(x.name))]);
+      if (cat === "favorites") {
+        items = [...favorites];
       } else if (cat === "streaming") {
-        const rem = await fetchList(SOURCES.streaming, "STREAM");
-        items = dedupe(rem.filter(x => !isNews(x.name) && !isDeadAntena(x.name)));
-      } else if (cat === "radio") {
-        const r = await fetch("https://de1.api.radio-browser.info/json/stations/topvote/200").catch(() => null);
-        const d = r && r.ok ? await r.json() : [];
-        items = dedupe(d.filter(s => s.url_resolved && !isBrokenStream(s.url_resolved)).map(s => ({ name: s.name, country: s.countrycode || "RAD", url: s.url_resolved, audio: true })));
+        items = dedupe(STREAMING_WEB);
       } else {
-        const rem = await fetchList(SOURCES[cat] || [], cat.toUpperCase());
-        items = dedupe(cat === "docs" ? rem.filter(x => !isNews(x.name)) : rem);
+        grid.innerHTML = "<div class='meta'>Cargando señales activas...</div>";
+        if (cat === "movies") {
+          const rem = await fetchList(SOURCES.movies, "CINE/SERIE");
+          items = dedupe([...HISPANIC_MOVIES, ...rem.filter(x => !isNews(x.name) && !isDeadAntena(x.name))]);
+        } else if (cat === "cartoons") {
+          const rem = await fetchList(SOURCES.cartoons, "ANIME");
+          items = dedupe([...HISPANIC_CARTOONS, ...rem.filter(x => !isNews(x.name))]);
+        } else if (cat === "radio") {
+          const r = await fetch("https://de1.api.radio-browser.info/json/stations/topvote/200").catch(() => null);
+          const d = r && r.ok ? await r.json() : [];
+          items = dedupe(d.filter(s => s.url_resolved && !isBrokenStream(s.url_resolved)).map(s => ({ name: s.name, country: s.countrycode || "RAD", url: s.url_resolved, audio: true })));
+        } else {
+          const rem = await fetchList(SOURCES[cat] || [], cat.toUpperCase());
+          items = dedupe(cat === "docs" ? rem.filter(x => !isNews(x.name)) : rem);
+        }
       }
 
       const countries = [...new Set(items.map(x => x.country).filter(Boolean))].sort();
@@ -482,13 +534,28 @@
 
     function filtered() {
       const s = q.value.trim().toLowerCase(), c = country.value;
-      return items.filter(x => (!s || x.name.toLowerCase().includes(s) || x.country.toLowerCase().includes(s)) && (!c || x.country === c));
+      return items.filter(x => (!s || x.name.toLowerCase().includes(s) || (x.country || "").toLowerCase().includes(s)) && (!c || x.country === c));
     }
 
     function render() {
       const list = filtered();
-      document.getElementById("count").textContent = `${list.length} canales`;
-      grid.innerHTML = list.map((it, i) => `<div class="card ${i === idx ? "active" : ""}" tabindex="0" onclick="playAt(${i})"><strong>${it.name.replace(/</g,"<")}</strong><span class="meta">${it.country}</span></div>`).join("");
+      document.getElementById("count").textContent = `${list.length} títulos`;
+      if (!list.length) {
+        grid.innerHTML = cat === "favorites"
+          ? "<div class='meta'>Todavía no guardaste favoritos. Tocá la estrellita ☆ en cualquier canal, película o dibujo.</div>"
+          : "<div class='meta'>Sin resultados.</div>";
+        return;
+      }
+      grid.innerHTML = list.map((it, i) => {
+        const starred = isFav(it);
+        return `<div class="card ${i === idx ? "active" : ""}" tabindex="0" onclick="playAt(${i})">
+          <div class="card-top">
+            <strong>${it.name.replace(/</g,"<")}</strong>
+            <button type="button" class="fav-btn ${starred ? "active" : ""}" title="Favorito" onclick="toggleFav(event, ${i})">${starred ? "★" : "☆"}</button>
+          </div>
+          <span class="meta">${it.country || "TV"}</span>
+        </div>`;
+      }).join("");
     }
 
     window.playAt = i => {
@@ -500,6 +567,20 @@
       statusEl.textContent = "Conectando...";
       video.style.display = "none"; embedFrame.style.display = "none"; camView.style.display = "none"; audio.style.display = "none";
 
+      if (it.embed === "twitch" && it.channel) {
+        const parentHost = location.hostname || "localhost";
+        embedFrame.style.display = "block";
+        embedFrame.src = `https://player.twitch.tv/?channel=${encodeURIComponent(it.channel)}&parent=${encodeURIComponent(parentHost)}&autoplay=true`;
+        statusEl.textContent = "Streaming web (Twitch).";
+        render();
+        return;
+      }
+      if (it.external) {
+        statusEl.innerHTML = `Canal de streaming web externo: <a href="${it.url}" target="_blank" rel="noopener" style="color:#38bdf8;">Abrir transmisión en vivo</a>`;
+        window.open(it.url, "_blank", "noopener");
+        render();
+        return;
+      }
       if (it.audio) {
         audio.style.display = "block"; audio.src = it.url; audio.play().catch(() => {});
       } else if (it.url.includes(".m3u8") && window.Hls && Hls.isSupported()) {
@@ -613,8 +694,7 @@
 
       const tblEl=document.getElementById("trucoTableCards"); tblEl.innerHTML="";
       tTable.forEach(item=>{
-        const cardEl = makePlayingCardEl({ rank:item.card.rank, suit:item.card.suit, red:item.card.red });
-        tblEl.appendChild(cardEl);
+        tblEl.appendChild(makePlayingCardEl({ rank:item.card.rank, suit:item.card.suit, red:item.card.red }));
       });
 
       const handEl=document.getElementById("trucoHand"); handEl.innerHTML="";
