@@ -70,9 +70,7 @@
     .video-wrap { position: relative; width: 100%; background: #000; border-radius: 12px; overflow: hidden; border: 1px solid #1e293b; }
     video, iframe { width: 100%; min-height: 360px; max-height: 64vh; display: block; border: 0; background: #000; }
     #camView { width: 100%; max-height: 64vh; object-fit: cover; display: none; }
-    #karaokeStage { display: none; min-height: 360px; max-height: 64vh; padding: 24px 20px; background: radial-gradient(circle at top, #172554 0%, #070d1a 75%); flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; }
-    .karaoke-line { font-size: clamp(1.2rem, 2.6vw, 2.05rem); font-weight: 900; line-height: 1.4; max-width: 840px; color: #f8fafc; text-shadow: 0 3px 16px rgba(0,0,0,0.8); }
-    .karaoke-line.active-line { color: #fde047; transform: scale(1.04); }
+    #karaokeBar { display: none; background: #0a1224; border: 1px solid #38bdf8; border-radius: 12px; padding: 12px 14px; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
     #tvCursor { position: fixed; width: 22px; height: 22px; border-radius: 50%; border: 3px solid #38bdf8; background: rgba(245, 158, 11, 0.35); pointer-events: none; z-index: 99999; display: none; transform: translate(-50%, -50%); box-shadow: 0 0 12px #38bdf8; }
     .bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     input, select, .btn, .btn-link { padding: 8px 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; font-weight: 700; cursor: pointer; font-size: 0.9rem; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
@@ -84,8 +82,10 @@
     .card { padding: 11px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; cursor: pointer; display: flex; flex-direction: column; gap: 5px; position: relative; }
     .card.active { border-color: #f59e0b; }
     .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
-    .fav-btn { border: 1px solid #475569; background: #1e293b; color: #cbd5e1; border-radius: 7px; padding: 2px 7px; font-size: 1rem; line-height: 1.2; cursor: pointer; flex-shrink: 0; }
+    .card-actions { display: flex; gap: 4px; flex-shrink: 0; }
+    .fav-btn, .del-btn { border: 1px solid #475569; background: #1e293b; color: #cbd5e1; border-radius: 7px; padding: 2px 7px; font-size: 0.95rem; line-height: 1.2; cursor: pointer; }
     .fav-btn.active { border-color: #f59e0b; background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+    .del-btn:hover { border-color: #ef4444; color: #fca5a5; }
     .meta { font-size: 12px; color: #94a3b8; }
     .arcade-panel { display: none; background: #0a1224; border: 1px solid #1e293b; border-radius: 12px; padding: 14px; }
     .game-area { display: none; margin-top: 12px; }
@@ -184,22 +184,21 @@
         </div>
       </header>
 
+      <div id="karaokeBar">
+        <div>
+          <strong style="color:#38bdf8;">🎤 Karaoke Guardado del Usuario</strong>
+          <div class="meta">Cargá tus MP3 / MP4: quedan grabados en tu dispositivo para usarlos cuando quieras.</div>
+        </div>
+        <div class="bar">
+          <label class="btn btn-apk" style="cursor:pointer;">📁 Cargar pista MP3/MP4<input id="karaokeLocalFile" type="file" accept="audio/*,video/*" multiple style="display:none;" /></label>
+          <button id="karaokeClearAll" class="btn" type="button">Limpiar lista</button>
+        </div>
+      </div>
+
       <div class="video-wrap" id="videoWrap" ondblclick="toggleTvFullscreen()">
         <video id="video" controls autoplay playsinline></video>
         <iframe id="embedFrame" style="display:none;" allow="autoplay; fullscreen" allowfullscreen></iframe>
         <img id="camView" alt="Vista previa" />
-        <div id="karaokeStage">
-          <div id="karaokeTitle" class="meta" style="font-size:0.95rem;color:#38bdf8;font-weight:800;">KARAOKE INTERNO</div>
-          <div id="karaokeLinePrev" class="karaoke-line" style="opacity:0.45;font-size:1.25rem;"></div>
-          <div id="karaokeLineNow" class="karaoke-line active-line">Elegí una pista para cantar</div>
-          <div id="karaokeLineNext" class="karaoke-line" style="opacity:0.55;font-size:1.3rem;"></div>
-          <div class="bar" style="margin-top:8px;">
-            <button id="karaokeAudioToggle" class="btn btn-apk" type="button">🔊 Música: ON</button>
-            <button id="karaokePrevLine" class="btn" type="button">◀ Estrofa</button>
-            <button id="karaokeNextLine" class="btn btn-gold" type="button">Estrofa ▶</button>
-            <label class="btn" style="cursor:pointer;">📁 Cargar MP3/MP4<input id="karaokeLocalFile" type="file" accept="audio/*,video/*" style="display:none;" /></label>
-          </div>
-        </div>
       </div>
       <audio id="audio" controls style="display:none;"></audio>
 
@@ -359,24 +358,67 @@
       { name: "Dibujos — Elephants Dream", country: "CASTELLANO", url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4" }
     ];
 
-    const KARAOKE_TRACKS = [
-      { name: "Folclore AR — Chacarera del Patio (Pista Interna)", country: "FOLCLORE-AR", style: "folclore", bpm: 124, karaoke: true, lyrics: ["♪ Bombo legüero y guitarra en el patio ♪", "Aire del norte que baja a la zamba", "Pañuelo al viento, zapateo en tierra", "Canta Catamarca, Salta y Tucumán"] },
-      { name: "Folclore AR — Zamba de la Luna (Pista Interna)", country: "FOLCLORE-AR", style: "folclore", bpm: 78, karaoke: true, lyrics: ["♪ En el fondo del cielo se asoma la luna ♪", "Tres golpes de bombo, un suspiro lento", "La guitarra acompaña la pena y el canto", "Vuelve la memoria a su primer amor"] },
-      { name: "Folclore AR — Baguala y Carnaval (Pista Interna)", country: "FOLCLORE-AR", style: "folclore", bpm: 92, karaoke: true, lyrics: ["♪ Caja coplera que llama a la fiesta ♪", "Albahaca en el pecho, coplas en la esquina", "Nadie se queda callado esta tarde", "Viva la música de nuestra tierra"] },
-      { name: "Romántico — Noche de Bolero (Pista Interna)", country: "ROMANTICOS", style: "romantico", bpm: 72, karaoke: true, lyrics: ["♪ Suave y despacio, dejá que hable la voz ♪", "Quedate un rato más donde brilla la canción", "Cada verso guarda un recuerdo de verdad", "Canta el corazón en esta oscuridad"] },
-      { name: "Romántico — Balada de Dos (Pista Interna)", country: "ROMANTICOS", style: "romantico", bpm: 80, karaoke: true, lyrics: ["♪ Piano en silencio, luces bajas ♪", "Si te quedás hoy todo cambia de color", "No hace falta promesas, solo tu mirada", "Nuestro estribillo sigue intacto"] },
-      { name: "Vevo Estilo ES — Ritmo Urbano Latino (Pista Interna)", country: "VEVO-ES", style: "pop", bpm: 104, karaoke: true, lyrics: ["♪ Subí el volumen que arrancó la pista ♪", "Ritmo caliente para cantar de frente", "Toda la sala siguiendo el compás", "No se apaga el coro hasta el final"] },
-      { name: "Vevo Estilo ES — Pop de Medianoche (Pista Interna)", country: "VEVO-ES", style: "pop", bpm: 112, karaoke: true, lyrics: ["♪ Bajo marcado y luces de neón ♪", "Si sabés la letra, cantala sin miedo", "Coros arriba en cada estribillo", "Esta noche manda la canción"] },
-      { name: "EN → ES — Stand By Me (Adaptación al Español)", country: "EN-TO-ES", style: "romantico", bpm: 86, karaoke: true, lyrics: ["♪ Cuando caiga la noche y no haya luz ♪", "Si el cielo se nubla, yo sigo acá", "No voy a tener miedo, no, no, no", "Mientras te quedes conmigo"] },
-      { name: "EN → ES — Let It Be (Adaptación al Español)", country: "EN-TO-ES", style: "romantico", bpm: 76, karaoke: true, lyrics: ["♪ En horas oscuras, la voz nos habla ♪", "Dejá que sea, dejá que pase", "Siempre hay respuesta y mañana sale el sol", "Cantemos juntos este final"] },
-      { name: "EN → ES — Take On Me (Adaptación al Español)", country: "EN-TO-ES", style: "pop", bpm: 128, karaoke: true, lyrics: ["♪ Hablamos despacio, busco tu mano ♪", "Hoy me animo a cruzar el puente", "En un día o dos, ya estoy de nuevo", "Sostené el coro conmigo"] },
-      { name: "Cuarteto y Fiesta — Tunga Tunga (Pista Interna)", country: "CUARTETO", style: "folclore", bpm: 132, karaoke: true, lyrics: ["♪ Tunga-tunga en el televisor, arriba las palmas ♪", "Se armó el baile y nadie se queda sentado", "Dale vuelta al micrófono que esto recién empieza", "¡Qué linda noche para compartir!"] }
-    ];
+    // --- ALMACENAMIENTO PERSISTENTE DE PISTAS DE KARAOKE POR USUARIO (INDEXEDDB) ---
+    const K_DB_NAME = "vixi_karaoke_db_v1";
+    const K_STORE = "tracks";
+    function openKaraokeDB() {
+      return new Promise((resolve, reject) => {
+        if (!("indexedDB" in window)) return reject(new Error("Sin IndexedDB"));
+        const req = indexedDB.open(K_DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(K_STORE)) db.createObjectStore(K_STORE, { keyPath: "id" });
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+    async function saveKaraokeTracks(files) {
+      const db = await openKaraokeDB();
+      const tx = db.transaction(K_STORE, "readwrite");
+      const store = tx.objectStore(K_STORE);
+      const saved = [];
+      for (const f of files) {
+        const id = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}_${f.name}`;
+        const rec = { id, name: f.name.replace(/\.[^.]+$/, ""), fileName: f.name, mime: f.type || "audio/mpeg", blob: f, createdAt: Date.now() };
+        store.put(rec);
+        saved.push(rec);
+      }
+      await new Promise((res, rej) => { tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
+      return saved;
+    }
+    async function getSavedKaraokeTracks() {
+      try {
+        const db = await openKaraokeDB();
+        return await new Promise((resolve, reject) => {
+          const tx = db.transaction(K_STORE, "readonly");
+          const req = tx.objectStore(K_STORE).getAll();
+          req.onsuccess = () => resolve((req.result || []).sort((a, b) => b.createdAt - a.createdAt));
+          req.onerror = () => reject(req.error);
+        });
+      } catch (_) { return []; }
+    }
+    async function deleteKaraokeTrack(id) {
+      try {
+        const db = await openKaraokeDB();
+        const tx = db.transaction(K_STORE, "readwrite");
+        tx.objectStore(K_STORE).delete(id);
+        await new Promise((res, rej) => { tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
+      } catch (_) {}
+    }
+    async function clearKaraokeTracks() {
+      try {
+        const db = await openKaraokeDB();
+        const tx = db.transaction(K_STORE, "readwrite");
+        tx.objectStore(K_STORE).clear();
+        await new Promise((res, rej) => { tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
+      } catch (_) {}
+    }
 
     const FAV_KEY = "vixi_favorites_v1";
     function loadFavs() { try { return JSON.parse(localStorage.getItem(FAV_KEY) || "[]"); } catch (_) { return []; } }
     let favorites = loadFavs();
-    const favId = it => `${(it.url || it.channel || it.name || "").toLowerCase().trim()}|${(it.name || "").toLowerCase().trim()}`;
+    const favId = it => `${(it.karaokeId || it.url || it.channel || it.name || "").toLowerCase().trim()}|${(it.name || "").toLowerCase().trim()}`;
     const isFav = it => favorites.some(f => favId(f) === favId(it));
     function saveFavs() { try { localStorage.setItem(FAV_KEY, JSON.stringify(favorites)); } catch (_) {} }
     window.toggleFav = (event, i) => {
@@ -384,94 +426,25 @@
       const list = filtered(), it = list[i]; if (!it) return;
       const id = favId(it);
       if (favorites.some(f => favId(f) === id)) favorites = favorites.filter(f => favId(f) !== id);
-      else favorites.unshift({ name: it.name, country: it.country || "FAV", url: it.url || "", audio: !!it.audio, embed: it.embed || "", channel: it.channel || "", karaoke: !!it.karaoke, style: it.style || "pop", bpm: it.bpm || 100, lyrics: it.lyrics || [] });
+      else favorites.unshift({ name: it.name, country: it.country || "KARAOKE", url: it.url || "", audio: !!it.audio, embed: it.embed || "", channel: it.channel || "", karaoke: !!it.karaoke, karaokeId: it.karaokeId || "", mime: it.mime || "" });
       saveFavs();
       if (cat === "favorites") items = [...favorites];
       render();
     };
-
-    const video = document.getElementById("video"), embedFrame = document.getElementById("embedFrame"), camView = document.getElementById("camView"), audio = document.getElementById("audio");
-    const karaokeStage = document.getElementById("karaokeStage");
-    const grid = document.getElementById("grid"), q = document.getElementById("q"), country = document.getElementById("country"), statusEl = document.getElementById("streamStatus");
-    const arcadePanel = document.getElementById("arcadePanel"), gameStatus = document.getElementById("gameStatus");
-    let cat = "argentina", items = [], idx = -1, hls = null, camTimer = null, loopTimer = null, watchDog = null;
-    let activeLyrics = [], lyricIdx = 0, lyricTimer = null;
-
-    // --- MOTOR DE MÚSICA INTERNO PARA KARAOKE (WEB AUDIO API) ---
-    let kAudioCtx = null, kBeatTimer = null, kStep = 0, kMusicOn = true, kCurrentTrack = null;
-    const CHORDS = {
-      folclore: [[220, 261.63, 329.63], [196, 246.94, 293.66], [174.61, 220, 261.63], [164.81, 246.94, 329.63]],
-      romantico: [[261.63, 329.63, 392], [220, 261.63, 329.63], [174.61, 220, 349.23], [196, 246.94, 392]],
-      pop: [[293.66, 369.99, 440], [246.94, 293.66, 369.99], [196, 246.94, 293.66], [220, 277.18, 329.63]]
+    window.removeKaraokeItem = async (event, i) => {
+      event.stopPropagation();
+      const list = filtered(), it = list[i]; if (!it || !it.karaokeId) return;
+      await deleteKaraokeTrack(it.karaokeId);
+      favorites = favorites.filter(f => f.karaokeId !== it.karaokeId);
+      saveFavs();
+      if (cat === "karaoke") await loadCat("karaoke");
     };
 
-    function playTone(freq, dur, type = "triangle", gainVal = 0.08) {
-      if (!kMusicOn) return;
-      try {
-        if (!kAudioCtx) kAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (kAudioCtx.state === "suspended") kAudioCtx.resume().catch(() => {});
-        const now = kAudioCtx.currentTime;
-        const osc = kAudioCtx.createOscillator();
-        const g = kAudioCtx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, now);
-        g.gain.setValueAtTime(0.0001, now);
-        g.gain.exponentialRampToValueAtTime(gainVal, now + 0.02);
-        g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-        osc.connect(g); g.connect(kAudioCtx.destination);
-        osc.start(now); osc.stop(now + dur + 0.02);
-      } catch (_) {}
-    }
-
-    function playBombo(accent = false) {
-      if (!kMusicOn) return;
-      try {
-        if (!kAudioCtx) kAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const now = kAudioCtx.currentTime;
-        const osc = kAudioCtx.createOscillator();
-        const g = kAudioCtx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(accent ? 120 : 95, now);
-        osc.frequency.exponentialRampToValueAtTime(42, now + 0.16);
-        g.gain.setValueAtTime(accent ? 0.24 : 0.14, now);
-        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
-        osc.connect(g); g.connect(kAudioCtx.destination);
-        osc.start(now); osc.stop(now + 0.2);
-      } catch (_) {}
-    }
-
-    function stopKaraokeSynth() {
-      clearInterval(kBeatTimer);
-      kBeatTimer = null;
-    }
-
-    function startKaraokeSynth(track) {
-      stopKaraokeSynth();
-      kCurrentTrack = track;
-      if (!kMusicOn) return;
-      const style = track?.style || "pop";
-      const bpm = track?.bpm || 100;
-      const stepMs = Math.max(180, Math.round((60 / bpm) * 500));
-      const prog = CHORDS[style] || CHORDS.pop;
-      kStep = 0;
-
-      kBeatTimer = setInterval(() => {
-        if (!kMusicOn) return;
-        const chord = prog[Math.floor(kStep / 4) % prog.length];
-        const beat = kStep % 4;
-        if (beat === 0) {
-          playBombo(true);
-          playTone(chord[0] / 2, 0.35, "sine", 0.12);
-          chord.forEach(f => playTone(f, 0.38, "triangle", 0.05));
-        } else if (beat === 2) {
-          playBombo(style === "folclore");
-          playTone(chord[1], 0.24, "triangle", 0.045);
-        } else {
-          playTone(chord[2], 0.16, "sine", 0.03);
-        }
-        kStep++;
-      }, stepMs);
-    }
+    const video = document.getElementById("video"), embedFrame = document.getElementById("embedFrame"), camView = document.getElementById("camView"), audio = document.getElementById("audio");
+    const karaokeBar = document.getElementById("karaokeBar");
+    const grid = document.getElementById("grid"), q = document.getElementById("q"), country = document.getElementById("country"), statusEl = document.getElementById("streamStatus");
+    const arcadePanel = document.getElementById("arcadePanel"), gameStatus = document.getElementById("gameStatus");
+    let cat = "argentina", items = [], idx = -1, hls = null, camTimer = null, loopTimer = null, watchDog = null, activeObjectUrl = null;
 
     const isBrokenStream = u => !u || /pluto\.tv|plutotv|placeholder|offline|test\.m3u8|archive\.org\/download\/(night_of_the_living_dead|his_girl_friday|charade_1963|nosferatu_1922|Metropolis_1927|TheGeneral1926|popeye_sinbad_the_sailor)/i.test(u);
     const isStreamUrl = u => !isBrokenStream(u) && (/\.(m3u8|mp4|webm|mp3|aac|ogg)(\?|$)/i.test(u) || u.includes("/chunks.m3u8"));
@@ -499,85 +472,26 @@
       return arr.filter(x => { const k = favId(x); if (seen.has(k)) return false; seen.add(k); return true; });
     }
 
-    function renderKaraokeLines() {
-      document.getElementById("karaokeLinePrev").textContent = activeLyrics[lyricIdx - 1] || "";
-      document.getElementById("karaokeLineNow").textContent = activeLyrics[lyricIdx] || "";
-      document.getElementById("karaokeLineNext").textContent = activeLyrics[lyricIdx + 1] || "";
-    }
-
-    function startKaraokeTrack(it) {
-      clearInterval(lyricTimer);
-      activeLyrics = Array.isArray(it.lyrics) && it.lyrics.length ? it.lyrics : ["♪ Cantá tu canción favorita ♪"];
-      lyricIdx = 0;
-      document.getElementById("karaokeTitle").textContent = it.name;
-      karaokeStage.style.display = "flex";
-      renderKaraokeLines();
-
-      if (it.url && isStreamUrl(it.url)) {
-        stopKaraokeSynth();
-        audio.style.display = "block";
-        audio.src = it.url;
-        audio.play().catch(() => {});
-        statusEl.textContent = "Karaoke con pista cargada.";
-      } else {
-        audio.pause(); audio.style.display = "none";
-        startKaraokeSynth(it);
-        statusEl.textContent = kMusicOn ? "Karaoke con música interna activa (sin salir a enlaces externos)." : "Música silenciada. Tocá 'Música: ON'.";
-      }
-
-      lyricTimer = setInterval(() => {
-        lyricIdx = (lyricIdx + 1) % activeLyrics.length;
-        renderKaraokeLines();
-      }, 4500);
-    }
-
-    document.getElementById("karaokeAudioToggle").onclick = e => {
-      kMusicOn = !kMusicOn;
-      e.target.textContent = kMusicOn ? "🔊 Música: ON" : "🔇 Música: OFF";
-      if (!kMusicOn) { stopKaraokeSynth(); audio.pause(); }
-      else if (kCurrentTrack && (!kCurrentTrack.url || !isStreamUrl(kCurrentTrack.url))) startKaraokeSynth(kCurrentTrack);
-      else if (audio.src) audio.play().catch(() => {});
-    };
-
-    document.getElementById("karaokeLocalFile").onchange = e => {
-      const f = e.target.files?.[0];
-      if (!f) return;
-      const objUrl = URL.createObjectURL(f);
-      stopKaraokeSynth();
-      if (f.type.startsWith("video/")) {
-        karaokeStage.style.display = "none";
-        video.style.display = "block";
-        video.src = objUrl;
-        video.play().catch(() => {});
-      } else {
-        audio.style.display = "block";
-        audio.src = objUrl;
-        audio.play().catch(() => {});
-      }
-      document.getElementById("nowTitle").textContent = `Karaoke local: ${f.name}`;
-      statusEl.textContent = "Reproduciendo pista local en el TV.";
-    };
-
-    document.getElementById("karaokePrevLine").onclick = () => {
-      if (!activeLyrics.length) return;
-      lyricIdx = (lyricIdx - 1 + activeLyrics.length) % activeLyrics.length;
-      renderKaraokeLines();
-    };
-    document.getElementById("karaokeNextLine").onclick = () => {
-      if (!activeLyrics.length) return;
-      lyricIdx = (lyricIdx + 1) % activeLyrics.length;
-      renderKaraokeLines();
-    };
-
     async function loadCat(next) {
       cat = next; idx = -1;
       document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.cat === cat));
+      karaokeBar.style.display = cat === "karaoke" ? "flex" : "none";
       if (cat === "games") { grid.style.display = "none"; arcadePanel.style.display = "block"; document.getElementById("count").textContent = "16 juegos"; return; }
       clearInterval(loopTimer); grid.style.display = "grid"; arcadePanel.style.display = "none";
 
       if (cat === "favorites") items = [...favorites];
-      else if (cat === "karaoke") items = dedupe(KARAOKE_TRACKS);
-      else {
+      else if (cat === "karaoke") {
+        const saved = await getSavedKaraokeTracks();
+        items = saved.map(rec => ({
+          name: rec.name,
+          country: (rec.mime || "").startsWith("video/") ? "KARAOKE-MP4" : "KARAOKE-MP3",
+          karaoke: true,
+          karaokeId: rec.id,
+          mime: rec.mime,
+          blob: rec.blob,
+          audio: !(rec.mime || "").startsWith("video/")
+        }));
+      } else {
         grid.innerHTML = "<div class='meta'>Cargando señales activas...</div>";
         if (cat === "movies") {
           const rem = await fetchList(SOURCES.movies, "CINE/SERIE");
@@ -614,26 +528,58 @@
       const list = filtered();
       document.getElementById("count").textContent = `${list.length} títulos`;
       if (!list.length) {
-        grid.innerHTML = cat === "favorites" ? "<div class='meta'>Todavía no guardaste favoritos. Tocá ☆ en cualquier canal.</div>" : "<div class='meta'>Sin resultados.</div>";
+        grid.innerHTML = cat === "karaoke"
+          ? "<div class='meta'>Todavía no cargaste pistas de karaoke. Tocá <strong>📁 Cargar pista MP3/MP4</strong> arriba para guardar las tuyas.</div>"
+          : cat === "favorites"
+            ? "<div class='meta'>Todavía no guardaste favoritos. Tocá ☆ en cualquier canal o pista.</div>"
+            : "<div class='meta'>Sin resultados.</div>";
         return;
       }
       grid.innerHTML = list.map((it, i) => {
         const starred = isFav(it);
-        return `<div class="card ${i === idx ? "active" : ""}" tabindex="0" onclick="playAt(${i})"><div class="card-top"><strong>${it.name.replace(/</g,"<")}</strong><button type="button" class="fav-btn ${starred ? "active" : ""}" title="Favorito" onclick="toggleFav(event, ${i})">${starred ? "★" : "☆"}</button></div><span class="meta">${it.country || "TV"}</span></div>`;
+        const delBtn = it.karaokeId ? `<button type="button" class="del-btn" title="Borrar pista" onclick="removeKaraokeItem(event, ${i})">🗑</button>` : "";
+        return `<div class="card ${i === idx ? "active" : ""}" tabindex="0" onclick="playAt(${i})"><div class="card-top"><strong>${it.name.replace(/</g,"<")}</strong><div class="card-actions">${delBtn}<button type="button" class="fav-btn ${starred ? "active" : ""}" title="Favorito" onclick="toggleFav(event, ${i})">${starred ? "★" : "☆"}</button></div></div><span class="meta">${it.country || "TV"}</span></div>`;
       }).join("");
     }
 
-    window.playAt = i => {
+    async function playKaraokeBlob(blob, mime, title) {
+      if (activeObjectUrl) { URL.revokeObjectURL(activeObjectUrl); activeObjectUrl = null; }
+      const url = URL.createObjectURL(blob);
+      activeObjectUrl = url;
+      document.getElementById("nowTitle").textContent = `Karaoke: ${title}`;
+      if ((mime || "").startsWith("video/")) {
+        video.style.display = "block";
+        video.src = url;
+        video.play().catch(() => {});
+      } else {
+        audio.style.display = "block";
+        audio.src = url;
+        audio.play().catch(() => {});
+      }
+      statusEl.textContent = "Reproduciendo pista guardada en tu dispositivo.";
+    }
+
+    window.playAt = async i => {
       const list = filtered(); if (!list[i]) return;
       idx = i; const it = list[i];
-      clearInterval(camTimer); clearTimeout(watchDog); clearInterval(lyricTimer); stopKaraokeSynth();
+      clearInterval(camTimer); clearTimeout(watchDog);
       if (hls) { hls.destroy(); hls = null; }
       document.getElementById("nowTitle").textContent = it.name;
       statusEl.textContent = "Conectando...";
-      video.style.display = "none"; embedFrame.style.display = "none"; camView.style.display = "none"; karaokeStage.style.display = "none"; audio.style.display = "none";
+      video.style.display = "none"; embedFrame.style.display = "none"; camView.style.display = "none"; audio.style.display = "none";
 
-      if (it.karaoke) {
-        startKaraokeTrack(it);
+      if (it.karaoke && it.karaokeId) {
+        let blob = it.blob;
+        if (!blob) {
+          const saved = await getSavedKaraokeTracks();
+          const found = saved.find(r => r.id === it.karaokeId);
+          blob = found?.blob;
+        }
+        if (blob) {
+          await playKaraokeBlob(blob, it.mime || blob.type, it.name);
+        } else {
+          statusEl.textContent = "No se encontró el archivo guardado en este dispositivo.";
+        }
         render();
         return;
       }
@@ -653,6 +599,28 @@
         video.play().catch(() => { statusEl.textContent = "Link caído, saltando..."; watchDog = setTimeout(() => { if (list.length > 1) playAt((idx + 1) % list.length); }, 700); });
       }
       render();
+    };
+
+    document.getElementById("karaokeLocalFile").onchange = async e => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      const saved = await saveKaraokeTracks(files);
+      e.target.value = "";
+      await loadCat("karaoke");
+      if (saved[0]) {
+        idx = 0;
+        video.style.display = "none"; audio.style.display = "none";
+        await playKaraokeBlob(saved[0].blob, saved[0].mime, saved[0].name);
+        render();
+      }
+    };
+
+    document.getElementById("karaokeClearAll").onclick = async () => {
+      await clearKaraokeTracks();
+      favorites = favorites.filter(f => !f.karaokeId);
+      saveFavs();
+      await loadCat("karaoke");
+      statusEl.textContent = "Lista de karaoke limpiada.";
     };
 
     function toggleTvFullscreen() {
