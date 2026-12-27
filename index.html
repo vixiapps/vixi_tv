@@ -11,14 +11,13 @@
     * { box-sizing: border-box; }
     body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #070d1a; color: #f8fafc; }
     .app { display: grid; grid-template-columns: 230px 1fr; min-height: 100vh; }
-    .app.theater aside, .app.theater .grid, .app.theater .filter-bar, .app.theater .ad-panel, .app.theater .support-footer, .app.theater .news-banner, .app.theater .subtabs { display: none; }
+    .app.theater aside, .app.theater .grid, .app.theater .filter-bar, .app.theater .ad-panel, .app.theater .support-footer, .app.theater .news-banner, .app.theater .arcade-panel { display: none; }
     .app.theater { grid-template-columns: 1fr; }
     aside { background: #0a1224; border-right: 1px solid #1e293b; padding: 14px 10px; display: flex; flex-direction: column; gap: 7px; overflow-y: auto; }
     .tab { width: 100%; text-align: left; padding: 10px 12px; border-radius: 10px; border: 1px solid #334155; background: linear-gradient(180deg, #1e293b, #0f172a); color: #f8fafc; font-weight: 800; cursor: pointer; box-shadow: 0 3px 0 #020617; font-size: 0.9rem; }
     .tab.active { background: linear-gradient(180deg, #0284c7, #0369a1); border-color: #7dd3fc; transform: translateY(1px); box-shadow: 0 2px 0 #082f49; }
     .tab.ad-tab { border-color: #f59e0b; background: linear-gradient(180deg, #78350f, #451a03); }
     .tab.ad-tab.active { background: linear-gradient(180deg, #f59e0b, #d97706); color: #0f172a; }
-    /* Foco bien visible para control remoto / Android TV */
     button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible, .card:focus-visible {
       outline: 3px solid #f59e0b !important;
       outline-offset: 2px;
@@ -36,10 +35,6 @@
     .lock-overlay { position: absolute; inset: 0; background: rgba(7, 13, 26, 0.94); display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 20px; text-align: center; z-index: 10; }
     .lock-overlay.show { display: flex; }
     .bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .subtabs { display: none; gap: 8px; flex-wrap: wrap; }
-    .subtabs.show { display: flex; }
-    .subtab { padding: 7px 14px; border-radius: 999px; border: 1px solid #334155; background: #0f172a; color: #cbd5e1; font-weight: 700; cursor: pointer; font-size: 0.85rem; }
-    .subtab.active { background: #0284c7; border-color: #7dd3fc; color: #fff; }
     input, select, textarea, .btn { padding: 8px 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; text-decoration: none; font-weight: 700; cursor: pointer; font-size: 0.9rem; font-family: inherit; }
     input, textarea { flex: 1; min-width: 180px; cursor: text; font-weight: 500; }
     textarea { width: 100%; min-height: 92px; resize: vertical; }
@@ -48,7 +43,6 @@
     .btn-apk { background: linear-gradient(180deg, #059669, #047857); border-color: #6ee7b7; color: #ecfdf5; }
     .badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; background: #0f172a; border: 1px solid #334155; color: #38bdf8; }
     .badge.live { border-color: #22c55e; color: #86efac; }
-    .badge.ext { border-color: #f59e0b; color: #fde68a; }
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 9px; }
     .card { padding: 11px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; cursor: pointer; display: flex; flex-direction: column; gap: 6px; }
     .card.active { border-color: #f59e0b; }
@@ -57,8 +51,11 @@
     .fav-btn.on { color: #fbbf24; }
     .ad-thumb { width: 100%; height: 110px; object-fit: cover; border-radius: 7px; background: #020617; }
     .meta { font-size: 12px; color: #94a3b8; }
-    .ad-panel { display: none; background: #0a1224; border: 1px solid #f59e0b; border-radius: 12px; padding: 16px; flex-direction: column; gap: 10px; }
-    .ad-panel.show { display: flex; }
+    .ad-panel, .arcade-panel { display: none; background: #0a1224; border: 1px solid #38bdf8; border-radius: 12px; padding: 16px; flex-direction: column; gap: 10px; }
+    .ad-panel { border-color: #f59e0b; }
+    .ad-panel.show, .arcade-panel.show { display: flex; }
+    .game-board { display: grid; grid-template-columns: repeat(4, 72px); gap: 8px; background: #0f172a; padding: 12px; border-radius: 10px; width: fit-content; }
+    .tile { width: 72px; height: 72px; border-radius: 8px; background: #1e293b; display: grid; place-items: center; font-weight: 900; font-size: 1.25rem; color: #f8fafc; }
     .support-footer { margin-top: 8px; background: #0a1224; border: 1px solid #1e293b; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
     .support-notice { background: #0f172a; border-left: 3px solid #38bdf8; border-radius: 8px; padding: 10px 12px; font-size: 0.85rem; color: #cbd5e1; line-height: 1.5; }
     .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.78); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
@@ -104,9 +101,7 @@
       <button class="tab" data-cat="movies" type="button">🎬 Películas y Series</button>
       <button class="tab" data-cat="telenovelas" type="button">💃 Telenovelas</button>
       <button class="tab" data-cat="cartoons" type="button">🎨 Dibujos Animados</button>
-      <button class="tab" data-cat="classics" type="button">📺 Clásicos</button>
       <button class="tab" data-cat="games" type="button">🎮 Juegos</button>
-      <button class="tab" data-cat="audiobooks" type="button">🎧 Audiolibros</button>
       <button class="tab" data-cat="sports" type="button">⚽ Deportes</button>
       <button class="tab" data-cat="radio" type="button">📻 Radios</button>
       <button class="tab ad-tab" data-cat="ads" type="button">📢 Publicidad</button>
@@ -155,7 +150,7 @@
       </header>
 
       <div class="news-banner" id="newsBanner">
-        <span><strong>🔔 Novedades:</strong> Se sumaron <strong>Clásicos</strong> (castellano y otros idiomas), <strong>Juegos</strong> y <strong>Audiolibros</strong>.</span>
+        <span><strong>🔔 Novedades:</strong> Juegos internos (Snake y 2048) sin salir de la app y navegación limpia en TV.</span>
         <span class="badge live">TV / Móvil</span>
       </div>
 
@@ -179,10 +174,29 @@
       </div>
       <div id="streamStatus" class="meta"></div>
 
-      <div id="classicSubtabs" class="subtabs">
-        <button class="subtab active" data-classic="es" type="button">🇦🇷 Clásicos en castellano</button>
-        <button class="subtab" data-classic="intl" type="button">🌍 Otros idiomas / Internacionales</button>
-      </div>
+      <section id="arcadePanel" class="arcade-panel">
+        <div class="bar" style="justify-content:space-between;">
+          <h3 style="margin:0; color:#38bdf8;">🎮 Sala de Juegos Interna (sin salir de Vixi TV)</h3>
+          <div class="bar">
+            <button id="pickSnakeBtn" class="btn btn-primary" type="button">Snake</button>
+            <button id="pick2048Btn" class="btn" type="button">2048</button>
+            <button id="resetGameBtn" class="btn btn-gold" type="button">Reiniciar</button>
+          </div>
+        </div>
+        <div id="gameScore" class="meta">Puntaje: 0</div>
+        <div id="snakeBox">
+          <canvas id="snakeCanvas" width="320" height="240" style="background:#020617; border:1px solid #334155; border-radius:8px; max-width:100%;"></canvas>
+        </div>
+        <div id="board2048Box" style="display:none;">
+          <div id="board2048" class="game-board"></div>
+        </div>
+        <div class="bar">
+          <button id="padUp" class="btn" type="button">▲</button>
+          <button id="padLeft" class="btn" type="button">◀</button>
+          <button id="padDown" class="btn" type="button">▼</button>
+          <button id="padRight" class="btn" type="button">▶</button>
+        </div>
+      </section>
 
       <section id="adPanel" class="ad-panel">
         <h3 style="margin:0; color:#fbbf24;">📢 Canal de Publicidad Vixi TV — Oferta 30 días</h3>
@@ -313,64 +327,20 @@
       cams: { urls: ["https://iptv-org.github.io/iptv/categories/travel.m3u", "https://iptv-org.github.io/iptv/categories/outdoor.m3u"], tag: "CAM" }
     };
 
-    // Canal 10 web eliminado de la lista principal para evitar que saque del reproductor en TV
     const AR_CHANNELS = [
       { name: "+Perfil (TDA / HLS)", country: "AR-CABA", url: "https://unlimited1-us.dps.live/perfiltv/perfiltv.smil/perfiltv/livestream2/chunks.m3u8" },
       { name: "El Ocho / Canal 8 Tucumán (YouTube)", country: "AR-TUC", url: "https://www.youtube.com/c/Canal8tucuman/streams", ext: true },
       { name: "TV Pública Argentina (Web)", country: "AR-BA", url: "https://www.tvpublica.com.ar/", ext: true }
     ];
 
-    const MANGA_SOURCES = [
-      { name: "Manga — MangaDex", country: "MANGA", url: "https://mangadex.org", ext: true },
-      { name: "Manga — WEBTOON", country: "MANGA", url: "https://www.webtoons.com", ext: true },
-      { name: "Manga — ComicK", country: "MANGA", url: "https://comick.io", ext: true },
-      { name: "Manga — MANGA Plus (Shueisha)", country: "MANGA", url: "https://mangaplus.shueisha.co.jp", ext: true }
-    ];
-
-    const CLASSICS_ES = [
-      { name: "El Chavo del 8 (Búsqueda)", country: "ES-CLÁS", url: "https://www.youtube.com/results?search_query=El+Chavo+del+8+capitulos+completos", ext: true },
-      { name: "Cantinflas (Búsqueda)", country: "ES-CLÁS", url: "https://www.youtube.com/results?search_query=Cantinflas+peliculas+completas", ext: true },
-      { name: "El Auto Fantástico (Español)", country: "ES-CLÁS", url: "https://www.youtube.com/results?search_query=El+Auto+Fantastico+espanol+latino", ext: true },
-      { name: "Brigada A (Español)", country: "ES-CLÁS", url: "https://www.youtube.com/results?search_query=Brigada+A+espanol+latino", ext: true },
-      { name: "El Llanero Solitario (Español)", country: "ES-CLÁS", url: "https://www.youtube.com/results?search_query=El+Llanero+Solitario+espanol", ext: true },
-      { name: "Robotech (Español)", country: "ES-CLÁS", url: "https://www.youtube.com/results?search_query=Robotech+espanol+latino", ext: true },
-      { name: "Dr. House (Español)", country: "ES-CLÁS", url: "https://www.youtube.com/results?search_query=Dr+House+espanol+latino", ext: true },
-      { name: "Grandes Valores del Tango", country: "AR-CLÁS", url: "https://www.youtube.com/results?search_query=Grandes+Valores+del+Tango", ext: true },
-      { name: "Finalísima (Archivo)", country: "AR-CLÁS", url: "https://www.youtube.com/results?search_query=Finalisima+programa+argentino", ext: true },
-      { name: "Jugate Conmigo (Archivo)", country: "AR-CLÁS", url: "https://www.youtube.com/results?search_query=Jugate+Conmigo+programa+completo", ext: true }
-    ];
-
-    const CLASSICS_INTL = [
-      { name: "Internet Archive — Classic TV", country: "INT-CLÁS", url: "https://archive.org/details/classic_tv", ext: true },
-      { name: "Bonanza (Original / EN)", country: "INT-CLÁS", url: "https://www.youtube.com/results?search_query=Bonanza+full+episodes", ext: true },
-      { name: "Little House on the Prairie (EN)", country: "INT-CLÁS", url: "https://www.youtube.com/results?search_query=Little+House+on+the+Prairie+full+episodes", ext: true },
-      { name: "Knight Rider (EN)", country: "INT-CLÁS", url: "https://www.youtube.com/results?search_query=Knight+Rider+classic+episodes", ext: true },
-      { name: "Tarzan Classic Series (EN)", country: "INT-CLÁS", url: "https://www.youtube.com/results?search_query=Tarzan+classic+TV+series", ext: true }
-    ];
-
-    const GAMES_LIST = [
-      { name: "ClassicReload (Retro Arcade/PC)", country: "JUEGOS", url: "https://classicreload.com/", ext: true },
-      { name: "Internet Archive — Arcade", country: "JUEGOS", url: "https://archive.org/details/internetarcade", ext: true },
-      { name: "Lichess (Ajedrez gratis)", country: "JUEGOS", url: "https://lichess.org/", ext: true },
-      { name: "2048 Clásico", country: "JUEGOS", url: "https://play2048.co/", ext: true }
-    ];
-
-    const AUDIOBOOKS_LIST = [
-      { name: "LibriVox — Audiolibros en Español", country: "AUDIO-ES", url: "https://librivox.org/search?primary_key=2&search_category=language&search_page=1&search_form=get_results", ext: true },
-      { name: "Internet Archive — Audiolibros", country: "AUDIO", url: "https://archive.org/details/audio_bookspoetry", ext: true },
-      { name: "YouTube — Audiolibros en Castellano", country: "AUDIO-ES", url: "https://www.youtube.com/results?search_query=audiolibros+completos+en+espanol", ext: true },
-      { name: "Radioteatro Argentino (Archivo)", country: "AR-AUDIO", url: "https://www.youtube.com/results?search_query=radioteatro+argentino+completo", ext: true }
-    ];
-
     let lang = localStorage.getItem("vixi_lang") || "es";
-    let cat = "argentina", classicLang = "es", list = [], idx = -1, currentItem = null, hls = null;
+    let cat = "argentina", list = [], idx = -1, currentItem = null, hls = null;
 
     const appRoot = document.getElementById("appRoot");
     const videoWrap = document.getElementById("videoWrap");
     const video = document.getElementById("video"), audio = document.getElementById("audio"), grid = document.getElementById("grid");
     const q = document.getElementById("q"), country = document.getElementById("country");
-    const lockOverlay = document.getElementById("lockOverlay"), adPanel = document.getElementById("adPanel");
-    const classicSubtabs = document.getElementById("classicSubtabs");
+    const lockOverlay = document.getElementById("lockOverlay"), adPanel = document.getElementById("adPanel"), arcadePanel = document.getElementById("arcadePanel");
     const streamStatus = document.getElementById("streamStatus"), formatBadge = document.getElementById("formatBadge");
     const reqRegModal = document.getElementById("reqRegModal");
 
@@ -435,9 +405,7 @@
       });
     }
 
-    function getFavs() {
-      try { return JSON.parse(localStorage.getItem("vixi_favs") || "[]"); } catch { return []; }
-    }
+    function getFavs() { try { return JSON.parse(localStorage.getItem("vixi_favs") || "[]"); } catch { return []; } }
     function isFav(item) {
       const key = (item.url || item.name).toLowerCase().trim();
       return getFavs().some(f => (f.url || f.name).toLowerCase().trim() === key);
@@ -448,14 +416,11 @@
       const exists = favs.some(f => (f.url || f.name).toLowerCase().trim() === key);
       const next = exists ? favs.filter(f => (f.url || f.name).toLowerCase().trim() !== key) : [item, ...favs];
       localStorage.setItem("vixi_favs", JSON.stringify(next));
-      if (cat === "favorites") { list = next; }
+      if (cat === "favorites") list = next;
       render();
     }
 
-    function saveLastChannel(item) {
-      try { localStorage.setItem("vixi_last", JSON.stringify(item)); } catch {}
-      updateResumeBtn();
-    }
+    function saveLastChannel(item) { try { localStorage.setItem("vixi_last", JSON.stringify(item)); } catch {} updateResumeBtn(); }
     function updateResumeBtn() {
       const btn = document.getElementById("resumeBtn");
       try {
@@ -475,22 +440,11 @@
       } catch { return []; }
     }
 
-    function getMember() {
-      try { return JSON.parse(localStorage.getItem("vixi_member") || "null"); } catch { return null; }
-    }
-
-    function isRegistered() {
-      const m = getMember();
-      return Boolean(m && normDoc(m.doc));
-    }
+    function getMember() { try { return JSON.parse(localStorage.getItem("vixi_member") || "null"); } catch { return null; } }
+    function isRegistered() { const m = getMember(); return Boolean(m && normDoc(m.doc)); }
 
     function enforceRegistrationGate() {
-      if (!isRegistered()) {
-        reqRegModal.classList.add("open");
-        video.pause();
-        audio.pause();
-        return false;
-      }
+      if (!isRegistered()) { reqRegModal.classList.add("open"); video.pause(); audio.pause(); return false; }
       reqRegModal.classList.remove("open");
       return true;
     }
@@ -512,10 +466,7 @@
       if (locked) { video.pause(); audio.pause(); }
       const m = getMember();
       const box = document.getElementById("memberStatus");
-      if (!m) {
-        box.textContent = `Registrá tus datos para iniciar tus ${TRIAL_DAYS} días de prueba (1 por documento).`;
-        return;
-      }
+      if (!m) { box.textContent = `Registrá tus datos para iniciar tus ${TRIAL_DAYS} días de prueba (1 por documento).`; return; }
       const rec = readLedger()[normDoc(m.doc)] || {};
       const exp = rec.validUntil ?? m.validUntil;
       const estado = rec.exception ? "EXCEPCIÓN" : (locked ? "BLOQUEADA / VENCIDA" : "ACTIVA");
@@ -524,51 +475,29 @@
 
     async function registerAndStartTrial(name, last, mCountry, doc, msgEl) {
       const key = normDoc(doc);
-      if (!name || !last || !key) {
-        if (msgEl) msgEl.textContent = "Completá Nombre, Apellido y DNI/ID válido.";
-        return false;
-      }
+      if (!name || !last || !key) { if (msgEl) msgEl.textContent = "Completá Nombre, Apellido y DNI/ID válido."; return false; }
       const remote = await cloudFetchMember(key);
       const ledger = readLedger();
       const localRec = ledger[key];
-
       const rec = remote ? {
-        doc: remote.doc_raw || doc,
-        name, last, country: remote.country || mCountry,
-        trialUsed: true,
-        validUntil: new Date(remote.valid_until).getTime(),
-        blocked: !!remote.blocked,
-        exception: !!remote.exception_access
+        doc: remote.doc_raw || doc, name, last, country: remote.country || mCountry,
+        trialUsed: true, validUntil: new Date(remote.valid_until).getTime(),
+        blocked: !!remote.blocked, exception: !!remote.exception_access
       } : localRec;
-
       if (rec) {
-        ledger[key] = rec;
-        writeLedger(ledger);
+        ledger[key] = rec; writeLedger(ledger);
         const activeNow = rec.exception || (!rec.blocked && Date.now() <= Number(rec.validUntil || 0));
         localStorage.setItem("vixi_member", JSON.stringify({ name, last, country: mCountry, doc: rec.doc || doc, validUntil: rec.validUntil, blocked: !activeNow }));
-        if (!activeNow) {
-          if (msgEl) msgEl.textContent = `El documento ${doc} ya utilizó su prueba de ${TRIAL_DAYS} días y requiere pago ($5.000 ARS).`;
-          updateLockUI();
-          return false;
-        }
-        updateLockUI();
-        return true;
+        if (!activeNow) { if (msgEl) msgEl.textContent = `El documento ${doc} ya utilizó su prueba de ${TRIAL_DAYS} días y requiere pago ($5.000 ARS).`; updateLockUI(); return false; }
+        updateLockUI(); return true;
       }
-
       const validUntil = Date.now() + TRIAL_DAYS * DAY;
       const fresh = { doc, name, last, country: mCountry, trialUsed: true, validUntil, blocked: false, exception: false };
-      ledger[key] = fresh;
-      writeLedger(ledger);
+      ledger[key] = fresh; writeLedger(ledger);
       localStorage.setItem("vixi_member", JSON.stringify({ name, last, country: mCountry, doc, validUntil, blocked: false }));
-
-      await cloudUpsertMember({
-        doc_key: key, doc_raw: doc, full_name: `${name} ${last}`.trim(),
-        country: mCountry, trial_used: true, valid_until: new Date(validUntil).toISOString(),
-        blocked: false, exception_access: false
-      });
+      await cloudUpsertMember({ doc_key: key, doc_raw: doc, full_name: `${name} ${last}`.trim(), country: mCountry, trial_used: true, valid_until: new Date(validUntil).toISOString(), blocked: false, exception_access: false });
       if (msgEl) msgEl.textContent = "";
-      updateLockUI();
-      return true;
+      updateLockUI(); return true;
     }
 
     function parseM3U(txt, fallbackCountry = "INT") {
@@ -602,68 +531,97 @@
       return dedupe(results.flat());
     }
 
-    async function fetchMangaDex() {
-      try {
-        const r = await fetch("https://api.mangadex.org/manga?limit=36&order[followedCount]=desc");
-        if (!r.ok) return [];
-        const j = await r.json();
-        return (j?.data || []).map(m => {
-          const t = m.attributes?.title || {};
-          const name = "Manga — " + (t.en || t["es-la"] || t.es || t.ja || Object.values(t)[0] || "Título");
-          return { name, country: "MANGA", url: `https://mangadex.org/title/${m.id}`, ext: true };
-        });
-      } catch { return []; }
+    // Juegos internos (sin enlaces externos)
+    let activeGame = "snake", snakeTimer = null, snake = [], food = { x: 8, y: 6 }, dir = { x: 1, y: 0 }, snakeScore = 0;
+    let grid2048 = Array(16).fill(0), score2048 = 0;
+    const snakeCanvas = document.getElementById("snakeCanvas"), sctx = snakeCanvas.getContext("2d");
+
+    function initSnake() {
+      snake = [{ x: 6, y: 6 }, { x: 5, y: 6 }, { x: 4, y: 6 }];
+      dir = { x: 1, y: 0 }; snakeScore = 0;
+      food = { x: 11, y: 6 };
+      document.getElementById("gameScore").textContent = "Snake — Puntaje: 0";
+      clearInterval(snakeTimer);
+      snakeTimer = setInterval(stepSnake, 160);
+    }
+    function stepSnake() {
+      if (cat !== "games" || activeGame !== "snake") return;
+      const head = { x: (snake[0].x + dir.x + 20) % 20, y: (snake[0].y + dir.y + 15) % 15 };
+      if (snake.some(p => p.x === head.x && p.y === head.y)) { initSnake(); return; }
+      snake.unshift(head);
+      if (head.x === food.x && head.y === food.y) {
+        snakeScore += 10;
+        document.getElementById("gameScore").textContent = `Snake — Puntaje: ${snakeScore}`;
+        food = { x: Math.floor(Math.random() * 20), y: Math.floor(Math.random() * 15) };
+      } else snake.pop();
+      sctx.fillStyle = "#020617"; sctx.fillRect(0, 0, 320, 240);
+      sctx.fillStyle = "#f59e0b"; sctx.fillRect(food.x * 16, food.y * 16, 14, 14);
+      sctx.fillStyle = "#38bdf8"; snake.forEach(p => sctx.fillRect(p.x * 16, p.y * 16, 14, 14));
+    }
+    function init2048() {
+      clearInterval(snakeTimer);
+      grid2048 = Array(16).fill(0); score2048 = 0;
+      spawn2048(); spawn2048(); render2048();
+    }
+    function spawn2048() {
+      const empty = grid2048.map((v, i) => v === 0 ? i : -1).filter(i => i >= 0);
+      if (empty.length) grid2048[empty[Math.floor(Math.random() * empty.length)]] = Math.random() < 0.9 ? 2 : 4;
+    }
+    function move2048(d) {
+      let moved = false;
+      const rows = d === "left" || d === "right" ? [0,1,2,3] : [0,1,2,3];
+      for (let k = 0; k < 4; k++) {
+        const idxList = [0,1,2,3].map(n => (d === "left" || d === "right") ? k * 4 + n : n * 4 + k);
+        if (d === "right" || d === "down") idxList.reverse();
+        const line = idxList.map(i => grid2048[i]).filter(Boolean);
+        const merged = [];
+        for (let i = 0; i < line.length; i++) {
+          if (line[i] === line[i + 1]) { merged.push(line[i] * 2); score2048 += line[i] * 2; i++; }
+          else merged.push(line[i]);
+        }
+        while (merged.length < 4) merged.push(0);
+        idxList.forEach((pos, i) => { if (grid2048[pos] !== merged[i]) moved = true; grid2048[pos] = merged[i]; });
+      }
+      if (moved) { spawn2048(); render2048(); }
+    }
+    function render2048() {
+      const el = document.getElementById("board2048");
+      el.innerHTML = grid2048.map(v => `<div class="tile" style="background:${v ? "#0369a1" : "#1e293b"}">${v || ""}</div>`).join("");
+      document.getElementById("gameScore").textContent = `2048 — Puntaje: ${score2048}`;
     }
 
     async function load(next) {
       cat = next; idx = -1;
       document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.cat === cat));
       adPanel.classList.toggle("show", cat === "ads");
-      classicSubtabs.classList.toggle("show", cat === "classics");
+      arcadePanel.classList.toggle("show", cat === "games");
+      clearInterval(snakeTimer);
       grid.innerHTML = "<div class='meta'>Cargando...</div>";
 
+      if (cat === "games") {
+        list = [];
+        render();
+        if (activeGame === "snake") initSnake(); else render2048();
+        return;
+      }
       if (cat === "ads") list = getAds();
       else if (cat === "favorites") list = getFavs();
       else if (cat === "argentina") list = dedupe([...AR_CHANNELS, ...(await fetchCountryList(["ar"]))]);
       else if (M3U_COUNTRIES[cat]) list = await fetchCountryList(M3U_COUNTRIES[cat]);
       else if (M3U_CATEGORIES[cat]) list = await fetchCategoryList(M3U_CATEGORIES[cat]);
-      else if (cat === "classics") list = classicLang === "es" ? CLASSICS_ES : CLASSICS_INTL;
-      else if (cat === "games") list = GAMES_LIST;
-      else if (cat === "audiobooks") list = AUDIOBOOKS_LIST;
       else if (cat === "radio") {
         const r = await fetch("https://de1.api.radio-browser.info/json/stations/topvote/300").catch(() => null);
         const d = r && r.ok ? await r.json() : [];
         list = dedupe(d.filter(s => s.url_resolved).map(s => ({ name: s.name, country: s.countrycode || "RAD", url: s.url_resolved, audio: true })));
       } else if (cat === "movies") {
-        const [r1, r2] = await Promise.all([
-          fetch("https://iptv-org.github.io/iptv/categories/movies.m3u").catch(() => null),
-          fetch("https://iptv-org.github.io/iptv/categories/series.m3u").catch(() => null)
-        ]);
-        list = dedupe([
-          ...(r1 && r1.ok ? parseM3U(await r1.text(), "MOV") : []),
-          ...(r2 && r2.ok ? parseM3U(await r2.text(), "SER") : [])
-        ]);
+        const [r1, r2] = await Promise.all([fetch("https://iptv-org.github.io/iptv/categories/movies.m3u").catch(() => null), fetch("https://iptv-org.github.io/iptv/categories/series.m3u").catch(() => null)]);
+        list = dedupe([...(r1 && r1.ok ? parseM3U(await r1.text(), "MOV") : []), ...(r2 && r2.ok ? parseM3U(await r2.text(), "SER") : [])]);
       } else if (cat === "telenovelas") {
-        const [r1, r2] = await Promise.all([
-          fetch("https://iptv-org.github.io/iptv/categories/series.m3u").catch(() => null),
-          fetch("https://iptv-org.github.io/iptv/countries/mx.m3u").catch(() => null)
-        ]);
-        list = dedupe([
-          ...(r1 && r1.ok ? parseM3U(await r1.text(), "NOV") : []),
-          ...(r2 && r2.ok ? parseM3U(await r2.text(), "MX") : [])
-        ].filter(x => /novela|telenovela|drama|serie|tv|canal/i.test(x.name)));
+        const [r1, r2] = await Promise.all([fetch("https://iptv-org.github.io/iptv/categories/series.m3u").catch(() => null), fetch("https://iptv-org.github.io/iptv/countries/mx.m3u").catch(() => null)]);
+        list = dedupe([...(r1 && r1.ok ? parseM3U(await r1.text(), "NOV") : []), ...(r2 && r2.ok ? parseM3U(await r2.text(), "MX") : [])].filter(x => /novela|telenovela|drama|serie|tv|canal/i.test(x.name)));
       } else if (cat === "cartoons") {
-        const [r1, r2, md] = await Promise.all([
-          fetch("https://iptv-org.github.io/iptv/categories/kids.m3u").catch(() => null),
-          fetch("https://iptv-org.github.io/iptv/categories/animation.m3u").catch(() => null),
-          fetchMangaDex()
-        ]);
-        list = dedupe([
-          ...(r1 && r1.ok ? parseM3U(await r1.text(), "KIDS") : []),
-          ...(r2 && r2.ok ? parseM3U(await r2.text(), "ANIME") : []),
-          ...MANGA_SOURCES,
-          ...md
-        ]);
+        const [r1, r2] = await Promise.all([fetch("https://iptv-org.github.io/iptv/categories/kids.m3u").catch(() => null), fetch("https://iptv-org.github.io/iptv/categories/animation.m3u").catch(() => null)]);
+        list = dedupe([...(r1 && r1.ok ? parseM3U(await r1.text(), "KIDS") : []), ...(r2 && r2.ok ? parseM3U(await r2.text(), "ANIME") : [])]);
       } else if (cat === "sports") {
         const r = await fetch("https://iptv-org.github.io/iptv/categories/sports.m3u").catch(() => null);
         list = r && r.ok ? dedupe(parseM3U(await r.text(), "DEP")) : [];
@@ -679,16 +637,12 @@
       return list.filter(x => (!s || x.name.toLowerCase().includes(s) || (x.country || "").toLowerCase().includes(s)) && (!c || (x.country || "").toUpperCase() === c));
     }
 
-    // Navegación Anterior/Siguiente saltando enlaces externos (ext: true) para no trabar Android TV
-    function stepInternal(dir) {
+    function stepInternal(dirStep) {
       const items = filtered();
       if (!items.length) return;
       for (let step = 1; step <= items.length; step++) {
-        const n = (idx + dir * step + items.length) % items.length;
-        if (!items[n].ext) {
-          play(items[n], n);
-          return;
-        }
+        const n = (idx + dirStep * step + items.length) % items.length;
+        if (!items[n].ext) { play(items[n], n); return; }
       }
       streamStatus.textContent = "Esta sección solo tiene enlaces externos.";
     }
@@ -698,7 +652,7 @@
       document.getElementById("count").textContent = `${items.length} canales`;
       grid.innerHTML = "";
       if (!items.length) {
-        grid.innerHTML = `<div class="meta">${cat === "ads" ? "Todavía no hay publicidades cargadas." : cat === "favorites" ? "Todavía no guardaste favoritos." : "Sin resultados."}</div>`;
+        grid.innerHTML = `<div class="meta">${cat === "games" ? "Jugá directo arriba con las flechas o botones." : cat === "ads" ? "Todavía no hay publicidades cargadas." : cat === "favorites" ? "Todavía no guardaste favoritos." : "Sin resultados."}</div>`;
         return;
       }
       items.forEach((item, i) => {
@@ -708,17 +662,13 @@
         const fav = isFav(item);
         const daysLeft = item.expires ? Math.max(1, Math.ceil((item.expires - Date.now()) / DAY)) : null;
         const thumb = (cat === "ads" && item.url && !item.url.includes(".m3u8")) ? `<video class="ad-thumb" src="${item.url}" muted preload="metadata"></video>` : "";
-        const extBadge = item.ext ? `<span class="badge ext">WEB</span>` : "";
         d.innerHTML = `
           ${thumb}
           <div class="card-top">
-            <strong>${item.name.replace(/</g,"<")}</strong>
+            <strong>${item.name.replace(/</g,"&lt;")}</strong>
             <button class="fav-btn ${fav ? "on" : ""}" type="button" title="Favorito">${fav ? "★" : "☆"}</button>
           </div>
-          <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
-            <span class="meta">${item.country || "INT"}${daysLeft ? ` · ${daysLeft}d restantes` : ""}</span>
-            ${extBadge}
-          </div>
+          <span class="meta">${item.country || "INT"}${daysLeft ? ` · ${daysLeft}d restantes` : ""}</span>
         `;
         d.querySelector(".fav-btn").onclick = e => { e.stopPropagation(); toggleFav(item); };
         d.onclick = () => play(item, i);
@@ -730,26 +680,19 @@
     function play(item, i) {
       if (!enforceRegistrationGate()) return;
       if (isLocked() && cat !== "ads") { document.getElementById("memberModal").classList.add("open"); return; }
-      idx = i;
-      currentItem = item;
-      saveLastChannel(item);
+      idx = i; currentItem = item; saveLastChannel(item);
       document.getElementById("nowTitle").textContent = item.name;
       if (hls) { hls.destroy(); hls = null; }
-
       if (item.ext) {
         video.pause(); audio.pause();
-        formatBadge.className = "badge ext";
-        formatBadge.textContent = "WEB";
-        streamStatus.textContent = "Enlace externo: se abrió afuera para no trabar la lista.";
+        formatBadge.className = "badge"; formatBadge.textContent = "WEB";
+        streamStatus.textContent = "Canal externo: se abrió afuera para no trabar la lista.";
         window.open(item.url, "_blank", "noopener");
-        render();
-        return;
+        render(); return;
       }
-
       streamStatus.textContent = "Conectando señal...";
       if (item.audio || cat === "radio") {
-        formatBadge.className = "badge live";
-        formatBadge.textContent = "AUDIO";
+        formatBadge.className = "badge live"; formatBadge.textContent = "AUDIO";
         video.style.display = "none"; video.pause();
         audio.style.display = "block"; audio.src = item.url;
         audio.play().then(() => { streamStatus.textContent = "Reproduciendo audio."; }).catch(() => { streamStatus.textContent = "Señal de radio no disponible o bloqueada."; });
@@ -757,19 +700,11 @@
         audio.style.display = "none"; audio.pause();
         video.style.display = "block";
         const isHls = item.url.includes(".m3u8");
-        formatBadge.className = "badge live";
-        formatBadge.textContent = isHls ? "HLS" : "VIDEO";
+        formatBadge.className = "badge live"; formatBadge.textContent = isHls ? "HLS" : "VIDEO";
         if (isHls && window.Hls && Hls.isSupported()) {
-          hls = new Hls();
-          hls.loadSource(item.url);
-          hls.attachMedia(video);
-          hls.on(Hls.Events.MANIFEST_PARSED, () => {
-            video.play().catch(() => {});
-            streamStatus.textContent = "Reproduciendo transmisión.";
-          });
-          hls.on(Hls.Events.ERROR, (_, data) => {
-            if (data.fatal) streamStatus.textContent = "Canal caído o bloqueado por origen. Probá Reintentar o Siguiente.";
-          });
+          hls = new Hls(); hls.loadSource(item.url); hls.attachMedia(video);
+          hls.on(Hls.Events.MANIFEST_PARSED, () => { video.play().catch(() => {}); streamStatus.textContent = "Reproduciendo transmisión."; });
+          hls.on(Hls.Events.ERROR, (_, data) => { if (data.fatal) streamStatus.textContent = "Canal caído o bloqueado por origen. Probá Reintentar o Siguiente."; });
         } else {
           video.src = item.url;
           video.play().then(() => { streamStatus.textContent = "Reproduciendo transmisión."; }).catch(() => { streamStatus.textContent = "Canal caído o no compatible en este navegador."; });
@@ -786,14 +721,7 @@
       const body = document.getElementById("msgBody").value.trim();
       const channel = currentItem?.name || "Ninguno";
       const subject = `[Vixi TV - ${area}] ${name}`;
-      const text = [
-        `Área: ${area}`,
-        `Nombre/Marca: ${name}`,
-        `Contacto: ${reply}`,
-        `Código anunciante: ${code}`,
-        `Canal actual: ${channel}`,
-        `Mensaje:\n${body}`
-      ].join("\n");
+      const text = [`Área: ${area}`, `Nombre/Marca: ${name}`, `Contacto: ${reply}`, `Código anunciante: ${code}`, `Canal actual: ${channel}`, `Mensaje:\n${body}`].join("\n");
       return { area, name, reply, code, channel, body, subject, text };
     }
 
@@ -801,15 +729,7 @@
       const payload = buildSupportPayload();
       const status = document.getElementById("msgStatus");
       if (!payload.body) { status.textContent = "Escribí tu mensaje antes de enviar."; return; }
-      try {
-        const logs = JSON.parse(localStorage.getItem("vixi_msg_drafts") || "[]");
-        logs.unshift({ date: new Date().toISOString(), subject: payload.subject, text: payload.text });
-        localStorage.setItem("vixi_msg_drafts", JSON.stringify(logs.slice(0, 20)));
-      } catch {}
-      await cloudInsertMessage({
-        area: payload.area, sender_name: payload.name, contact: payload.reply,
-        advertiser_code: payload.code, channel_name: payload.channel, body: payload.body
-      });
+      await cloudInsertMessage({ area: payload.area, sender_name: payload.name, contact: payload.reply, advertiser_code: payload.code, channel_name: payload.channel, body: payload.body });
       window.location.href = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(payload.subject)}&body=${encodeURIComponent(payload.text)}`;
       status.textContent = `Abriendo correo hacia ${SUPPORT_EMAIL} (respuesta sujeta a demora).`;
     };
@@ -818,31 +738,30 @@
       const payload = buildSupportPayload();
       const status = document.getElementById("msgStatus");
       if (!payload.body) { status.textContent = "Escribí un mensaje para copiar."; return; }
-      const full = `Para: ${SUPPORT_EMAIL}\nAsunto: ${payload.subject}\n\n${payload.text}`;
-      try {
-        await navigator.clipboard.writeText(full);
-        status.textContent = `Copiado. Pegalo en tu correo a ${SUPPORT_EMAIL}.`;
-      } catch {
-        status.textContent = `Enviá tu consulta a ${SUPPORT_EMAIL}.`;
-      }
+      try { await navigator.clipboard.writeText(`Para: ${SUPPORT_EMAIL}\nAsunto: ${payload.subject}\n\n${payload.text}`); status.textContent = `Copiado. Pegalo en tu correo a ${SUPPORT_EMAIL}.`; }
+      catch { status.textContent = `Enviá tu consulta a ${SUPPORT_EMAIL}.`; }
     };
 
     document.querySelectorAll(".tab").forEach(b => b.onclick = () => load(b.dataset.cat));
-    document.querySelectorAll(".subtab").forEach(b => b.onclick = () => {
-      classicLang = b.dataset.classic;
-      document.querySelectorAll(".subtab").forEach(x => x.classList.toggle("active", x === b));
-      load("classics");
-    });
+    document.getElementById("pickSnakeBtn").onclick = () => { activeGame = "snake"; document.getElementById("snakeBox").style.display = "block"; document.getElementById("board2048Box").style.display = "none"; initSnake(); };
+    document.getElementById("pick2048Btn").onclick = () => { activeGame = "2048"; document.getElementById("snakeBox").style.display = "none"; document.getElementById("board2048Box").style.display = "block"; init2048(); };
+    document.getElementById("resetGameBtn").onclick = () => activeGame === "snake" ? initSnake() : init2048();
+
+    const applyPad = (x, y, d2048) => {
+      if (activeGame === "snake" && !(dir.x === -x && dir.y === -y)) dir = { x, y };
+      if (activeGame === "2048") move2048(d2048);
+    };
+    document.getElementById("padUp").onclick = () => applyPad(0, -1, "up");
+    document.getElementById("padDown").onclick = () => applyPad(0, 1, "down");
+    document.getElementById("padLeft").onclick = () => applyPad(-1, 0, "left");
+    document.getElementById("padRight").onclick = () => applyPad(1, 0, "right");
 
     document.getElementById("prevBtn").onclick = () => stepInternal(-1);
     document.getElementById("nextBtn").onclick = () => stepInternal(1);
     document.getElementById("retryBtn").onclick = () => { if (currentItem) play(currentItem, idx); };
     document.getElementById("fullscreenBtn").onclick = () => {
-      if (document.fullscreenElement) {
-        document.exitFullscreen?.();
-      } else {
-        (videoWrap.requestFullscreen || videoWrap.webkitRequestFullscreen || video.requestFullscreen)?.call(videoWrap);
-      }
+      if (document.fullscreenElement) document.exitFullscreen?.();
+      else (videoWrap.requestFullscreen || videoWrap.webkitRequestFullscreen || video.requestFullscreen)?.call(videoWrap);
     };
     document.getElementById("theaterBtn").onclick = () => {
       const on = appRoot.classList.toggle("theater");
@@ -850,14 +769,18 @@
     };
     document.addEventListener("keydown", e => {
       if (["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement?.tagName)) return;
+      if (cat === "games") {
+        if (e.key === "ArrowUp") applyPad(0, -1, "up");
+        if (e.key === "ArrowDown") applyPad(0, 1, "down");
+        if (e.key === "ArrowLeft") applyPad(-1, 0, "left");
+        if (e.key === "ArrowRight") applyPad(1, 0, "right");
+        return;
+      }
       if (e.key === "ArrowLeft") document.getElementById("prevBtn").click();
       if (e.key === "ArrowRight") document.getElementById("nextBtn").click();
       if (e.key === "Escape") {
         if (document.fullscreenElement) document.exitFullscreen?.();
-        if (appRoot.classList.contains("theater")) {
-          appRoot.classList.remove("theater");
-          document.getElementById("theaterBtn").textContent = "Modo cine";
-        }
+        if (appRoot.classList.contains("theater")) { appRoot.classList.remove("theater"); document.getElementById("theaterBtn").textContent = "Modo cine"; }
       }
       if (e.key.toLowerCase() === "m") { video.muted = !video.muted; audio.muted = video.muted; }
     });
@@ -870,8 +793,7 @@
       const code = document.getElementById("adCode").value.trim();
       const msg = document.getElementById("adMsg");
       if (!name || !url || !code) { msg.textContent = "Completá marca, URL del video y código."; return; }
-      const ads = getAds();
-      ads.unshift({ name, country: "PUBLICIDAD", url, expires: Date.now() + 30 * DAY });
+      const ads = getAds(); ads.unshift({ name, country: "PUBLICIDAD", url, expires: Date.now() + 30 * DAY });
       localStorage.setItem("vixi_ads", JSON.stringify(ads));
       msg.textContent = "Publicidad publicada por 30 días.";
       if (cat === "ads") { list = ads; render(); }
@@ -888,54 +810,31 @@
     document.getElementById("closeApkModal").onclick = () => apkModal.classList.remove("open");
 
     document.getElementById("rSubmit").onclick = async () => {
-      const name = document.getElementById("rName").value.trim();
-      const last = document.getElementById("rLast").value.trim();
-      const mCountry = document.getElementById("rCountry").value.trim() || "AR";
-      const doc = document.getElementById("rDoc").value.trim();
-      const msgEl = document.getElementById("rMsg");
-      const ok = await registerAndStartTrial(name, last, mCountry, doc, msgEl);
-      if (ok && !isLocked()) {
-        reqRegModal.classList.remove("open");
-        if (currentItem) play(currentItem, idx);
-      }
+      const ok = await registerAndStartTrial(document.getElementById("rName").value.trim(), document.getElementById("rLast").value.trim(), document.getElementById("rCountry").value.trim() || "AR", document.getElementById("rDoc").value.trim(), document.getElementById("rMsg"));
+      if (ok && !isLocked()) { reqRegModal.classList.remove("open"); if (currentItem) play(currentItem, idx); }
     };
 
     document.getElementById("saveMember").onclick = async () => {
-      const name = document.getElementById("mName").value.trim();
-      const last = document.getElementById("mLast").value.trim();
-      const mCountry = document.getElementById("mCountry").value.trim() || "AR";
       const doc = document.getElementById("mDoc").value.trim();
-      const box = document.getElementById("memberStatus");
-      const ok = await registerAndStartTrial(name, last, mCountry, doc, null);
-      if (!ok && normDoc(doc)) {
-        box.textContent = `El documento ${doc} ya utilizó su prueba de ${TRIAL_DAYS} días y requiere pago ($5.000 ARS).`;
-        lockOverlay.classList.add("show");
-        video.pause(); audio.pause();
-      }
+      const ok = await registerAndStartTrial(document.getElementById("mName").value.trim(), document.getElementById("mLast").value.trim(), document.getElementById("mCountry").value.trim() || "AR", doc, null);
+      if (!ok && normDoc(doc)) { document.getElementById("memberStatus").textContent = `El documento ${doc} ya utilizó su prueba de ${TRIAL_DAYS} días y requiere pago ($5.000 ARS).`; lockOverlay.classList.add("show"); video.pause(); audio.pause(); }
     };
 
     document.getElementById("markPaid").onclick = async () => {
       const m = getMember() || { name: "Usuario", last: "", country: "AR", doc: "" };
-      const key = normDoc(m.doc);
-      const validUntil = Date.now() + 30 * DAY;
+      const key = normDoc(m.doc); const validUntil = Date.now() + 30 * DAY;
       if (key) {
         const ledger = readLedger();
         ledger[key] = { ...(ledger[key] || {}), doc: m.doc, name: m.name, last: m.last, trialUsed: true, validUntil, blocked: false, exception: false };
         writeLedger(ledger);
-        await cloudUpsertMember({
-          doc_key: key, doc_raw: m.doc, full_name: `${m.name} ${m.last}`.trim(),
-          country: m.country || "AR", trial_used: true, valid_until: new Date(validUntil).toISOString(),
-          blocked: false, exception_access: false
-        });
+        await cloudUpsertMember({ doc_key: key, doc_raw: m.doc, full_name: `${m.name} ${m.last}`.trim(), country: m.country || "AR", trial_used: true, valid_until: new Date(validUntil).toISOString(), blocked: false, exception_access: false });
       }
       localStorage.setItem("vixi_member", JSON.stringify({ ...m, validUntil, blocked: false }));
       updateLockUI();
     };
 
     document.getElementById("langSelect").value = lang;
-    updateLockUI();
-    updateResumeBtn();
-    load("argentina");
+    updateLockUI(); updateResumeBtn(); load("argentina");
   </script>
 </body>
 </html>
