@@ -85,6 +85,7 @@
       <button class="tab active" data-tab="users">Usuarios y Documentos</button>
       <button class="tab" data-tab="ads">Publicidad y Códigos</button>
       <button class="tab" data-tab="msgs">Mensajes</button>
+      <button class="tab" data-tab="catalog">Catálogo / Subidas</button>
     </nav>
 
     <section class="panel show" id="tab-users">
@@ -143,12 +144,39 @@
       </div>
       <div id="msgsList"></div>
     </section>
+
+    <section class="panel" id="tab-catalog">
+      <div class="card">
+        <strong>Subir película (MP4) o música (MP3) a Vixi TV</strong>
+        <div class="bar">
+          <input id="catTitle" type="text" placeholder="Título (si dejás vacío, usa el nombre del archivo)" />
+          <select id="catType">
+            <option value="movie">Película (MP4)</option>
+            <option value="audio">Música (MP3)</option>
+          </select>
+          <select id="catFolder">
+            <option value="Acción">Acción</option>
+            <option value="Romance">Romance</option>
+            <option value="Terror">Terror</option>
+            <option value="Brasileros">Brasileros</option>
+            <option value="Cumbias">Cumbias</option>
+            <option value="Cuarteto">Cuarteto</option>
+            <option value="Guachaca">Guachaca</option>
+          </select>
+          <label class="btn btn-primary" style="margin:0;">📁 Elegir archivo(s) <input id="catFiles" type="file" accept="video/mp4,audio/*" multiple style="display:none;" /></label>
+          <button id="catUploadBtn" class="btn btn-ok" type="button">Subir a Supabase</button>
+        </div>
+        <div id="catStatus" class="meta">Listo para subir.</div>
+      </div>
+      <div id="catalogList"></div>
+    </section>
   </div>
 
   <script>
     const ADMIN_DOC = "25003638";
     const AUTH_KEY = "vixi_admin_auth_v1";
     const LEDGER_KEY = "vixi_doc_ledger";
+    const CATALOG_KEY = "vixi_catalog_cache";
     const DAY = 24 * 60 * 60 * 1000;
     const SUPABASE_URL = "https://optlexpimacnbutxjyvc.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9wdGxleHBpbWFjbmJ1dHhqeXZjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgxNTQyNDQsImV4cCI6MjExMzczMDI0NH0.4UVE7LkHtwHN-766mHM6EZk7xz3iEEuSQi6TVEtIEto";
@@ -277,6 +305,12 @@
       }, true);
     }
 
+    async function cloudLoadCatalog() {
+      const rows = await sbFetch("catalogo?select=*&order=created_at.desc");
+      if (!Array.isArray(rows)) return;
+      writeJson(CATALOG_KEY, rows);
+    }
+
     function markUpdatedTime() {
       const el = document.getElementById("lastUpdated");
       if (el) el.textContent = `● Actualizado ${new Date().toLocaleTimeString()}`;
@@ -286,7 +320,7 @@
       const btn = document.getElementById("refreshBtn");
       if (btn) { btn.disabled = true; btn.textContent = "Actualizando..."; }
       try {
-        await Promise.all([cloudLoadMembers(), cloudLoadAds(), cloudLoadMessages()]);
+        await Promise.all([cloudLoadMembers(), cloudLoadAds(), cloudLoadMessages(), cloudLoadCatalog()]);
         runAutoLock(false);
         markUpdatedTime();
         if (showAlert) alert("Sincronización con Supabase completada.");
@@ -373,6 +407,7 @@
       const users = getLedgerUsers();
       const ads = readJson("vixi_ads", []);
       const msgs = readJson("vixi_msg_drafts", []);
+      const cat = readJson(CATALOG_KEY, []);
       const now = Date.now();
       const blocked = users.filter(u => !u.exception && (u.blocked || (Number(u.validUntil || 0) > 0 && now > Number(u.validUntil || 0)))).length;
       const exc = users.filter(u => u.exception).length;
@@ -383,6 +418,7 @@
         <div class="kpi"><div class="lbl">Bloqueados</div><div class="val">${blocked}</div></div>
         <div class="kpi"><div class="lbl">Anuncios</div><div class="val">${ads.length}</div></div>
         <div class="kpi"><div class="lbl">Mensajes</div><div class="val">${msgs.length}</div></div>
+        <div class="kpi"><div class="lbl">Catálogo</div><div class="val">${cat.length}</div></div>
       `;
     }
 
@@ -548,6 +584,72 @@
       `).join("") : `<div class="meta">Sin mensajes.</div>`;
     }
 
+    function renderCatalog() {
+      const rows = readJson(CATALOG_KEY, []);
+      document.getElementById("catalogList").innerHTML = rows.length ? rows.map(r => `
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <strong>${r.titulo || "Sin título"}</strong>
+              <span class="pill ok">${r.carpeta || "General"}</span>
+              <span class="pill exc">${r.tipo === "audio" ? "MP3" : "MP4"}</span>
+              <div class="meta">${r.url || ""}</div>
+            </div>
+            <button class="btn btn-danger btn-sm" onclick="delCatalogItem('${r.id}')">Borrar</button>
+          </div>
+        </div>
+      `).join("") : `<div class="meta">Sin archivos subidos todavía.</div>`;
+    }
+
+    window.delCatalogItem = async id => {
+      if (!id) return;
+      await sbFetch(`catalogo?id=eq.${encodeURIComponent(id)}`, { method: "DELETE" }, true);
+      await cloudLoadCatalog();
+      renderAll();
+    };
+
+    document.getElementById("catUploadBtn").onclick = async () => {
+      const files = Array.from(document.getElementById("catFiles").files || []);
+      const customTitle = document.getElementById("catTitle").value.trim();
+      const tipo = document.getElementById("catType").value;
+      const carpeta = document.getElementById("catFolder").value;
+      const status = document.getElementById("catStatus");
+      if (!files.length) return alert("Elegí al menos un archivo MP4 o MP3.");
+
+      status.textContent = `Subiendo ${files.length} archivo(s)...`;
+      for (let i = 0; i < files.length; i++) {
+        const f = files[i];
+        const safeName = `${tipo}/${carpeta}/${Date.now()}_${i}_${f.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+        const upRes = await fetch(`${SUPABASE_URL}/storage/v1/object/media/${encodeURI(safeName)}`, {
+          method: "POST",
+          headers: {
+            apikey: SUPABASE_ANON_KEY,
+            Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+            "Content-Type": f.type || "application/octet-stream",
+            "x-upsert": "true"
+          },
+          body: f
+        });
+        if (!upRes.ok) {
+          status.textContent = `Error al subir ${f.name} (${upRes.status}). Revisá el bucket 'media' en Supabase.`;
+          return;
+        }
+        const publicUrl = `${SUPABASE_URL}/storage/v1/object/public/media/${encodeURI(safeName)}`;
+        const titulo = files.length === 1 && customTitle ? customTitle : f.name.replace(/\.[^.]+$/, "");
+        await sbFetch("catalogo", {
+          method: "POST",
+          headers: { Prefer: "return=minimal" },
+          body: JSON.stringify({ titulo, tipo, carpeta, url: publicUrl })
+        }, true);
+      }
+
+      document.getElementById("catFiles").value = "";
+      document.getElementById("catTitle").value = "";
+      status.textContent = "Listo: subido y guardado en el catálogo.";
+      await cloudLoadCatalog();
+      renderAll();
+    };
+
     document.querySelectorAll(".tab").forEach(b => b.onclick = () => {
       document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
       document.querySelectorAll(".panel").forEach(x => x.classList.remove("show"));
@@ -562,7 +664,7 @@
     document.getElementById("uFilter").onchange = renderUsers;
 
     document.getElementById("exportBtn").onclick = () => {
-      const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), ledger: readJson(LEDGER_KEY, {}), ads: readJson("vixi_ads", []), messages: readJson("vixi_msg_drafts", []) }, null, 2)], { type: "application/json" });
+      const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), ledger: readJson(LEDGER_KEY, {}), ads: readJson("vixi_ads", []), messages: readJson("vixi_msg_drafts", []), catalog: readJson(CATALOG_KEY, []) }, null, 2)], { type: "application/json" });
       const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "vixi-tv-control.json"; a.click();
     };
     document.getElementById("importFile").onchange = async e => {
@@ -572,11 +674,12 @@
         if (d.ledger && typeof d.ledger === "object") writeJson(LEDGER_KEY, d.ledger);
         if (Array.isArray(d.ads)) writeJson("vixi_ads", d.ads);
         if (Array.isArray(d.messages)) writeJson("vixi_msg_drafts", d.messages);
+        if (Array.isArray(d.catalog)) writeJson(CATALOG_KEY, d.catalog);
         runAutoLock(true);
       } catch { alert("JSON inválido."); }
     };
 
-    function renderAll() { renderKpis(); renderUsers(); renderAds(); renderMsgs(); }
+    function renderAll() { renderKpis(); renderUsers(); renderAds(); renderMsgs(); renderCatalog(); }
   </script>
 </body>
 </html>
