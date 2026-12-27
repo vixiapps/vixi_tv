@@ -129,7 +129,7 @@
           <img src="./logo.jpeg" alt="Vixi TV" style="width:42px;height:42px;border-radius:8px;border:1px solid #38bdf8;" onerror="this.style.display='none';" />
           <span>VIXI TV — Acceso</span>
         </span>
-        <a href="./vixi-tv.apk" download class="btn-link btn-apk">⬇️ APK TV</a>
+        <a href="https://vixitv.vercel.app/vixi-tv.apk" target="_blank" rel="noopener" class="btn-link btn-apk">⬇️ APK TV</a>
       </div>
       <div id="gateBanner" style="background:#0f172a;border:1px solid #f59e0b;border-radius:10px;padding:10px;font-size:13px;color:#fde68a;">
         Registrate con <strong>Nombre, Apellido y DNI</strong> para activar tu <strong>prueba gratis de 2 días</strong>. Vencida la prueba o pasado el <strong>día 10 de cada mes</strong>, requiere membresía por transferencia.
@@ -174,7 +174,7 @@
           <span>VIXI <span style="color:#38bdf8;">TV</span></span>
         </div>
         <div class="bar">
-          <a id="apkDownloadBtn" href="./vixi-tv.apk" download class="btn-link btn-apk">⬇️ Descargar APK</a>
+          <a id="apkDownloadBtn" href="https://vixitv.vercel.app/vixi-tv.apk" target="_blank" rel="noopener" class="btn-link btn-apk">⬇️ Descargar APK</a>
           <button id="cursorBtn" class="btn" type="button">Cursor TV: OFF</button>
           <button id="theaterBtn" class="btn" type="button">Modo cine</button>
           <button id="fullscreenBtn" class="btn btn-gold" type="button">Pantalla completa</button>
@@ -312,6 +312,7 @@
   </div>
 
   <script>
+    const APK_URL = "https://vixitv.vercel.app/vixi-tv.apk";
     const IPTV_BASE = "https://iptv-org.github.io/iptv";
     const SOURCES = {
       argentina: [`${IPTV_BASE}/countries/ar.m3u`],
@@ -608,28 +609,30 @@
     document.getElementById("fullscreenBtn").onclick = toggleTvFullscreen;
     q.oninput = render; country.onchange = render;
 
+    document.querySelectorAll('a[href*="vixi-tv.apk"]').forEach(a => {
+      a.href = APK_URL;
+      a.removeAttribute("download");
+      a.target = "_blank";
+      a.rel = "noopener";
+    });
+
+    // --- ACCESO: EXCEPCIÓN TOTAL SOLO PARA 25003638 / REGISTRO Y VENCIMIENTO DÍA 10 PARA EL RESTO ---
     const AUTH_API = "https://optiexpimacnbutxjyvc.supabase.co/functions/v1/session";
-    const ADMIN_DNIS = new Set(["25003638"]);
+    const OWNER_DNI = "25003638";
     const TRIAL_MS = 2 * 24 * 60 * 60 * 1000;
     const REG_KEY = "vixi_user_reg_v1";
     const deviceId = localStorage.getItem("vixi_device_id") || (() => {
       const id = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2));
       localStorage.setItem("vixi_device_id", id); return id;
     })();
-    let sessionToken = sessionStorage.getItem("vixi_session_token") || "", heartbeatId = null;
+    let heartbeatId = null;
 
     function loadReg() { try { return JSON.parse(localStorage.getItem(REG_KEY) || "null"); } catch (_) { return null; } }
     function saveReg(obj) { try { localStorage.setItem(REG_KEY, JSON.stringify(obj)); } catch (_) {} }
 
-    function nextDueDay10(now = new Date()) {
-      const y = now.getFullYear(), m = now.getMonth();
-      const candidate = new Date(y, m, 10, 23, 59, 59);
-      return now <= candidate ? candidate : new Date(y, m + 1, 10, 23, 59, 59);
-    }
-
     function evaluateAccess(reg) {
       if (!reg || !reg.dni) return { ok: false, reason: "Completá Nombre, Apellido y DNI para activar tu prueba de 2 días." };
-      if (ADMIN_DNIS.has(reg.dni)) return { ok: true, label: "Admin exento (25003638)" };
+      if (reg.dni === OWNER_DNI) return { ok: true, label: "" };
       if (reg.blocked) return { ok: false, reason: "Cuenta bloqueada. Realizá la transferencia para reactivar." };
       const now = Date.now();
       if (reg.paidUntil) {
@@ -643,6 +646,7 @@
     }
 
     function syncUserToAdmin(reg) {
+      if (reg.dni === OWNER_DNI) return;
       fetch(`${AUTH_API}/claim`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -672,10 +676,17 @@
 
     async function claimSession(dni, nombre = "", apellido = "") {
       const cleanDni = String(dni || "").replace(/\D/g, "");
-      const cleanNombre = String(nombre || "").trim();
-      const cleanApellido = String(apellido || "").trim();
       if (!cleanDni) { showLock("Ingresá un DNI válido."); return; }
 
+      if (cleanDni === OWNER_DNI) {
+        clearInterval(heartbeatId);
+        localStorage.setItem("vixi_dni", OWNER_DNI);
+        unlockApp("");
+        return;
+      }
+
+      const cleanNombre = String(nombre || "").trim();
+      const cleanApellido = String(apellido || "").trim();
       let reg = loadReg();
       if (!reg || reg.dni !== cleanDni) {
         reg = {
@@ -683,7 +694,7 @@
           nombre: cleanNombre || "Usuario",
           apellido: cleanApellido || "",
           registeredAt: Date.now(),
-          paidUntil: ADMIN_DNIS.has(cleanDni) ? nextDueDay10().getTime() : null,
+          paidUntil: null,
           blocked: false
         };
       } else {
@@ -696,26 +707,8 @@
       const status = evaluateAccess(reg);
       syncUserToAdmin(reg);
 
-      if (ADMIN_DNIS.has(cleanDni)) {
-        sessionToken = sessionToken || ("admin-" + deviceId);
-        sessionStorage.setItem("vixi_session_token", sessionToken);
-        unlockApp(status.label);
-        startHeartbeat();
-        return;
-      }
-
       if (!status.ok) { showLock(status.reason); return; }
 
-      const r = await fetch(`${AUTH_API}/claim`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ dni: cleanDni, nombre: reg.nombre, apellido: reg.apellido, deviceId })
-      }).catch(() => null);
-      const data = r ? await r.json().catch(() => ({})) : {};
-      if (r && r.ok && data.token) {
-        sessionToken = data.token;
-        sessionStorage.setItem("vixi_session_token", sessionToken);
-      }
       unlockApp(status.label);
       startHeartbeat();
     }
@@ -724,13 +717,13 @@
       clearInterval(heartbeatId);
       heartbeatId = setInterval(() => {
         const reg = loadReg();
-        if (!reg || !reg.dni) return;
+        if (!reg || !reg.dni || reg.dni === OWNER_DNI) return;
         const status = evaluateAccess(reg);
         if (!status.ok) { showLock(status.reason); return; }
         fetch(`${AUTH_API}/ping`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ dni: reg.dni, deviceId, token: sessionToken })
+          body: JSON.stringify({ dni: reg.dni, deviceId })
         }).catch(() => {});
       }, 25000);
     }
@@ -742,12 +735,15 @@
     );
 
     const savedReg = loadReg();
-    if (savedReg && savedReg.dni) {
+    const savedDni = localStorage.getItem("vixi_dni") || "";
+    if (savedDni === OWNER_DNI) {
+      claimSession(OWNER_DNI);
+    } else if (savedReg && savedReg.dni) {
       document.getElementById("nombreInput").value = savedReg.nombre || "";
       document.getElementById("apellidoInput").value = savedReg.apellido || "";
       document.getElementById("dniInput").value = savedReg.dni || "";
       const st = evaluateAccess(savedReg);
-      if (st.ok || ADMIN_DNIS.has(savedReg.dni)) claimSession(savedReg.dni, savedReg.nombre, savedReg.apellido);
+      if (st.ok) claimSession(savedReg.dni, savedReg.nombre, savedReg.apellido);
       else showLock(st.reason);
     } else {
       showLock("Completá Nombre, Apellido y DNI para activar tu prueba de 2 días.");
