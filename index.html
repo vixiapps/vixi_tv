@@ -106,8 +106,9 @@
     .oca-cell { padding: 8px 4px; border-radius: 8px; background: #0f172a; border: 1px solid #334155; text-align: center; font-size: 0.78rem; }
     .oca-cell.here { border-color: #f59e0b; background: #78350f; color: #fef3c7; font-weight: 900; }
     .tile { width: 72px; height: 72px; border-radius: 8px; background: #1e293b; display: grid; place-items: center; font-weight: 900; font-size: 1.25rem; color: #f8fafc; }
-    .cards-row { display: flex; gap: 10px; flex-wrap: wrap; }
-    .naipe { width: 92px; height: 132px; border-radius: 10px; background: #fffbeb; color: #0f172a; display: flex; flex-direction: column; justify-content: space-between; padding: 8px; font-weight: 900; border: 3px solid #d97706; box-shadow: 0 3px 8px rgba(0,0,0,0.45); }
+    .cards-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .naipe { width: 92px; height: 132px; border-radius: 10px; background: #fffbeb; color: #0f172a; display: flex; flex-direction: column; justify-content: space-between; padding: 8px; font-weight: 900; border: 3px solid #d97706; box-shadow: 0 3px 8px rgba(0,0,0,0.45); cursor: pointer; }
+    .naipe.used { opacity: 0.35; pointer-events: none; }
     .naipe.espada { border-color: #2563eb; color: #1e3a8a; }
     .naipe.basto { border-color: #16a34a; color: #14532d; }
     .naipe.oro { border-color: #d97706; color: #92400e; }
@@ -201,7 +202,6 @@
             <option value="ar">🇪🇬 العربية</option>
             <option value="ko">🇰🇷 한국어</option>
           </select>
-          <button id="resumeBtn" class="btn" type="button" style="display:none;">Seguir viendo</button>
           <button id="theaterBtn" class="btn" type="button">Modo cine</button>
           <button id="apkBtn" class="btn btn-apk" type="button">Descargar APK</button>
           <button id="memberBtn" class="btn btn-gold" type="button">Membresía</button>
@@ -233,11 +233,12 @@
 
       <section id="arcadePanel" class="arcade-panel">
         <div class="bar" style="justify-content:space-between;">
-          <h3 style="margin:0; color:#38bdf8;">🎮 Sala Arcade Interna con Sonido</h3>
+          <h3 style="margin:0; color:#38bdf8;">🎮 Sala Arcade — Vos vs CPU</h3>
           <div class="bar">
             <button id="gDuck" class="btn btn-primary" type="button">Tiro al pato</button>
-            <button id="gKombat" class="btn" type="button">Pelea Arcade</button>
-            <button id="gWar" class="btn" type="button">Guerra</button>
+            <button id="gKombat" class="btn" type="button">Pelea CPU</button>
+            <button id="gWar" class="btn" type="button">Guerra CPU</button>
+            <button id="gPong" class="btn" type="button">Ping-Pong CPU</button>
             <button id="gCars" class="btn" type="button">Autitos</button>
             <button id="gMoto" class="btn" type="button">Motitos</button>
             <button id="gPacman" class="btn" type="button">Pac-Man</button>
@@ -246,10 +247,10 @@
             <button id="gBreakout" class="btn" type="button">Breakout</button>
             <button id="gSnake" class="btn" type="button">Snake</button>
             <button id="g2048" class="btn" type="button">2048</button>
-            <button id="gChess" class="btn" type="button">Ajedrez</button>
-            <button id="gCheckers" class="btn" type="button">Damas</button>
-            <button id="gOca" class="btn" type="button">La Oca</button>
-            <button id="gTruco" class="btn" type="button">Truco</button>
+            <button id="gChess" class="btn" type="button">Ajedrez CPU</button>
+            <button id="gCheckers" class="btn" type="button">Damas CPU</button>
+            <button id="gOca" class="btn" type="button">La Oca CPU</button>
+            <button id="gTruco" class="btn" type="button">Truco CPU</button>
             <button id="gameSoundBtn" class="btn" type="button">🔊 Audio ON</button>
             <button id="resetGameBtn" class="btn btn-gold" type="button">Reiniciar</button>
           </div>
@@ -259,7 +260,7 @@
         <div id="board2048Box" style="display:none;"><div id="board2048" class="game-board"></div></div>
         <div id="board8Box" style="display:none;"><div id="board8" class="board-8"></div></div>
         <div id="ocaBox" style="display:none;">
-          <div class="bar"><button id="rollOcaBtn" class="btn btn-primary" type="button">🎲 Tirar dado</button></div>
+          <div class="bar"><button id="rollOcaBtn" class="btn btn-primary" type="button">🎲 Tu turno (Tirar dado)</button></div>
           <div id="ocaTrack" class="oca-track"></div>
         </div>
         <div id="trucoBox" style="display:none;">
@@ -268,6 +269,7 @@
             <button id="envidoBtn" class="btn" type="button">Cantar Envido</button>
             <button id="trucoBtn" class="btn btn-gold" type="button">Cantar Truco</button>
           </div>
+          <div id="trucoTable" class="meta"></div>
           <div id="trucoHand" class="cards-row"></div>
         </div>
         <div class="bar" id="dpadBar">
@@ -297,7 +299,7 @@
       </section>
 
       <div class="bar filter-bar">
-        <input id="q" type="search" placeholder="Buscar canal o país..." />
+        <input id="q" type="search" placeholder="Buscar título, canal o país..." />
         <select id="country"><option value="">Todos</option></select>
         <span id="count" class="meta">0</span>
       </div>
@@ -394,18 +396,11 @@
 
     const M3U_COUNTRIES = {
       argentina: ["ar"],
-      latam: ["ar","bo","br","cl","co","cr","cu","do","ec","sv","gt","hn","mx","ni","pa","py","pe","pr","uy","ve"],
+      latam: ["bo","br","cl","co","cr","cu","do","ec","sv","gt","hn","mx","ni","pa","py","pe","pr","uy","ve"],
       america: ["us","ca","bz","jm","tt","ht"],
       europe: ["es","pt","fr","it","de","gb","nl","be","ch","at","se","no","fi","dk","pl","ro","gr","ua","ru","tr"],
       asia: ["jp","kr","cn","tw","hk","in","th","vn","id","ph","my","sg","il","ae","sa"],
       africa_oceania: ["eg","ma","za","ng","ke","au","nz"]
-    };
-
-    const M3U_CATEGORIES = {
-      news: { urls: ["https://iptv-org.github.io/iptv/categories/news.m3u", "https://cdn.jsdelivr.net/gh/iptv-org/iptv@master/streams/news.m3u"], tag: "NOT" },
-      music: { urls: ["https://iptv-org.github.io/iptv/categories/music.m3u", "https://cdn.jsdelivr.net/gh/iptv-org/iptv@master/streams/music.m3u"], tag: "MUS" },
-      docs: { urls: ["https://iptv-org.github.io/iptv/categories/documentary.m3u", "https://iptv-org.github.io/iptv/categories/science.m3u", "https://iptv-org.github.io/iptv/categories/education.m3u"], tag: "DOC" },
-      cams: { urls: ["https://iptv-org.github.io/iptv/categories/travel.m3u", "https://iptv-org.github.io/iptv/categories/outdoor.m3u", "https://iptv-org.github.io/iptv/categories/weather.m3u"], tag: "CAM" }
     };
 
     const AR_CHANNELS = [
@@ -415,17 +410,59 @@
       { name: "A24 (HLS)", country: "AR", url: "https://stream.arcast.live/a24/ngrp:a24_all/playlist.m3u8" }
     ];
 
-    const MOVIES_EXTRA = [
-      { name: "Cine Latino 24/7", country: "LAT", url: "https://iptv-org.github.io/iptv/languages/spa.m3u" },
-      { name: "Películas Clásicas HD", country: "CINE", url: "https://cdn.jsdelivr.net/gh/iptv-org/iptv@master/categories/movies.m3u" }
+    // Solo películas y series de dominio público (sin noticieros)
+    const MOVIES_PUBLIC = [
+      { name: "Night of the Living Dead (1968)", country: "CINE-PD", url: "https://archive.org/download/night_of_the_living_dead/night_of_the_living_dead_512kb.mp4" },
+      { name: "His Girl Friday (1940)", country: "CINE-PD", url: "https://archive.org/download/his_girl_friday/his_girl_friday_512kb.mp4" },
+      { name: "Charade (1963)", country: "CINE-PD", url: "https://archive.org/download/charade_1963/charade_1963_512kb.mp4" },
+      { name: "Nosferatu (1922)", country: "CINE-PD", url: "https://archive.org/download/nosferatu_1922/nosferatu_1922_512kb.mp4" },
+      { name: "Metropolis (1927)", country: "CINE-PD", url: "https://archive.org/download/Metropolis_1927/Metropolis_1927_512kb.mp4" },
+      { name: "The General — Buster Keaton (1926)", country: "CINE-PD", url: "https://archive.org/download/TheGeneral1926/TheGeneral1926_512kb.mp4" },
+      { name: "D.O.A. (1950 — Noir)", country: "CINE-PD", url: "https://archive.org/download/doa_1950/doa_1950_512kb.mp4" },
+      { name: "The Last Man on Earth (1964)", country: "CINE-PD", url: "https://archive.org/download/the_last_man_on_earth_1964/the_last_man_on_earth_1964_512kb.mp4" },
+      { name: "Big Buck Bunny (Serie/Corto)", country: "SERIE-PD", url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" },
+      { name: "Sintel (Corto Libre)", country: "CINE-PD", url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4" },
+      { name: "Tears of Steel (Sci-Fi Libre)", country: "CINE-PD", url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4" }
+    ];
+
+    // Solo documentales abiertos (sin noticieros)
+    const DOCS_PUBLIC = [
+      { name: "Apollo 11 Moon Landing (NASA)", country: "DOC-PD", url: "https://archive.org/download/Apollo11MoonLanding/Apollo11MoonLanding_512kb.mp4" },
+      { name: "Earthrise — Historia Espacial", country: "DOC-PD", url: "https://archive.org/download/nasa_earthrise/nasa_earthrise_512kb.mp4" },
+      { name: "World War II in HD Archive", country: "DOC-PD", url: "https://archive.org/download/ww2_archive_clip/ww2_archive_clip_512kb.mp4" },
+      { name: "A Trip to the Moon — Méliès (1902)", country: "DOC-PD", url: "https://archive.org/download/LeVoyageDansLaLune/LeVoyageDansLaLune_512kb.mp4" }
+    ];
+
+    // Dibujos animados, manga y anime clásicos libres
+    const CARTOONS_PUBLIC = [
+      { name: "Popeye — Sinbad the Sailor (1936)", country: "ANIME/CART", url: "https://archive.org/download/popeye_sinbad_the_sailor/popeye_sinbad_the_sailor_512kb.mp4" },
+      { name: "Betty Boop — Snow White (1933)", country: "ANIME/CART", url: "https://archive.org/download/betty_boop_snow_white/betty_boop_snow_white_512kb.mp4" },
+      { name: "Superman — The Mad Scientist (1941)", country: "ANIME/CART", url: "https://archive.org/download/superman_mad_scientist/superman_mad_scientist_512kb.mp4" },
+      { name: "Gulliver's Travels — Fleischer (1939)", country: "ANIME/CART", url: "https://archive.org/download/gullivers_travels_1939/gullivers_travels_1939_512kb.mp4" },
+      { name: "Momotaro's Sacred Sailors (Anime 1945)", country: "ANIME-PD", url: "https://archive.org/download/momotaro_sacred_sailors/momotaro_sacred_sailors_512kb.mp4" },
+      { name: "Spider Baby / Classic Cartoons Reel", country: "CART-PD", url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4" }
+    ];
+
+    // Cámaras abiertas / streams de viaje y naturaleza
+    const CAMS_PUBLIC = [
+      { name: "For Bigger Escapes — Travel Cam", country: "CAM-LIVE", url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4" },
+      { name: "For Bigger Fun — Outdoor Cam", country: "CAM-LIVE", url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4" },
+      { name: "For Bigger Joy — Park Cam", country: "CAM-LIVE", url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoy.mp4" },
+      { name: "For Bigger Meltdowns — Nature Cam", country: "CAM-LIVE", url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4" }
+    ];
+
+    // Ficción / novelas / dramas libres
+    const NOVELAS_PUBLIC = [
+      { name: "Behind the Screen — Drama Clásico", country: "NOV-PD", url: "https://archive.org/download/BehindTheScreen1916/BehindTheScreen1916_512kb.mp4" },
+      { name: "The Kid — Chaplin Drama (1921)", country: "NOV-PD", url: "https://archive.org/download/TheKid_1921/TheKid_1921_512kb.mp4" }
     ];
 
     const isInternalStream = (url = "") => /\.(m3u8|mp4|webm|mp3|aac|ogg)(\?|$)/i.test(url) || url.includes("/chunks.m3u8") || url.startsWith("blob:");
-    const isSpanishTitle = (name = "", tag = "") =>
-      /\b(es|latino|castellano|español|espanol|cine|pelicula|película|serie|novela|mx|ar|cl|co|pe|ve|uy)\b/i.test(`${name} ${tag}`);
+    const isNewsChannel = (name = "") => /\b(news|noticias|24\/7|24h|tn|c5n|a24|canal 26|cnn|bbc|sky|fox|rt|france 24|noticiero|informativo)\b/i.test(name);
 
     let lang = localStorage.getItem("vixi_lang") || "es";
     let cat = "argentina", list = [], idx = -1, currentItem = null, hls = null, fallbackAttempts = 0;
+    const globalUsedUrls = new Set();
 
     const appRoot = document.getElementById("appRoot");
     const videoWrap = document.getElementById("videoWrap");
@@ -454,12 +491,17 @@
       try { await fetch(`${SUPABASE_URL}/rest/v1/vixi_messages`, { method: "POST", headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, "Content-Type": "application/json" }, body: JSON.stringify(payload) }); } catch {}
     }
 
-    function dedupe(items) {
-      const seen = new Set();
+    function dedupeScoped(items, allowCrossCat = false) {
+      const seenUrl = new Set(), seenName = new Set();
       return items.filter(it => {
         if (!it.audio && !isInternalStream(it.url)) return false;
-        const key = (it.url || it.name).toLowerCase().trim();
-        if (seen.has(key)) return false; seen.add(key); return true;
+        const uKey = String(it.url || "").toLowerCase().trim().replace(/\/+$/, "");
+        const nKey = String(it.name || "").toLowerCase().replace(/\s+/g, " ").trim();
+        if (seenUrl.has(uKey) || (nKey && seenName.has(nKey))) return false;
+        if (!allowCrossCat && globalUsedUrls.has(uKey)) return false;
+        seenUrl.add(uKey); if (nKey) seenName.add(nKey);
+        if (!allowCrossCat) globalUsedUrls.add(uKey);
+        return true;
       });
     }
 
@@ -470,12 +512,6 @@
       const next = favs.some(f => (f.url || f.name).toLowerCase().trim() === key) ? favs.filter(f => (f.url || f.name).toLowerCase().trim() !== key) : [item, ...favs];
       localStorage.setItem("vixi_favs", JSON.stringify(next));
       if (cat === "favorites") list = next; render();
-    }
-
-    function saveLastChannel(item) { try { localStorage.setItem("vixi_last", JSON.stringify(item)); } catch {} updateResumeBtn(); }
-    function updateResumeBtn() {
-      const btn = document.getElementById("resumeBtn");
-      try { const last = JSON.parse(localStorage.getItem("vixi_last") || "null"); if (last && last.url) { btn.style.display = "inline-block"; btn.textContent = `Seguir: ${last.name.slice(0, 18)}`; btn.onclick = () => play(last, -1); } else btn.style.display = "none"; } catch { btn.style.display = "none"; }
     }
 
     function getAds() { try { return JSON.parse(localStorage.getItem("vixi_ads") || "[]").filter(a => !a.expires || a.expires > Date.now()); } catch { return []; } }
@@ -522,29 +558,23 @@
       for (const raw of txt.split(/\r?\n/)) {
         const l = raw.trim();
         if (l.startsWith("#EXTINF:")) { const m = l.match(/tvg-country="([^"]*)"/i); cur = { name: l.split(",").pop().trim() || "Canal", country: (m ? m[1] : fallbackCountry).toUpperCase() }; }
-        else if (l && !l.startsWith("#") && cur) { if (isInternalStream(l)) out.push({ ...cur, url: l }); cur = null; if (out.length >= 450) break; }
+        else if (l && !l.startsWith("#") && cur) { if (isInternalStream(l)) out.push({ ...cur, url: l }); cur = null; if (out.length >= 260) break; }
       }
       return out;
     }
     async function fetchUrlList(urls, tag) {
       const r = await Promise.all(urls.map(async u => { const res = await fetch(u).catch(() => null); return res && res.ok ? parseM3U(await res.text(), tag) : []; }));
-      return dedupe(r.flat());
+      return r.flat();
     }
     async function fetchCountryList(codes) {
-      const urls = codes.flatMap(c => [
-        `https://iptv-org.github.io/iptv/countries/${c}.m3u`,
-        `https://cdn.jsdelivr.net/gh/iptv-org/iptv@master/countries/${c}.m3u`
-      ]);
-      return fetchUrlList(urls, (codes[0] || "INT").toUpperCase());
+      return fetchUrlList(codes.map(c => `https://iptv-org.github.io/iptv/countries/${c}.m3u`), (codes[0] || "INT").toUpperCase());
     }
-    async function fetchCategoryList(cfg) { return fetchUrlList(cfg.urls, cfg.tag); }
 
     function setVolume(delta) {
       const target = video.style.display !== "none" ? video : audio;
       target.muted = false; video.muted = false; audio.muted = false;
       target.volume = Math.min(1, Math.max(0, Number(((target.volume ?? 1) + delta).toFixed(2))));
-      muteBtn.textContent = "Mute";
-      streamStatus.textContent = `Volumen: ${Math.round(target.volume * 100)}%`;
+      muteBtn.textContent = "Mute"; streamStatus.textContent = `Volumen: ${Math.round(target.volume * 100)}%`;
     }
     function toggleMute() {
       const nextMuted = !(video.muted || audio.muted);
@@ -556,30 +586,16 @@
       const activeFs = document.fullscreenElement || document.webkitFullscreenElement;
       const usingCssMode = appRoot.classList.contains("tv-fullscreen");
       if (activeFs || usingCssMode) {
-        try {
-          if (document.exitFullscreen) await document.exitFullscreen();
-          else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
-        } catch {}
-        appRoot.classList.remove("tv-fullscreen");
-        fullscreenBtn.textContent = "Pantalla completa";
-        return;
+        try { if (document.exitFullscreen) await document.exitFullscreen(); else if (document.webkitExitFullscreen) document.webkitExitFullscreen(); } catch {}
+        appRoot.classList.remove("tv-fullscreen"); fullscreenBtn.textContent = "Pantalla completa"; return;
       }
-      appRoot.classList.add("tv-fullscreen");
-      fullscreenBtn.textContent = "Salir pantalla completa";
-      try {
-        const req = videoWrap.requestFullscreen || videoWrap.webkitRequestFullscreen || video.requestFullscreen || video.webkitRequestFullscreen;
-        if (req) await req.call(videoWrap);
-      } catch {}
+      appRoot.classList.add("tv-fullscreen"); fullscreenBtn.textContent = "Salir pantalla completa";
+      try { const req = videoWrap.requestFullscreen || videoWrap.webkitRequestFullscreen || video.requestFullscreen || video.webkitRequestFullscreen; if (req) await req.call(videoWrap); } catch {}
     }
     function syncFullscreenState() {
       const activeFs = document.fullscreenElement || document.webkitFullscreenElement;
-      if (!activeFs) {
-        appRoot.classList.remove("tv-fullscreen");
-        fullscreenBtn.textContent = "Pantalla completa";
-      } else {
-        appRoot.classList.add("tv-fullscreen");
-        fullscreenBtn.textContent = "Salir pantalla completa";
-      }
+      appRoot.classList.toggle("tv-fullscreen", Boolean(activeFs));
+      fullscreenBtn.textContent = activeFs ? "Salir pantalla completa" : "Pantalla completa";
     }
     volDownBtn.onclick = () => setVolume(-0.1); volUpBtn.onclick = () => setVolume(0.1); muteBtn.onclick = toggleMute; fullscreenBtn.onclick = toggleTvFullscreen;
     document.addEventListener("fullscreenchange", syncFullscreenState);
@@ -591,260 +607,79 @@
       try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); const osc = audioCtx.createOscillator(), gain = audioCtx.createGain(); osc.type = type; osc.frequency.value = freq; gain.gain.value = 0.07; osc.connect(gain); gain.connect(audioCtx.destination); osc.start(); osc.stop(audioCtx.currentTime + dur); } catch {}
     }
 
+    // Juegos arcade (se mantienen todos contra CPU / individuales)
     let activeGame = "duck", gameTimer = null;
     const canvas = document.getElementById("gameCanvas"), gctx = canvas.getContext("2d");
-
-    // Tiro al pato
     let duck = { x: 40, y: 70, vx: 3.2, vy: 1.5, alive: true }, aim = { x: 190, y: 120 }, duckScore = 0, dogMsg = "", dogTimer = 0;
-    function initDuck() {
-      clearInterval(gameTimer); duckScore = 0; dogMsg = ""; dogTimer = 0;
-      duck = { x: 40, y: 70, vx: 3.2, vy: 1.5, alive: true };
-      document.getElementById("gameScore").textContent = "Tiro al pato — Puntaje: 0";
-      gameTimer = setInterval(() => {
-        if (cat !== "games" || activeGame !== "duck") return;
-        if (duck.alive) { duck.x += duck.vx; duck.y += duck.vy; if (duck.x < 16 || duck.x > 330) duck.vx *= -1; if (duck.y < 20 || duck.y > 170) duck.vy *= -1; }
-        if (dogTimer > 0) dogTimer--;
-        drawDuck();
-      }, 30);
-      drawDuck();
-    }
-    function shootDuck(px, py) {
-      beep(150, 0.06, "sawtooth");
-      const hit = duck.alive && Math.hypot(px - (duck.x + 18), py - (duck.y + 14)) < 34;
-      if (hit) {
-        duckScore += 50; beep(880, 0.14, "triangle"); dogMsg = "🐶 ¡Pato cazado!"; dogTimer = 35;
-        duck = { x: 20 + Math.random() * 290, y: 30 + Math.random() * 120, vx: (Math.random() > 0.5 ? 1 : -1) * 3.5, vy: (Math.random() > 0.5 ? 1 : -1) * 1.8, alive: true };
-      } else { beep(210, 0.16, "square"); dogMsg = "🐶 ¡Jajaja, fallaste!"; dogTimer = 35; }
-      document.getElementById("gameScore").textContent = `Tiro al pato — Puntaje: ${duckScore}`;
-      drawDuck();
-    }
-    function drawDuck() {
-      gctx.fillStyle = "#0b2545"; gctx.fillRect(0, 0, 380, 220); gctx.fillStyle = "#14532d"; gctx.fillRect(0, 220, 380, 60);
-      if (duck.alive) { gctx.fillStyle = "#facc15"; gctx.beginPath(); gctx.ellipse(duck.x + 18, duck.y + 14, 18, 12, 0, 0, Math.PI * 2); gctx.fill(); gctx.fillStyle = "#16a34a"; gctx.beginPath(); gctx.arc(duck.x + 32, duck.y + 6, 8, 0, Math.PI * 2); gctx.fill(); gctx.fillStyle = "#fb923c"; gctx.fillRect(duck.x + 38, duck.y + 5, 8, 4); }
-      if (dogTimer > 0) { gctx.fillStyle = "#92400e"; gctx.fillRect(150, 178, 70, 42); gctx.fillStyle = "#f8fafc"; gctx.font = "bold 14px sans-serif"; gctx.fillText(dogMsg, 126, 168); }
-      gctx.strokeStyle = "#f43f5e"; gctx.lineWidth = 2; gctx.beginPath(); gctx.arc(aim.x, aim.y, 12, 0, Math.PI * 2); gctx.stroke();
-      gctx.beginPath(); gctx.moveTo(aim.x - 18, aim.y); gctx.lineTo(aim.x + 18, aim.y); gctx.moveTo(aim.x, aim.y - 18); gctx.lineTo(aim.x, aim.y + 18); gctx.stroke();
-    }
+    function initDuck() { clearInterval(gameTimer); duckScore = 0; dogMsg = ""; dogTimer = 0; duck = { x: 40, y: 70, vx: 3.2, vy: 1.5, alive: true }; gameTimer = setInterval(() => { if (cat !== "games" || activeGame !== "duck") return; if (duck.alive) { duck.x += duck.vx; duck.y += duck.vy; if (duck.x < 16 || duck.x > 330) duck.vx *= -1; if (duck.y < 20 || duck.y > 170) duck.vy *= -1; } if (dogTimer > 0) dogTimer--; drawDuck(); }, 30); drawDuck(); }
+    function shootDuck(px, py) { beep(150, 0.06, "sawtooth"); if (duck.alive && Math.hypot(px - (duck.x + 18), py - (duck.y + 14)) < 34) { duckScore += 50; beep(880, 0.14, "triangle"); dogMsg = "🐶 ¡Pato cazado!"; dogTimer = 35; duck = { x: 20 + Math.random() * 290, y: 30 + Math.random() * 120, vx: (Math.random() > 0.5 ? 1 : -1) * 3.5, vy: (Math.random() > 0.5 ? 1 : -1) * 1.8, alive: true }; } else { beep(210, 0.16, "square"); dogMsg = "🐶 ¡Fallaste!"; dogTimer = 35; } document.getElementById("gameScore").textContent = `Tiro al pato — Puntaje: ${duckScore}`; drawDuck(); }
+    function drawDuck() { gctx.fillStyle = "#0b2545"; gctx.fillRect(0, 0, 380, 220); gctx.fillStyle = "#14532d"; gctx.fillRect(0, 220, 380, 60); if (duck.alive) { gctx.fillStyle = "#facc15"; gctx.beginPath(); gctx.ellipse(duck.x + 18, duck.y + 14, 18, 12, 0, 0, Math.PI * 2); gctx.fill(); } if (dogTimer > 0) { gctx.fillStyle = "#f8fafc"; gctx.font = "bold 14px sans-serif"; gctx.fillText(dogMsg, 140, 178); } gctx.strokeStyle = "#f43f5e"; gctx.lineWidth = 2; gctx.beginPath(); gctx.arc(aim.x, aim.y, 12, 0, Math.PI * 2); gctx.stroke(); }
 
-    // Pelea Arcade
     let p1 = { x: 80, hp: 100, punch: 0 }, p2 = { x: 265, hp: 100, punch: 0 };
-    function initKombat() {
-      clearInterval(gameTimer); p1 = { x: 80, hp: 100, punch: 0 }; p2 = { x: 265, hp: 100, punch: 0 };
-      document.getElementById("gameScore").textContent = "Pelea Arcade — Vos 100 HP vs CPU 100 HP";
-      gameTimer = setInterval(() => {
-        if (cat !== "games" || activeGame !== "kombat") return;
-        if (p1.punch > 0) p1.punch--; if (p2.punch > 0) p2.punch--;
-        if (Math.random() < 0.08 && Math.abs(p2.x - p1.x) < 95) { p2.punch = 6; p1.hp = Math.max(0, p1.hp - 8); beep(170, 0.09, "sawtooth"); }
-        else if (p2.x > p1.x + 65) p2.x -= 2;
-        if (p1.hp <= 0 || p2.hp <= 0) { beep(p2.hp <= 0 ? 820 : 190, 0.28, "triangle"); p1 = { x: 80, hp: 100, punch: 0 }; p2 = { x: 265, hp: 100, punch: 0 }; }
-        document.getElementById("gameScore").textContent = `Pelea Arcade — Vos ${p1.hp} HP vs CPU ${p2.hp} HP`;
-        drawKombat();
-      }, 45);
-      drawKombat();
-    }
-    function kombatAttack() { p1.punch = 6; beep(520, 0.07, "square"); if (Math.abs(p2.x - p1.x) < 110) { p2.hp = Math.max(0, p2.hp - 14); p2.x = Math.min(340, p2.x + 14); beep(920, 0.1, "triangle"); } drawKombat(); }
-    function drawKombat() {
-      gctx.fillStyle = "#1e1b4b"; gctx.fillRect(0, 0, 380, 280); gctx.fillStyle = "#334155"; gctx.fillRect(0, 232, 380, 48);
-      gctx.fillStyle = "#0f172a"; gctx.fillRect(20, 18, 150, 16); gctx.fillRect(210, 18, 150, 16);
-      gctx.fillStyle = "#22c55e"; gctx.fillRect(20, 18, (p1.hp / 100) * 150, 16); gctx.fillStyle = "#ef4444"; gctx.fillRect(210, 18, (p2.hp / 100) * 150, 16);
-      gctx.fillStyle = "#38bdf8"; gctx.fillRect(p1.x, 152, 34, 80); if (p1.punch > 0) { gctx.fillStyle = "#fde047"; gctx.fillRect(p1.x + 34, 170, 28, 12); }
-      gctx.fillStyle = "#f97316"; gctx.fillRect(p2.x, 152, 34, 80); if (p2.punch > 0) { gctx.fillStyle = "#fca5a5"; gctx.fillRect(p2.x - 28, 170, 28, 12); }
-    }
+    function initKombat() { clearInterval(gameTimer); p1 = { x: 80, hp: 100, punch: 0 }; p2 = { x: 265, hp: 100, punch: 0 }; gameTimer = setInterval(() => { if (cat !== "games" || activeGame !== "kombat") return; if (p1.punch > 0) p1.punch--; if (p2.punch > 0) p2.punch--; if (Math.abs(p2.x - p1.x) > 78) p2.x -= 2.4; else if (Math.random() < 0.14) { p2.punch = 6; p1.hp = Math.max(0, p1.hp - 7); beep(170, 0.08, "sawtooth"); } if (p1.hp <= 0 || p2.hp <= 0) { p1 = { x: 80, hp: 100, punch: 0 }; p2 = { x: 265, hp: 100, punch: 0 }; } document.getElementById("gameScore").textContent = `Pelea CPU — Vos ${p1.hp} vs CPU ${p2.hp}`; drawKombat(); }, 45); drawKombat(); }
+    function kombatAttack() { p1.punch = 6; beep(520, 0.07, "square"); if (Math.abs(p2.x - p1.x) < 110) { p2.hp = Math.max(0, p2.hp - 15); p2.x = Math.min(340, p2.x + 14); } drawKombat(); }
+    function drawKombat() { gctx.fillStyle = "#1e1b4b"; gctx.fillRect(0, 0, 380, 280); gctx.fillStyle = "#22c55e"; gctx.fillRect(20, 18, (p1.hp / 100) * 150, 16); gctx.fillStyle = "#ef4444"; gctx.fillRect(210, 18, (p2.hp / 100) * 150, 16); gctx.fillStyle = "#38bdf8"; gctx.fillRect(p1.x, 152, 34, 80); gctx.fillStyle = "#f97316"; gctx.fillRect(p2.x, 152, 34, 80); }
 
-    // Guerra (tanques)
     let tankX = 175, tankShots = [], enemies = [], warScore = 0;
-    function initWar() {
-      clearInterval(gameTimer); tankX = 175; tankShots = []; warScore = 0;
-      enemies = Array.from({ length: 5 }, (_, i) => ({ x: 30 + i * 70, y: 24, hp: 2 }));
-      document.getElementById("gameScore").textContent = "Guerra — Puntaje: 0";
-      gameTimer = setInterval(() => {
-        if (cat !== "games" || activeGame !== "war") return;
-        enemies.forEach(e => { e.x += Math.sin(Date.now() / 500 + e.y) * 2.2; if (Math.random() < 0.02) e.y = Math.min(200, e.y + 8); });
-        tankShots.forEach(s => s.y -= 8);
-        tankShots.forEach(s => enemies.forEach(e => { if (e.hp > 0 && Math.abs(s.x - e.x) < 22 && Math.abs(s.y - e.y) < 18) { e.hp--; s.y = -20; warScore += 30; beep(760, 0.07, "triangle"); } }));
-        tankShots = tankShots.filter(s => s.y > 0);
-        if (enemies.every(e => e.hp <= 0)) enemies = Array.from({ length: 5 }, (_, i) => ({ x: 30 + i * 70, y: 24, hp: 2 }));
-        document.getElementById("gameScore").textContent = `Guerra — Puntaje: ${warScore}`;
-        gctx.fillStyle = "#1c1917"; gctx.fillRect(0, 0, 380, 280);
-        enemies.forEach(e => { if (e.hp > 0) { gctx.fillStyle = "#dc2626"; gctx.fillRect(e.x, e.y, 28, 18); } });
-        gctx.fillStyle = "#4ade80"; gctx.fillRect(tankX, 238, 34, 20); gctx.fillRect(tankX + 14, 224, 6, 14);
-        gctx.fillStyle = "#fde047"; tankShots.forEach(s => gctx.fillRect(s.x - 2, s.y, 4, 10));
-      }, 40);
-    }
+    function initWar() { clearInterval(gameTimer); tankX = 175; tankShots = []; warScore = 0; enemies = Array.from({ length: 5 }, (_, i) => ({ x: 30 + i * 70, y: 24, hp: 2, dir: 1 })); gameTimer = setInterval(() => { if (cat !== "games" || activeGame !== "war") return; enemies.forEach(e => { if (e.hp > 0) { e.x += e.dir * 2.2; if (e.x < 10 || e.x > 340) e.dir *= -1; } }); tankShots.forEach(s => s.y -= 8); tankShots.forEach(s => enemies.forEach(e => { if (e.hp > 0 && Math.abs(s.x - (e.x + 14)) < 20 && Math.abs(s.y - e.y) < 16) { e.hp--; s.y = -20; warScore += 30; } })); tankShots = tankShots.filter(s => s.y > 0); if (enemies.every(e => e.hp <= 0)) enemies = Array.from({ length: 5 }, (_, i) => ({ x: 30 + i * 70, y: 24, hp: 2, dir: 1 })); document.getElementById("gameScore").textContent = `Guerra CPU — Puntaje: ${warScore}`; gctx.fillStyle = "#1c1917"; gctx.fillRect(0, 0, 380, 280); enemies.forEach(e => { if (e.hp > 0) { gctx.fillStyle = "#dc2626"; gctx.fillRect(e.x, e.y, 28, 18); } }); gctx.fillStyle = "#4ade80"; gctx.fillRect(tankX, 238, 34, 20); gctx.fillStyle = "#fde047"; tankShots.forEach(s => gctx.fillRect(s.x - 2, s.y, 4, 10)); }, 40); }
 
-    // Autitos (carrera de carriles)
-    const LANES = [60, 135, 210, 285];
-    let carLane = 1, traffic = [], carScore = 0;
-    function initCars() {
-      clearInterval(gameTimer); carLane = 1; traffic = []; carScore = 0;
-      document.getElementById("gameScore").textContent = "Autitos — Puntaje: 0";
-      gameTimer = setInterval(() => {
-        if (cat !== "games" || activeGame !== "cars") return;
-        if (Math.random() < 0.09) traffic.push({ lane: Math.floor(Math.random() * 4), y: -40 });
-        traffic.forEach(t => t.y += 6.5);
-        if (traffic.some(t => t.lane === carLane && t.y > 180 && t.y < 255)) { beep(170, 0.22, "sawtooth"); carScore = 0; traffic = []; }
-        else { carScore += 2; }
-        traffic = traffic.filter(t => t.y < 300);
-        document.getElementById("gameScore").textContent = `Autitos — Puntaje: ${carScore}`;
-        gctx.fillStyle = "#111827"; gctx.fillRect(0, 0, 380, 280);
-        gctx.strokeStyle = "#facc15"; gctx.setLineDash([14, 14]);
-        [115, 190, 265].forEach(x => { gctx.beginPath(); gctx.moveTo(x, 0); gctx.lineTo(x, 280); gctx.stroke(); });
-        gctx.setLineDash([]);
-        traffic.forEach(t => { gctx.fillStyle = "#ef4444"; gctx.fillRect(LANES[t.lane], t.y, 38, 56); });
-        gctx.fillStyle = "#38bdf8"; gctx.fillRect(LANES[carLane], 212, 38, 56);
-      }, 35);
-    }
+    let pongY = 115, cpuPongY = 115, pBall = { x: 190, y: 140, dx: 4, dy: 3 }, pScore = 0, cScore = 0;
+    function initPong() { clearInterval(gameTimer); pongY = 115; cpuPongY = 115; pBall = { x: 190, y: 140, dx: 4, dy: 3 }; pScore = 0; cScore = 0; gameTimer = setInterval(() => { if (cat !== "games" || activeGame !== "pong") return; pBall.x += pBall.dx; pBall.y += pBall.dy; if (pBall.y < 8 || pBall.y > 272) pBall.dy *= -1; cpuPongY += (pBall.y - (cpuPongY + 28)) * 0.12; if (pBall.x < 28 && pBall.y > pongY && pBall.y < pongY + 56) pBall.dx = Math.abs(pBall.dx); if (pBall.x > 352 && pBall.y > cpuPongY && pBall.y < cpuPongY + 56) pBall.dx = -Math.abs(pBall.dx); if (pBall.x < 0) { cScore++; pBall = { x: 190, y: 140, dx: 4, dy: 3 }; } if (pBall.x > 380) { pScore++; pBall = { x: 190, y: 140, dx: -4, dy: 3 }; } document.getElementById("gameScore").textContent = `Ping-Pong CPU — Vos ${pScore} vs CPU ${cScore}`; gctx.fillStyle = "#064e3b"; gctx.fillRect(0, 0, 380, 280); gctx.fillStyle = "#f8fafc"; gctx.fillRect(16, pongY, 10, 56); gctx.fillRect(354, cpuPongY, 10, 56); gctx.beginPath(); gctx.arc(pBall.x, pBall.y, 7, 0, Math.PI * 2); gctx.fill(); }, 25); }
 
-    // Motitos (pista con saltos)
+    const LANES = [60, 135, 210, 285]; let carLane = 1, traffic = [], carScore = 0;
+    function initCars() { clearInterval(gameTimer); carLane = 1; traffic = []; carScore = 0; gameTimer = setInterval(() => { if (cat !== "games" || activeGame !== "cars") return; if (Math.random() < 0.09) traffic.push({ lane: Math.floor(Math.random() * 4), y: -40 }); traffic.forEach(t => t.y += 6.5); if (traffic.some(t => t.lane === carLane && t.y > 180 && t.y < 255)) { carScore = 0; traffic = []; } else carScore += 2; traffic = traffic.filter(t => t.y < 300); document.getElementById("gameScore").textContent = `Autitos — Puntaje: ${carScore}`; gctx.fillStyle = "#111827"; gctx.fillRect(0, 0, 380, 280); traffic.forEach(t => { gctx.fillStyle = "#ef4444"; gctx.fillRect(LANES[t.lane], t.y, 38, 56); }); gctx.fillStyle = "#38bdf8"; gctx.fillRect(LANES[carLane], 212, 38, 56); }, 35); }
     let motoY = 216, motoVy = 0, cones = [], motoScore = 0;
-    function initMoto() {
-      clearInterval(gameTimer); motoY = 216; motoVy = 0; cones = [{ x: 360, y: 224 }]; motoScore = 0;
-      document.getElementById("gameScore").textContent = "Motitos — Puntaje: 0";
-      gameTimer = setInterval(() => {
-        if (cat !== "games" || activeGame !== "moto") return;
-        motoVy += 0.9; motoY += motoVy;
-        if (motoY > 216) { motoY = 216; motoVy = 0; }
-        cones.forEach(c => c.x -= 6.5);
-        if (cones[cones.length - 1].x < 190) cones.push({ x: 390 + Math.random() * 90, y: 224 });
-        if (cones.some(c => c.x > 45 && c.x < 85 && motoY > 192)) { beep(180, 0.2, "sawtooth"); motoScore = 0; cones = [{ x: 360, y: 224 }]; }
-        else motoScore++;
-        cones = cones.filter(c => c.x > -30);
-        document.getElementById("gameScore").textContent = `Motitos — Puntaje: ${motoScore}`;
-        gctx.fillStyle = "#0f172a"; gctx.fillRect(0, 0, 380, 240); gctx.fillStyle = "#334155"; gctx.fillRect(0, 240, 380, 40);
-        gctx.fillStyle = "#f97316"; gctx.fillRect(55, motoY, 34, 24);
-        gctx.fillStyle = "#facc15"; cones.forEach(c => { gctx.beginPath(); gctx.moveTo(c.x, 240); gctx.lineTo(c.x + 12, 212); gctx.lineTo(c.x + 24, 240); gctx.fill(); });
-      }, 30);
-    }
-
-    // Pac-Man
-    const PAC_MAP = [
-      "111111111111111",
-      "100000010000001",
-      "101101010101101",
-      "100000000000001",
-      "101011101110101",
-      "100000010000001",
-      "111111111111111"
-    ];
+    function initMoto() { clearInterval(gameTimer); motoY = 216; motoVy = 0; cones = [{ x: 360, y: 224 }]; motoScore = 0; gameTimer = setInterval(() => { if (cat !== "games" || activeGame !== "moto") return; motoVy += 0.9; motoY += motoVy; if (motoY > 216) { motoY = 216; motoVy = 0; } cones.forEach(c => c.x -= 6.5); if (cones[cones.length - 1].x < 190) cones.push({ x: 390 + Math.random() * 90, y: 224 }); if (cones.some(c => c.x > 45 && c.x < 85 && motoY > 192)) { motoScore = 0; cones = [{ x: 360, y: 224 }]; } else motoScore++; cones = cones.filter(c => c.x > -30); document.getElementById("gameScore").textContent = `Motitos — Puntaje: ${motoScore}`; gctx.fillStyle = "#0f172a"; gctx.fillRect(0, 0, 380, 240); gctx.fillStyle = "#f97316"; gctx.fillRect(55, motoY, 34, 24); gctx.fillStyle = "#facc15"; cones.forEach(c => gctx.fillRect(c.x, 220, 18, 20)); }, 30); }
+    const PAC_MAP = ["111111111111111","100000010000001","101101010101101","100000000000001","101011101110101","100000010000001","111111111111111"];
     let pac = { x: 1, y: 1 }, ghost = { x: 13, y: 5 }, dots = new Set(), pacScore = 0;
-    function initPacman() {
-      clearInterval(gameTimer); pac = { x: 1, y: 1 }; ghost = { x: 13, y: 5 }; pacScore = 0; dots = new Set();
-      PAC_MAP.forEach((row, r) => [...row].forEach((ch, c) => { if (ch === "0") dots.add(`${r},${c}`); }));
-      document.getElementById("gameScore").textContent = "Pac-Man — Puntaje: 0";
-      gameTimer = setInterval(() => {
-        if (cat !== "games" || activeGame !== "pacman") return;
-        const dirs = [[1,0],[-1,0],[0,1],[0,-1]].filter(([dx,dy]) => PAC_MAP[ghost.y+dy]?.[ghost.x+dx] === "0");
-        if (dirs.length) { const [dx,dy] = dirs[Math.floor(Math.random() * dirs.length)]; ghost.x += dx; ghost.y += dy; }
-        if (ghost.x === pac.x && ghost.y === pac.y) { beep(180, 0.22, "sawtooth"); initPacman(); return; }
-        drawPacman();
-      }, 320);
-      drawPacman();
-    }
-    function movePacman(dx, dy) {
-      if (PAC_MAP[pac.y + dy]?.[pac.x + dx] === "0") {
-        pac.x += dx; pac.y += dy;
-        const key = `${pac.y},${pac.x}`;
-        if (dots.has(key)) { dots.delete(key); pacScore += 10; beep(780, 0.05, "triangle"); }
-        if (!dots.size) initPacman();
-        document.getElementById("gameScore").textContent = `Pac-Man — Puntaje: ${pacScore}`;
-        drawPacman();
-      }
-    }
-    function drawPacman() {
-      gctx.fillStyle = "#020617"; gctx.fillRect(0, 0, 380, 280);
-      const S = 24, ox = 10, oy = 35;
-      PAC_MAP.forEach((row, r) => [...row].forEach((ch, c) => {
-        if (ch === "1") { gctx.fillStyle = "#1d4ed8"; gctx.fillRect(ox + c * S, oy + r * S, S - 2, S - 2); }
-        else if (dots.has(`${r},${c}`)) { gctx.fillStyle = "#fde047"; gctx.beginPath(); gctx.arc(ox + c * S + 11, oy + r * S + 11, 3, 0, Math.PI * 2); gctx.fill(); }
-      }));
-      gctx.fillStyle = "#facc15"; gctx.beginPath(); gctx.arc(ox + pac.x * S + 11, oy + pac.y * S + 11, 9, 0.2, Math.PI * 1.8); gctx.lineTo(ox + pac.x * S + 11, oy + pac.y * S + 11); gctx.fill();
-      gctx.fillStyle = "#f43f5e"; gctx.beginPath(); gctx.arc(ox + ghost.x * S + 11, oy + ghost.y * S + 11, 9, 0, Math.PI * 2); gctx.fill();
-    }
-
-    // Galaxia
+    function initPacman() { clearInterval(gameTimer); pac = { x: 1, y: 1 }; ghost = { x: 13, y: 5 }; pacScore = 0; dots = new Set(); PAC_MAP.forEach((row, r) => [...row].forEach((ch, c) => { if (ch === "0") dots.add(`${r},${c}`); })); gameTimer = setInterval(() => { if (cat !== "games" || activeGame !== "pacman") return; const dirs = [[1,0],[-1,0],[0,1],[0,-1]].filter(([dx,dy]) => PAC_MAP[ghost.y+dy]?.[ghost.x+dx] === "0"); if (dirs.length) { const [dx,dy] = dirs[Math.floor(Math.random() * dirs.length)]; ghost.x += dx; ghost.y += dy; } if (ghost.x === pac.x && ghost.y === pac.y) { initPacman(); return; } drawPacman(); }, 320); drawPacman(); }
+    function movePacman(dx, dy) { if (PAC_MAP[pac.y + dy]?.[pac.x + dx] === "0") { pac.x += dx; pac.y += dy; const k = `${pac.y},${pac.x}`; if (dots.has(k)) { dots.delete(k); pacScore += 10; } if (!dots.size) initPacman(); document.getElementById("gameScore").textContent = `Pac-Man — Puntaje: ${pacScore}`; drawPacman(); } }
+    function drawPacman() { gctx.fillStyle = "#020617"; gctx.fillRect(0, 0, 380, 280); const S = 24, ox = 10, oy = 35; PAC_MAP.forEach((row, r) => [...row].forEach((ch, c) => { if (ch === "1") { gctx.fillStyle = "#1d4ed8"; gctx.fillRect(ox + c * S, oy + r * S, S - 2, S - 2); } else if (dots.has(`${r},${c}`)) { gctx.fillStyle = "#fde047"; gctx.beginPath(); gctx.arc(ox + c * S + 11, oy + r * S + 11, 3, 0, Math.PI * 2); gctx.fill(); } })); gctx.fillStyle = "#facc15"; gctx.beginPath(); gctx.arc(ox + pac.x * S + 11, oy + pac.y * S + 11, 9, 0, Math.PI * 2); gctx.fill(); gctx.fillStyle = "#f43f5e"; gctx.beginPath(); gctx.arc(ox + ghost.x * S + 11, oy + ghost.y * S + 11, 9, 0, Math.PI * 2); gctx.fill(); }
     let shipX = 175, bullet = null, aliens = [], invScore = 0, invDir = 1;
-    function initInvaders() {
-      clearInterval(gameTimer); shipX = 175; bullet = null; invScore = 0; invDir = 1; aliens = [];
-      for (let r = 0; r < 3; r++) for (let c = 0; c < 7; c++) aliens.push({ x: 35 + c * 44, y: 28 + r * 30, alive: true });
-      document.getElementById("gameScore").textContent = "Galaxia — Puntaje: 0";
-      gameTimer = setInterval(() => {
-        if (cat !== "games" || activeGame !== "invaders") return;
-        let edge = false; aliens.forEach(a => { if (a.alive) { a.x += invDir * 2.5; if (a.x < 10 || a.x > 344) edge = true; } });
-        if (edge) { invDir *= -1; aliens.forEach(a => { a.y += 12; }); }
-        if (bullet) { bullet.y -= 9; aliens.forEach(a => { if (a.alive && bullet && Math.abs(bullet.x - (a.x + 12)) < 18 && Math.abs(bullet.y - (a.y + 10)) < 14) { a.alive = false; bullet = null; invScore += 25; beep(780, 0.08, "triangle"); document.getElementById("gameScore").textContent = `Galaxia — Puntaje: ${invScore}`; } }); if (bullet && bullet.y < 0) bullet = null; }
-        if (aliens.every(a => !a.alive)) initInvaders();
-        gctx.fillStyle = "#020617"; gctx.fillRect(0, 0, 380, 280); aliens.forEach(a => { if (a.alive) { gctx.fillStyle = "#a855f7"; gctx.fillRect(a.x, a.y, 26, 18); } });
-        gctx.fillStyle = "#38bdf8"; gctx.fillRect(shipX, 244, 38, 16); if (bullet) { gctx.fillStyle = "#f59e0b"; gctx.fillRect(bullet.x - 2, bullet.y, 4, 12); }
-      }, 40);
-    }
-
-    // Tetris, Breakout, Snake, 2048, Ajedrez, Damas, La Oca
-    const COLS = 10, ROWS = 14, CELL = 20, OFFSET_X = 90;
-    const SHAPES = [[[1,1,1,1]],[[1,1],[1,1]],[[0,1,0],[1,1,1]],[[1,0,0],[1,1,1]],[[0,0,1],[1,1,1]],[[1,1,0],[0,1,1]],[[0,1,1],[1,1,0]]];
+    function initInvaders() { clearInterval(gameTimer); shipX = 175; bullet = null; invScore = 0; invDir = 1; aliens = []; for (let r = 0; r < 3; r++) for (let c = 0; c < 7; c++) aliens.push({ x: 35 + c * 44, y: 28 + r * 30, alive: true }); gameTimer = setInterval(() => { if (cat !== "games" || activeGame !== "invaders") return; let edge = false; aliens.forEach(a => { if (a.alive) { a.x += invDir * 2.5; if (a.x < 10 || a.x > 344) edge = true; } }); if (edge) { invDir *= -1; aliens.forEach(a => { a.y += 12; }); } if (bullet) { bullet.y -= 9; aliens.forEach(a => { if (a.alive && bullet && Math.abs(bullet.x - (a.x + 12)) < 18 && Math.abs(bullet.y - (a.y + 10)) < 14) { a.alive = false; bullet = null; invScore += 25; } }); if (bullet && bullet.y < 0) bullet = null; } if (aliens.every(a => !a.alive)) initInvaders(); document.getElementById("gameScore").textContent = `Galaxia — Puntaje: ${invScore}`; gctx.fillStyle = "#020617"; gctx.fillRect(0, 0, 380, 280); aliens.forEach(a => { if (a.alive) { gctx.fillStyle = "#a855f7"; gctx.fillRect(a.x, a.y, 26, 18); } }); gctx.fillStyle = "#38bdf8"; gctx.fillRect(shipX, 244, 38, 16); if (bullet) { gctx.fillStyle = "#f59e0b"; gctx.fillRect(bullet.x - 2, bullet.y, 4, 12); } }, 40); }
+    const COLS = 10, ROWS = 14, CELL = 20, OFFSET_X = 90, SHAPES = [[[1,1,1,1]],[[1,1],[1,1]],[[0,1,0],[1,1,1]],[[1,0,0],[1,1,1]],[[0,0,1],[1,1,1]],[[1,1,0],[0,1,1]],[[0,1,1],[1,1,0]]];
     let board = [], piece = null, tetrisScore = 0;
     const spawnPiece = () => { piece = { shape: SHAPES[Math.floor(Math.random() * SHAPES.length)].map(r => [...r]), x: 3, y: 0 }; };
     const collide = (nx, ny, sh) => sh.some((r, dy) => r.some((v, dx) => v && (nx + dx < 0 || nx + dx >= COLS || ny + dy >= ROWS || (ny + dy >= 0 && board[ny + dy][nx + dx]))));
     const rotateShape = sh => sh[0].map((_, i) => sh.map(r => r[i]).reverse());
-    function initTetris() { clearInterval(gameTimer); board = Array.from({ length: ROWS }, () => Array(COLS).fill(0)); tetrisScore = 0; spawnPiece(); document.getElementById("gameScore").textContent = "Tetris — Puntaje: 0"; gameTimer = setInterval(() => { if (cat !== "games" || activeGame !== "tetris") return; if (!collide(piece.x, piece.y + 1, piece.shape)) piece.y++; else { piece.shape.forEach((r, dy) => r.forEach((v, dx) => { if (v && piece.y + dy >= 0) board[piece.y + dy][piece.x + dx] = 1; })); let lines = 0; for (let y = ROWS - 1; y >= 0; y--) if (board[y].every(Boolean)) { board.splice(y, 1); board.unshift(Array(COLS).fill(0)); lines++; y++; } if (lines) { tetrisScore += lines * 100; beep(660, 0.14, "triangle"); } document.getElementById("gameScore").textContent = `Tetris — Puntaje: ${tetrisScore}`; spawnPiece(); if (collide(piece.x, piece.y, piece.shape)) { beep(180, 0.25, "sawtooth"); initTetris(); } } drawTetris(); }, 420); drawTetris(); }
-    function drawTetris() { gctx.fillStyle = "#020617"; gctx.fillRect(0, 0, canvas.width, canvas.height); gctx.strokeStyle = "#1e293b"; gctx.strokeRect(OFFSET_X, 0, COLS * CELL, ROWS * CELL); for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) if (board[y][x]) { gctx.fillStyle = "#38bdf8"; gctx.fillRect(OFFSET_X + x * CELL + 1, y * CELL + 1, CELL - 2, CELL - 2); } piece.shape.forEach((r, dy) => r.forEach((v, dx) => { if (v) { gctx.fillStyle = "#f59e0b"; gctx.fillRect(OFFSET_X + (piece.x + dx) * CELL + 1, (piece.y + dy) * CELL + 1, CELL - 2, CELL - 2); } })); }
-
+    function initTetris() { clearInterval(gameTimer); board = Array.from({ length: ROWS }, () => Array(COLS).fill(0)); tetrisScore = 0; spawnPiece(); gameTimer = setInterval(() => { if (cat !== "games" || activeGame !== "tetris") return; if (!collide(piece.x, piece.y + 1, piece.shape)) piece.y++; else { piece.shape.forEach((r, dy) => r.forEach((v, dx) => { if (v && piece.y + dy >= 0) board[piece.y + dy][piece.x + dx] = 1; })); for (let y = ROWS - 1; y >= 0; y--) if (board[y].every(Boolean)) { board.splice(y, 1); board.unshift(Array(COLS).fill(0)); tetrisScore += 100; y++; } document.getElementById("gameScore").textContent = `Tetris — Puntaje: ${tetrisScore}`; spawnPiece(); if (collide(piece.x, piece.y, piece.shape)) initTetris(); } drawTetris(); }, 420); drawTetris(); }
+    function drawTetris() { gctx.fillStyle = "#020617"; gctx.fillRect(0, 0, canvas.width, canvas.height); for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) if (board[y][x]) { gctx.fillStyle = "#38bdf8"; gctx.fillRect(OFFSET_X + x * CELL + 1, y * CELL + 1, CELL - 2, CELL - 2); } piece.shape.forEach((r, dy) => r.forEach((v, dx) => { if (v) { gctx.fillStyle = "#f59e0b"; gctx.fillRect(OFFSET_X + (piece.x + dx) * CELL + 1, (piece.y + dy) * CELL + 1, CELL - 2, CELL - 2); } })); }
     let paddleX = 155, ball = { x: 190, y: 210, dx: 2.8, dy: -2.8 }, bricks = [], breakScore = 0;
-    function initBreakout() { clearInterval(gameTimer); paddleX = 155; breakScore = 0; ball = { x: 190, y: 210, dx: 2.8, dy: -2.8 }; bricks = []; for (let r = 0; r < 4; r++) for (let c = 0; c < 9; c++) bricks.push({ x: 14 + c * 39, y: 20 + r * 20, alive: true }); document.getElementById("gameScore").textContent = "Breakout — Puntaje: 0"; gameTimer = setInterval(() => { if (cat !== "games" || activeGame !== "breakout") return; ball.x += ball.dx; ball.y += ball.dy; if (ball.x < 6 || ball.x > 374) { ball.dx *= -1; beep(520, 0.04); } if (ball.y < 6) { ball.dy *= -1; beep(520, 0.04); } if (ball.y > 246 && ball.y < 258 && ball.x > paddleX && ball.x < paddleX + 76) { ball.dy = -Math.abs(ball.dy); beep(740, 0.06); } bricks.forEach(b => { if (b.alive && ball.x > b.x && ball.x < b.x + 35 && ball.y > b.y && ball.y < b.y + 15) { b.alive = false; ball.dy *= -1; breakScore += 20; beep(880, 0.07, "triangle"); document.getElementById("gameScore").textContent = `Breakout — Puntaje: ${breakScore}`; } }); if (ball.y > 280) { beep(200, 0.2, "sawtooth"); initBreakout(); return; } if (bricks.every(b => !b.alive)) initBreakout(); gctx.fillStyle = "#020617"; gctx.fillRect(0, 0, 380, 280); bricks.forEach(b => { if (b.alive) { gctx.fillStyle = "#38bdf8"; gctx.fillRect(b.x, b.y, 35, 15); } }); gctx.fillStyle = "#f59e0b"; gctx.fillRect(paddleX, 250, 76, 10); gctx.beginPath(); gctx.arc(ball.x, ball.y, 6, 0, Math.PI * 2); gctx.fillStyle = "#f8fafc"; gctx.fill(); }, 20); }
-
+    function initBreakout() { clearInterval(gameTimer); paddleX = 155; breakScore = 0; ball = { x: 190, y: 210, dx: 2.8, dy: -2.8 }; bricks = []; for (let r = 0; r < 4; r++) for (let c = 0; c < 9; c++) bricks.push({ x: 14 + c * 39, y: 20 + r * 20, alive: true }); gameTimer = setInterval(() => { if (cat !== "games" || activeGame !== "breakout") return; ball.x += ball.dx; ball.y += ball.dy; if (ball.x < 6 || ball.x > 374) ball.dx *= -1; if (ball.y < 6) ball.dy *= -1; if (ball.y > 246 && ball.y < 258 && ball.x > paddleX && ball.x < paddleX + 76) ball.dy = -Math.abs(ball.dy); bricks.forEach(b => { if (b.alive && ball.x > b.x && ball.x < b.x + 35 && ball.y > b.y && ball.y < b.y + 15) { b.alive = false; ball.dy *= -1; breakScore += 20; } }); if (ball.y > 280) { initBreakout(); return; } document.getElementById("gameScore").textContent = `Breakout — Puntaje: ${breakScore}`; gctx.fillStyle = "#020617"; gctx.fillRect(0, 0, 380, 280); bricks.forEach(b => { if (b.alive) { gctx.fillStyle = "#38bdf8"; gctx.fillRect(b.x, b.y, 35, 15); } }); gctx.fillStyle = "#f59e0b"; gctx.fillRect(paddleX, 250, 76, 10); gctx.beginPath(); gctx.arc(ball.x, ball.y, 6, 0, Math.PI * 2); gctx.fillStyle = "#f8fafc"; gctx.fill(); }, 20); }
     let snake = [], food = { x: 12, y: 7 }, dir = { x: 1, y: 0 }, snakeScore = 0;
-    function initSnake() { clearInterval(gameTimer); snake = [{ x: 6, y: 7 }, { x: 5, y: 7 }, { x: 4, y: 7 }]; dir = { x: 1, y: 0 }; snakeScore = 0; food = { x: 14, y: 7 }; document.getElementById("gameScore").textContent = "Snake — Puntaje: 0"; gameTimer = setInterval(() => { if (cat !== "games" || activeGame !== "snake") return; const head = { x: (snake[0].x + dir.x + 23) % 23, y: (snake[0].y + dir.y + 17) % 17 }; if (snake.some(p => p.x === head.x && p.y === head.y)) { beep(190, 0.2, "sawtooth"); initSnake(); return; } snake.unshift(head); if (head.x === food.x && head.y === food.y) { snakeScore += 10; beep(700, 0.08, "triangle"); document.getElementById("gameScore").textContent = `Snake — Puntaje: ${snakeScore}`; food = { x: Math.floor(Math.random() * 23), y: Math.floor(Math.random() * 17) }; } else snake.pop(); gctx.fillStyle = "#020617"; gctx.fillRect(0, 0, 380, 280); gctx.fillStyle = "#f59e0b"; gctx.fillRect(food.x * 16, food.y * 16, 14, 14); gctx.fillStyle = "#22c55e"; snake.forEach(p => gctx.fillRect(p.x * 16, p.y * 16, 14, 14)); }, 150); }
-
+    function initSnake() { clearInterval(gameTimer); snake = [{ x: 6, y: 7 }, { x: 5, y: 7 }, { x: 4, y: 7 }]; dir = { x: 1, y: 0 }; snakeScore = 0; food = { x: 14, y: 7 }; gameTimer = setInterval(() => { if (cat !== "games" || activeGame !== "snake") return; const head = { x: (snake[0].x + dir.x + 23) % 23, y: (snake[0].y + dir.y + 17) % 17 }; if (snake.some(p => p.x === head.x && p.y === head.y)) { initSnake(); return; } snake.unshift(head); if (head.x === food.x && head.y === food.y) { snakeScore += 10; food = { x: Math.floor(Math.random() * 23), y: Math.floor(Math.random() * 17) }; } else snake.pop(); document.getElementById("gameScore").textContent = `Snake — Puntaje: ${snakeScore}`; gctx.fillStyle = "#020617"; gctx.fillRect(0, 0, 380, 280); gctx.fillStyle = "#f59e0b"; gctx.fillRect(food.x * 16, food.y * 16, 14, 14); gctx.fillStyle = "#22c55e"; snake.forEach(p => gctx.fillRect(p.x * 16, p.y * 16, 14, 14)); }, 150); }
     let grid2048 = Array(16).fill(0), score2048 = 0;
     function init2048() { clearInterval(gameTimer); grid2048 = Array(16).fill(0); score2048 = 0; spawn2048(); spawn2048(); render2048(); }
     function spawn2048() { const empty = grid2048.map((v, i) => v === 0 ? i : -1).filter(i => i >= 0); if (empty.length) grid2048[empty[Math.floor(Math.random() * empty.length)]] = Math.random() < 0.9 ? 2 : 4; }
-    function move2048(d) { let moved = false; for (let k = 0; k < 4; k++) { const idxList = [0,1,2,3].map(n => (d === "left" || d === "right") ? k * 4 + n : n * 4 + k); if (d === "right" || d === "down") idxList.reverse(); const line = idxList.map(i => grid2048[i]).filter(Boolean), merged = []; for (let i = 0; i < line.length; i++) { if (line[i] === line[i + 1]) { merged.push(line[i] * 2); score2048 += line[i] * 2; beep(620, 0.06, "triangle"); i++; } else merged.push(line[i]); } while (merged.length < 4) merged.push(0); idxList.forEach((pos, i) => { if (grid2048[pos] !== merged[i]) moved = true; grid2048[pos] = merged[i]; }); } if (moved) { spawn2048(); render2048(); } }
+    function move2048(d) { let moved = false; for (let k = 0; k < 4; k++) { const idxList = [0,1,2,3].map(n => (d === "left" || d === "right") ? k * 4 + n : n * 4 + k); if (d === "right" || d === "down") idxList.reverse(); const line = idxList.map(i => grid2048[i]).filter(Boolean), merged = []; for (let i = 0; i < line.length; i++) { if (line[i] === line[i + 1]) { merged.push(line[i] * 2); score2048 += line[i] * 2; i++; } else merged.push(line[i]); } while (merged.length < 4) merged.push(0); idxList.forEach((pos, i) => { if (grid2048[pos] !== merged[i]) moved = true; grid2048[pos] = merged[i]; }); } if (moved) { spawn2048(); render2048(); } }
     function render2048() { document.getElementById("board2048").innerHTML = grid2048.map(v => `<div class="tile" style="background:${v ? "#0369a1" : "#1e293b"}">${v || ""}</div>`).join(""); document.getElementById("gameScore").textContent = `2048 — Puntaje: ${score2048}`; }
 
-    let board8 = [], sel8 = null;
-    function initChess() { clearInterval(gameTimer); sel8 = null; const back = ["♜","♞","♝","♛","♚","♝","♞","♜"], front = Array(8).fill("♟"), wBack = ["♖","♘","♗","♕","♔","♗","♘","♖"], wFront = Array(8).fill("♙"); board8 = [back, front, ...Array(4).fill(0).map(() => Array(8).fill("")), wFront, wBack]; document.getElementById("gameScore").textContent = "Ajedrez — Tocá origen y destino"; renderBoard8(); }
-    function initCheckers() { clearInterval(gameTimer); sel8 = null; board8 = Array.from({ length: 8 }, (_, r) => Array.from({ length: 8 }, (_, c) => ((r + c) % 2 === 1 && r < 3) ? "⚫" : ((r + c) % 2 === 1 && r > 4) ? "⚪" : "")); document.getElementById("gameScore").textContent = "Damas — Tocá ficha y casilla"; renderBoard8(); }
-    function renderBoard8() { const el = document.getElementById("board8"); el.innerHTML = ""; for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) { const sq = document.createElement("button"); sq.type = "button"; sq.className = `sq ${(r + c) % 2 === 0 ? "light" : "dark"}` + (sel8 && sel8.r === r && sel8.c === c ? " sel" : ""); sq.textContent = board8[r][c]; sq.onclick = () => { if (!sel8) { if (board8[r][c]) { sel8 = { r, c }; beep(500, 0.04); renderBoard8(); } } else { board8[r][c] = board8[sel8.r][sel8.c]; board8[sel8.r][sel8.c] = ""; sel8 = null; beep(720, 0.06, "triangle"); renderBoard8(); } }; el.appendChild(sq); } }
+    let board8 = [], sel8 = null, boardMode = "chess";
+    const isWhitePiece = p => ["♙","♖","♘","♗","♕","♔"].includes(p);
+    const isBlackPiece = p => ["♟","♜","♞","♝","♛","♚"].includes(p);
+    function initChess() { clearInterval(gameTimer); boardMode = "chess"; sel8 = null; board8 = [["♜","♞","♝","♛","♚","♝","♞","♜"],Array(8).fill("♟"),...Array(4).fill(0).map(()=>Array(8).fill("")),Array(8).fill("♙"),["♖","♘","♗","♕","♔","♗","♘","♖"]]; document.getElementById("gameScore").textContent = "Ajedrez CPU — Tu turno"; renderBoard8(); }
+    function cpuChessMove() { const moves = []; for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if (isBlackPiece(board8[r][c])) [[1,0],[1,1],[1,-1]].forEach(([dr,dc]) => { const nr=r+dr,nc=c+dc; if (nr<8&&nc>=0&&nc<8&&!isBlackPiece(board8[nr][nc])) moves.push({r,c,nr,nc,cap:isWhitePiece(board8[nr][nc])}); }); if (!moves.length) return; moves.sort((a,b)=>b.cap-a.cap); const m=moves[0]; board8[m.nr][m.nc]=board8[m.r][m.c]; board8[m.r][m.c]=""; }
+    function initCheckers() { clearInterval(gameTimer); boardMode = "checkers"; sel8 = null; board8 = Array.from({length:8},(_,r)=>Array.from({length:8},(_,c)=>((r+c)%2===1&&r<3)?"⚫":((r+c)%2===1&&r>4)?"⚪":"")); document.getElementById("gameScore").textContent = "Damas CPU — Tu turno"; renderBoard8(); }
+    function cpuCheckersMove() { const jumps=[],steps=[]; for (let r=0;r<8;r++) for (let c=0;c<8;c++) if (board8[r][c]==="⚫") for (const dc of [-1,1]) { const jr=r+2,jc=c+dc*2,mr=r+1,mc=c+dc; if (jr<8&&jc>=0&&jc<8&&board8[mr][mc]==="⚪"&&!board8[jr][jc]) jumps.push({r,c,mr,mc,nr:jr,nc:jc}); const nr=r+1,nc=c+dc; if (nr<8&&nc>=0&&nc<8&&!board8[nr][nc]) steps.push({r,c,nr,nc}); } if (jumps.length) { const j=jumps[0]; board8[j.nr][j.nc]="⚫"; board8[j.mr][j.mc]=""; board8[j.r][j.c]=""; } else if (steps.length) { const s=steps[0]; board8[s.nr][s.nc]="⚫"; board8[s.r][s.c]=""; } }
+    function renderBoard8() { const el = document.getElementById("board8"); el.innerHTML = ""; for (let r=0;r<8;r++) for (let c=0;c<8;c++) { const sq=document.createElement("button"); sq.type="button"; sq.className=`sq ${(r+c)%2===0?"light":"dark"}`+(sel8&&sel8.r===r&&sel8.c===c?" sel":""); sq.textContent=board8[r][c]; sq.onclick=()=>{ const own=boardMode==="chess"?isWhitePiece(board8[r][c]):board8[r][c]==="⚪"; if(!sel8){ if(own){sel8={r,c};renderBoard8();} } else { if(sel8.r===r&&sel8.c===c){sel8=null;renderBoard8();return;} board8[r][c]=board8[sel8.r][sel8.c]; board8[sel8.r][sel8.c]=""; if(boardMode==="checkers"&&Math.abs(r-sel8.r)===2) board8[(r+sel8.r)/2][(c+sel8.c)/2]=""; sel8=null; renderBoard8(); setTimeout(()=>{ if(boardMode==="chess") cpuChessMove(); else cpuCheckersMove(); renderBoard8(); },350); } }; el.appendChild(sq); } }
 
-    let ocaPos = 0;
-    function initOca() { clearInterval(gameTimer); ocaPos = 0; renderOca("La Oca — Casilla 1/30"); }
-    function rollOca() { const d = Math.floor(Math.random() * 6) + 1; ocaPos = Math.min(29, ocaPos + d); if (ocaPos === 5 || ocaPos === 14 || ocaPos === 23) ocaPos = Math.min(29, ocaPos + 3); beep(600 + d * 40, 0.1, "triangle"); renderOca(`La Oca — Dado: ${d} · Casilla ${ocaPos + 1}/30`); }
-    function renderOca(msg) { document.getElementById("gameScore").textContent = msg; document.getElementById("ocaTrack").innerHTML = Array.from({ length: 30 }, (_, i) => `<div class="oca-cell ${i === ocaPos ? "here" : ""}">${i + 1}${[5,14,23].includes(i) ? " 🦆" : ""}</div>`).join(""); }
+    let ocaUser = 0, ocaCpu = 0;
+    function initOca() { clearInterval(gameTimer); ocaUser = 0; ocaCpu = 0; renderOca("La Oca CPU — Tu turno"); }
+    function rollOca() { const d1=Math.floor(Math.random()*6)+1; ocaUser=Math.min(29,ocaUser+d1); if([5,14,23].includes(ocaUser)) ocaUser=Math.min(29,ocaUser+3); setTimeout(()=>{ const d2=Math.floor(Math.random()*6)+1; ocaCpu=Math.min(29,ocaCpu+d2); if([5,14,23].includes(ocaCpu)) ocaCpu=Math.min(29,ocaCpu+3); renderOca(`La Oca CPU — Vos ${ocaUser+1} vs CPU ${ocaCpu+1}`); },400); }
+    function renderOca(msg) { document.getElementById("gameScore").textContent = msg; document.getElementById("ocaTrack").innerHTML = Array.from({length:30},(_,i)=>`<div class="oca-cell ${(i===ocaUser||i===ocaCpu)?"here":""}">${i+1}${i===ocaUser?"🧑":""}${i===ocaCpu?"🤖":""}</div>`).join(""); }
 
-    // Truco español + cálculo automático de Envido
-    const PALOS_ESP = [
-      { id: "espada", label: "Espada", icon: "🗡️" },
-      { id: "basto", label: "Basto", icon: "🌿" },
-      { id: "oro", label: "Oro", icon: "🪙" },
-      { id: "copa", label: "Copa", icon: "🏆" }
-    ];
+    const PALOS_ESP = [{id:"espada",label:"Espada",icon:"🗡️"},{id:"basto",label:"Basto",icon:"🌿"},{id:"oro",label:"Oro",icon:"🪙"},{id:"copa",label:"Copa",icon:"🏆"}];
     const VALS_ESP = ["1","2","3","4","5","6","7","10","11","12"];
-    let currentHand = [];
     const envidoVal = v => (["10","11","12"].includes(v) ? 0 : Number(v));
-    function calcEnvido(hand) {
-      let best = 0;
-      for (let i = 0; i < hand.length; i++) {
-        best = Math.max(best, envidoVal(hand[i].v));
-        for (let j = i + 1; j < hand.length; j++) {
-          if (hand[i].palo.id === hand[j].palo.id) {
-            best = Math.max(best, 20 + envidoVal(hand[i].v) + envidoVal(hand[j].v));
-          }
-        }
-      }
-      return best;
-    }
-    function dealTruco() {
-      const mazo = [];
-      for (const palo of PALOS_ESP) for (const v of VALS_ESP) mazo.push({ palo, v });
-      for (let i = mazo.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [mazo[i], mazo[j]] = [mazo[j], mazo[i]]; }
-      currentHand = mazo.slice(0, 3);
-      const env = calcEnvido(currentHand);
-      beep(540, 0.08, "triangle");
-      document.getElementById("gameScore").textContent = `Truco español — Mano repartida · Envido: ${env} pts`;
-      document.getElementById("trucoHand").innerHTML = currentHand.map(c => `<div class="naipe ${c.palo.id}"><span>${c.v}</span><div class="naipe-center"><span class="naipe-icon">${c.palo.icon}</span><span class="naipe-label">${c.palo.label}</span></div><span style="text-align:right;">${c.v}</span></div>`).join("");
-    }
+    const trucoPower = c => (c.v==="1"&&c.palo.id==="espada")?100:(c.v==="1"&&c.palo.id==="basto")?99:(c.v==="7"&&c.palo.id==="espada")?98:(c.v==="7"&&c.palo.id==="oro")?97:({"3":90,"2":89,"1":88,"12":80,"11":79,"10":78,"7":70,"6":69,"5":68,"4":67}[c.v]||1);
+    function calcEnvido(hand) { let best=0; for(let i=0;i<hand.length;i++){ best=Math.max(best,envidoVal(hand[i].v)); for(let j=i+1;j<hand.length;j++) if(hand[i].palo.id===hand[j].palo.id) best=Math.max(best,20+envidoVal(hand[i].v)+envidoVal(hand[j].v)); } return best; }
+    let userHand=[], cpuHand=[], usedUser=new Set(), usedCpu=new Set(), ptsUser=0, ptsCpu=0;
+    function dealTruco() { const mazo=[]; for(const p of PALOS_ESP) for(const v of VALS_ESP) mazo.push({palo:p,v}); for(let i=mazo.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[mazo[i],mazo[j]]=[mazo[j],mazo[i]];} userHand=mazo.slice(0,3); cpuHand=mazo.slice(3,6); usedUser=new Set(); usedCpu=new Set(); document.getElementById("gameScore").textContent=`Truco CPU — Vos ${ptsUser} · CPU ${ptsCpu} · Envido ${calcEnvido(userHand)}`; renderTrucoHand(); }
+    function playTrucoCard(i) { if(usedUser.has(i)) return; usedUser.add(i); const avail=cpuHand.map((c,idx)=>({c,idx})).filter(x=>!usedCpu.has(x.idx)); if(!avail.length) return; const pick=avail[0]; usedCpu.add(pick.idx); if(trucoPower(userHand[i])>trucoPower(pick.c)) ptsUser++; else if(trucoPower(pick.c)>trucoPower(userHand[i])) ptsCpu++; document.getElementById("trucoTable").textContent=`Vos ${userHand[i].v} de ${userHand[i].palo.label} vs CPU ${pick.c.v} de ${pick.c.palo.label}`; document.getElementById("gameScore").textContent=`Truco CPU — Vos ${ptsUser} · CPU ${ptsCpu}`; renderTrucoHand(); }
+    function renderTrucoHand() { document.getElementById("trucoHand").innerHTML=userHand.map((c,i)=>`<button type="button" class="naipe ${c.palo.id} ${usedUser.has(i)?"used":""}" onclick="playTrucoCard(${i})"><span>${c.v}</span><div class="naipe-center"><span class="naipe-icon">${c.palo.icon}</span><span class="naipe-label">${c.palo.label}</span></div><span style="text-align:right;">${c.v}</span></button>`).join(""); }
 
-    canvas.addEventListener("mousemove", e => { if (activeGame !== "duck") return; const rect = canvas.getBoundingClientRect(); aim.x = ((e.clientX - rect.left) / rect.width) * canvas.width; aim.y = ((e.clientY - rect.top) / rect.height) * canvas.height; drawDuck(); });
-    canvas.addEventListener("click", e => { if (activeGame !== "duck") return; const rect = canvas.getBoundingClientRect(); aim.x = ((e.clientX - rect.left) / rect.width) * canvas.width; aim.y = ((e.clientY - rect.top) / rect.height) * canvas.height; shootDuck(aim.x, aim.y); });
+    canvas.addEventListener("mousemove", e => { if (activeGame !== "duck") return; const r = canvas.getBoundingClientRect(); aim.x = ((e.clientX - r.left) / r.width) * canvas.width; aim.y = ((e.clientY - r.top) / r.height) * canvas.height; drawDuck(); });
+    canvas.addEventListener("click", e => { if (activeGame !== "duck") return; const r = canvas.getBoundingClientRect(); aim.x = ((e.clientX - r.left) / r.width) * canvas.width; aim.y = ((e.clientY - r.top) / r.height) * canvas.height; shootDuck(aim.x, aim.y); });
 
     async function load(next) {
       cat = next; idx = -1;
@@ -855,43 +690,36 @@
       grid.innerHTML = "<div class='meta'>Cargando...</div>";
 
       if (cat === "games") { list = []; render(); showGame(activeGame); return; }
-      if (cat === "ads") list = getAds();
-      else if (cat === "favorites") list = getFavs();
-      else if (cat === "argentina") list = dedupe([...AR_CHANNELS, ...(await fetchCountryList(["ar"]))]);
-      else if (M3U_COUNTRIES[cat]) list = await fetchCountryList(M3U_COUNTRIES[cat]);
-      else if (M3U_CATEGORIES[cat]) list = await fetchCategoryList(M3U_CATEGORIES[cat]);
-      else if (cat === "radio") {
-        const r = await fetch("https://de1.api.radio-browser.info/json/stations/topvote/350").catch(() => null);
-        const d = r && r.ok ? await r.json() : [];
-        list = dedupe(d.filter(s => s.url_resolved).map(s => ({ name: s.name, country: s.countrycode || "RAD", url: s.url_resolved, audio: true })));
+      if (cat === "ads") list = dedupeScoped(getAds(), true);
+      else if (cat === "favorites") list = dedupeScoped(getFavs(), true);
+      else if (cat === "argentina") list = dedupeScoped([...AR_CHANNELS, ...(await fetchCountryList(["ar"]))]);
+      else if (M3U_COUNTRIES[cat]) list = dedupeScoped(await fetchCountryList(M3U_COUNTRIES[cat]));
+      else if (cat === "news") {
+        const remoteNews = await fetchUrlList(["https://iptv-org.github.io/iptv/categories/news.m3u"], "NOT");
+        list = dedupeScoped([...AR_CHANNELS.filter(x => isNewsChannel(x.name)), ...remoteNews.filter(x => isNewsChannel(x.name))]);
+      } else if (cat === "music") {
+        list = dedupeScoped(await fetchUrlList(["https://iptv-org.github.io/iptv/categories/music.m3u"], "MUS"));
+      } else if (cat === "docs") {
+        const remoteDocs = await fetchUrlList(["https://iptv-org.github.io/iptv/categories/documentary.m3u"], "DOC");
+        list = dedupeScoped([...DOCS_PUBLIC, ...remoteDocs.filter(x => !isNewsChannel(x.name))]);
+      } else if (cat === "cams") {
+        const remoteCams = await fetchUrlList(["https://iptv-org.github.io/iptv/categories/outdoor.m3u", "https://iptv-org.github.io/iptv/categories/travel.m3u"], "CAM");
+        list = dedupeScoped([...CAMS_PUBLIC, ...remoteCams.filter(x => !isNewsChannel(x.name))]);
       } else if (cat === "movies") {
-        const [r1, r2, r3, hispanos] = await Promise.all([
-          fetchUrlList(["https://iptv-org.github.io/iptv/categories/movies.m3u", "https://cdn.jsdelivr.net/gh/iptv-org/iptv@master/categories/movies.m3u"], "CINE"),
-          fetchUrlList(["https://iptv-org.github.io/iptv/categories/series.m3u", "https://cdn.jsdelivr.net/gh/iptv-org/iptv@master/categories/series.m3u"], "SERIE"),
-          fetchUrlList(["https://iptv-org.github.io/iptv/categories/animation.m3u"], "ANIM"),
-          fetchCountryList(["ar", "mx", "es", "co", "cl"])
-        ]);
-        const esChannels = hispanos.filter(x => isSpanishTitle(x.name, x.country));
-        list = dedupe([...esChannels, ...MOVIES_EXTRA, ...r1, ...r2, ...r3]);
+        const remoteMovies = await fetchUrlList(["https://iptv-org.github.io/iptv/categories/movies.m3u"], "CINE");
+        list = dedupeScoped([...MOVIES_PUBLIC, ...remoteMovies.filter(x => !isNewsChannel(x.name))]);
       } else if (cat === "telenovelas") {
-        const [r1, r2, r3] = await Promise.all([
-          fetchUrlList(["https://iptv-org.github.io/iptv/categories/series.m3u"], "NOV"),
-          fetchCountryList(["mx", "br", "co"]),
-          fetchUrlList(["https://iptv-org.github.io/iptv/languages/spa.m3u"], "ES")
-        ]);
-        list = dedupe([...r1, ...r2, ...r3].filter(x => /novela|telenovela|drama|serie|tv|canal/i.test(x.name)));
+        const remoteSeries = await fetchUrlList(["https://iptv-org.github.io/iptv/categories/series.m3u"], "NOV");
+        list = dedupeScoped([...NOVELAS_PUBLIC, ...remoteSeries.filter(x => !isNewsChannel(x.name) && /novela|telenovela|drama|serie/i.test(x.name))]);
       } else if (cat === "cartoons") {
-        const [r1, r2, r3] = await Promise.all([
-          fetchUrlList(["https://iptv-org.github.io/iptv/categories/kids.m3u"], "KIDS"),
-          fetchUrlList(["https://iptv-org.github.io/iptv/categories/animation.m3u"], "ANIME"),
-          fetchUrlList(["https://iptv-org.github.io/iptv/categories/family.m3u"], "FAM")
-        ]);
-        list = dedupe([...r1, ...r2, ...r3]);
+        const remoteKids = await fetchUrlList(["https://iptv-org.github.io/iptv/categories/kids.m3u", "https://iptv-org.github.io/iptv/categories/animation.m3u"], "ANIME");
+        list = dedupeScoped([...CARTOONS_PUBLIC, ...remoteKids.filter(x => !isNewsChannel(x.name))]);
       } else if (cat === "sports") {
-        list = await fetchUrlList([
-          "https://iptv-org.github.io/iptv/categories/sports.m3u",
-          "https://cdn.jsdelivr.net/gh/iptv-org/iptv@master/categories/sports.m3u"
-        ], "DEP");
+        list = dedupeScoped(await fetchUrlList(["https://iptv-org.github.io/iptv/categories/sports.m3u"], "DEP"));
+      } else if (cat === "radio") {
+        const r = await fetch("https://de1.api.radio-browser.info/json/stations/topvote/300").catch(() => null);
+        const d = r && r.ok ? await r.json() : [];
+        list = dedupeScoped(d.filter(s => s.url_resolved).map(s => ({ name: s.name, country: s.countrycode || "RAD", url: s.url_resolved, audio: true })));
       }
 
       const countries = [...new Set(list.map(x => (x.country || "").toUpperCase()).filter(Boolean))].sort();
@@ -904,9 +732,9 @@
 
     function render() {
       const items = filtered();
-      document.getElementById("count").textContent = `${items.length} canales`;
+      document.getElementById("count").textContent = `${items.length} títulos`;
       grid.innerHTML = "";
-      if (!items.length) { grid.innerHTML = `<div class="meta">${cat === "games" ? "Jugá directo arriba con audio y control remoto." : "Sin resultados."}</div>`; return; }
+      if (!items.length) { grid.innerHTML = `<div class="meta">${cat === "games" ? "Jugá contra la máquina arriba." : "Sin resultados."}</div>`; return; }
       items.forEach((item, i) => {
         const d = document.createElement("div"); d.className = "card" + (i === idx ? " active" : ""); d.tabIndex = 0;
         const fav = isFav(item), daysLeft = item.expires ? Math.max(1, Math.ceil((item.expires - Date.now()) / DAY)) : null;
@@ -922,20 +750,14 @@
       if (!enforceRegistrationGate()) return;
       if (isLocked() && cat !== "ads") { document.getElementById("memberModal").classList.add("open"); return; }
       if (!isAutoFallback) fallbackAttempts = 0;
-      idx = i; currentItem = item; saveLastChannel(item);
+      idx = i; currentItem = item;
       document.getElementById("nowTitle").textContent = item.name;
       if (hls) { hls.destroy(); hls = null; }
       streamStatus.textContent = "Conectando señal...";
       const tryNextInternal = () => {
         const items = filtered();
-        if (items.length > 1 && fallbackAttempts < 4) {
-          fallbackAttempts++;
-          const nextIdx = (idx + 1) % items.length;
-          streamStatus.textContent = `Señal caída, probando ${items[nextIdx].name}...`;
-          play(items[nextIdx], nextIdx, true);
-        } else {
-          streamStatus.textContent = "Señal no disponible en este momento. Probá Reintentar o Siguiente.";
-        }
+        if (items.length > 1 && fallbackAttempts < 4) { fallbackAttempts++; const nextIdx = (idx + 1) % items.length; streamStatus.textContent = `Señal caída, probando ${items[nextIdx].name}...`; play(items[nextIdx], nextIdx, true); }
+        else streamStatus.textContent = "Señal no disponible en este momento. Probá Reintentar o Siguiente.";
       };
       if (item.audio || cat === "radio") {
         formatBadge.className = "badge live"; formatBadge.textContent = "AUDIO";
@@ -944,7 +766,7 @@
       } else {
         audio.style.display = "none"; audio.pause(); video.style.display = "block";
         const isHls = item.url.includes(".m3u8");
-        formatBadge.className = "badge live"; formatBadge.textContent = isHls ? "HLS" : "VIDEO";
+        formatBadge.className = "badge live"; formatBadge.textContent = isHls ? "HLS" : "DOMINIO PÚBLICO";
         if (isHls && window.Hls && Hls.isSupported()) {
           hls = new Hls(); hls.loadSource(item.url); hls.attachMedia(video);
           hls.on(Hls.Events.MANIFEST_PARSED, () => { video.play().catch(() => {}); streamStatus.textContent = "Reproduciendo transmisión."; });
@@ -960,160 +782,71 @@
     function showGame(mode) {
       activeGame = mode; clearInterval(gameTimer);
       document.querySelectorAll("#arcadePanel .bar .btn").forEach(b => b.classList.remove("btn-primary"));
-      const activeBtn = { duck:"gDuck", kombat:"gKombat", war:"gWar", cars:"gCars", moto:"gMoto", pacman:"gPacman", invaders:"gInvaders", tetris:"gTetris", breakout:"gBreakout", snake:"gSnake", "2048":"g2048", chess:"gChess", checkers:"gCheckers", oca:"gOca", truco:"gTruco" }[mode];
+      const activeBtn = { duck:"gDuck", kombat:"gKombat", war:"gWar", pong:"gPong", cars:"gCars", moto:"gMoto", pacman:"gPacman", invaders:"gInvaders", tetris:"gTetris", breakout:"gBreakout", snake:"gSnake", "2048":"g2048", chess:"gChess", checkers:"gCheckers", oca:"gOca", truco:"gTruco" }[mode];
       if (activeBtn) document.getElementById(activeBtn).classList.add("btn-primary");
-      document.getElementById("canvasBox").style.display = ["duck","kombat","war","cars","moto","pacman","invaders","tetris","breakout","snake"].includes(mode) ? "block" : "none";
+      document.getElementById("canvasBox").style.display = ["duck","kombat","war","pong","cars","moto","pacman","invaders","tetris","breakout","snake"].includes(mode) ? "block" : "none";
       document.getElementById("board2048Box").style.display = mode === "2048" ? "block" : "none";
       document.getElementById("board8Box").style.display = ["chess","checkers"].includes(mode) ? "block" : "none";
       document.getElementById("ocaBox").style.display = mode === "oca" ? "block" : "none";
       document.getElementById("trucoBox").style.display = mode === "truco" ? "block" : "none";
-      if (mode === "duck") initDuck();
-      else if (mode === "kombat") initKombat();
-      else if (mode === "war") initWar();
-      else if (mode === "cars") initCars();
-      else if (mode === "moto") initMoto();
-      else if (mode === "pacman") initPacman();
-      else if (mode === "invaders") initInvaders();
-      else if (mode === "tetris") initTetris();
-      else if (mode === "breakout") initBreakout();
-      else if (mode === "snake") initSnake();
-      else if (mode === "2048") init2048();
-      else if (mode === "chess") initChess();
-      else if (mode === "checkers") initCheckers();
-      else if (mode === "oca") initOca();
-      else if (mode === "truco") dealTruco();
+      if (mode === "duck") initDuck(); else if (mode === "kombat") initKombat(); else if (mode === "war") initWar(); else if (mode === "pong") initPong(); else if (mode === "cars") initCars(); else if (mode === "moto") initMoto(); else if (mode === "pacman") initPacman(); else if (mode === "invaders") initInvaders(); else if (mode === "tetris") initTetris(); else if (mode === "breakout") initBreakout(); else if (mode === "snake") initSnake(); else if (mode === "2048") init2048(); else if (mode === "chess") initChess(); else if (mode === "checkers") initCheckers(); else if (mode === "oca") initOca(); else if (mode === "truco") dealTruco();
     }
 
-    document.getElementById("gDuck").onclick = () => showGame("duck");
-    document.getElementById("gKombat").onclick = () => showGame("kombat");
-    document.getElementById("gWar").onclick = () => showGame("war");
-    document.getElementById("gCars").onclick = () => showGame("cars");
-    document.getElementById("gMoto").onclick = () => showGame("moto");
-    document.getElementById("gPacman").onclick = () => showGame("pacman");
-    document.getElementById("gInvaders").onclick = () => showGame("invaders");
-    document.getElementById("gTetris").onclick = () => showGame("tetris");
-    document.getElementById("gBreakout").onclick = () => showGame("breakout");
-    document.getElementById("gSnake").onclick = () => showGame("snake");
-    document.getElementById("g2048").onclick = () => showGame("2048");
-    document.getElementById("gChess").onclick = () => showGame("chess");
-    document.getElementById("gCheckers").onclick = () => showGame("checkers");
-    document.getElementById("gOca").onclick = () => showGame("oca");
-    document.getElementById("gTruco").onclick = () => showGame("truco");
+    document.getElementById("gDuck").onclick = () => showGame("duck"); document.getElementById("gKombat").onclick = () => showGame("kombat"); document.getElementById("gWar").onclick = () => showGame("war"); document.getElementById("gPong").onclick = () => showGame("pong"); document.getElementById("gCars").onclick = () => showGame("cars"); document.getElementById("gMoto").onclick = () => showGame("moto"); document.getElementById("gPacman").onclick = () => showGame("pacman"); document.getElementById("gInvaders").onclick = () => showGame("invaders"); document.getElementById("gTetris").onclick = () => showGame("tetris"); document.getElementById("gBreakout").onclick = () => showGame("breakout"); document.getElementById("gSnake").onclick = () => showGame("snake"); document.getElementById("g2048").onclick = () => showGame("2048"); document.getElementById("gChess").onclick = () => showGame("chess"); document.getElementById("gCheckers").onclick = () => showGame("checkers"); document.getElementById("gOca").onclick = () => showGame("oca"); document.getElementById("gTruco").onclick = () => showGame("truco");
     document.getElementById("resetGameBtn").onclick = () => showGame(activeGame);
-    document.getElementById("rollOcaBtn").onclick = rollOca;
-    document.getElementById("dealTrucoBtn").onclick = dealTruco;
-    document.getElementById("envidoBtn").onclick = () => { const env = calcEnvido(currentHand); beep(760, 0.12, "triangle"); document.getElementById("gameScore").textContent = `Truco — ¡Envido cantado! (${env} pts)`; };
-    document.getElementById("trucoBtn").onclick = () => { beep(920, 0.14, "square"); document.getElementById("gameScore").textContent = "Truco — ¡Quiero retruco!"; };
-    document.getElementById("gameSoundBtn").onclick = () => { gameSoundOn = !gameSoundOn; document.getElementById("gameSoundBtn").textContent = gameSoundOn ? "🔊 Audio ON" : "🔇 Mute"; };
+    document.getElementById("rollOcaBtn").onclick = rollOca; document.getElementById("dealTrucoBtn").onclick = dealTruco;
+    document.getElementById("envidoBtn").onclick = () => { const uEnv=calcEnvido(userHand),cEnv=calcEnvido(cpuHand); if(uEnv>=cEnv) ptsUser+=2; else ptsCpu+=2; document.getElementById("trucoTable").textContent=`Envido: Vos ${uEnv} vs CPU ${cEnv}`; document.getElementById("gameScore").textContent=`Truco CPU — Vos ${ptsUser} · CPU ${ptsCpu}`; };
+    document.getElementById("trucoBtn").onclick = () => { const ok=cpuHand.some(c=>trucoPower(c)>=70); document.getElementById("trucoTable").textContent=ok?"CPU: ¡Quiero!":"CPU: No quiero (+1)"; if(!ok) ptsUser++; };
+    document.getElementById("gameSoundBtn").onclick = () => { gameSoundOn=!gameSoundOn; document.getElementById("gameSoundBtn").textContent=gameSoundOn?"🔊 Audio ON":"🔇 Mute"; };
 
     const handleGameInput = action => {
-      if (activeGame === "duck") {
-        if (action === "left") aim.x = Math.max(16, aim.x - 26); if (action === "right") aim.x = Math.min(364, aim.x + 26);
-        if (action === "up") aim.y = Math.max(16, aim.y - 24); if (action === "down") aim.y = Math.min(240, aim.y + 24);
-        if (action === "rotate") shootDuck(aim.x, aim.y); drawDuck();
-      } else if (activeGame === "kombat") {
-        if (action === "left") p1.x = Math.max(10, p1.x - 20); if (action === "right") p1.x = Math.min(p2.x - 42, p1.x + 20);
-        if (action === "rotate" || action === "up") kombatAttack();
-      } else if (activeGame === "war") {
-        if (action === "left") tankX = Math.max(8, tankX - 22); if (action === "right") tankX = Math.min(338, tankX + 22);
-        if (action === "rotate" || action === "up") { tankShots.push({ x: tankX + 17, y: 222 }); beep(660, 0.05); }
-      } else if (activeGame === "cars") {
-        if (action === "left") carLane = Math.max(0, carLane - 1); if (action === "right") carLane = Math.min(3, carLane + 1);
-      } else if (activeGame === "moto") {
-        if ((action === "rotate" || action === "up") && motoY >= 214) { motoVy = -14; beep(720, 0.08, "triangle"); }
-      } else if (activeGame === "pacman") {
-        if (action === "left") movePacman(-1, 0); if (action === "right") movePacman(1, 0); if (action === "up") movePacman(0, -1); if (action === "down") movePacman(0, 1);
-      } else if (activeGame === "invaders") {
-        if (action === "left") shipX = Math.max(8, shipX - 22); if (action === "right") shipX = Math.min(334, shipX + 22);
-        if ((action === "rotate" || action === "up") && !bullet) { bullet = { x: shipX + 19, y: 238 }; beep(640, 0.05); }
-      } else if (activeGame === "tetris") {
-        if (action === "left" && !collide(piece.x - 1, piece.y, piece.shape)) { piece.x--; beep(320, 0.03); }
-        if (action === "right" && !collide(piece.x + 1, piece.y, piece.shape)) { piece.x++; beep(320, 0.03); }
-        if (action === "down" && !collide(piece.x, piece.y + 1, piece.shape)) piece.y++;
-        if (action === "rotate" || action === "up") { const rot = rotateShape(piece.shape); if (!collide(piece.x, piece.y, rot)) { piece.shape = rot; beep(520, 0.05); } }
-        drawTetris();
-      } else if (activeGame === "breakout") {
-        if (action === "left") paddleX = Math.max(0, paddleX - 26); if (action === "right") paddleX = Math.min(304, paddleX + 26);
-        if (action === "rotate" || action === "up") ball.dy = -Math.abs(ball.dy || 2.8);
-      } else if (activeGame === "snake") {
-        const map = { up: [0,-1], down: [0,1], left: [-1,0], right: [1,0] }, m = map[action];
-        if (m && !(dir.x === -m[0] && dir.y === -m[1])) dir = { x: m[0], y: m[1] };
-      } else if (activeGame === "2048" && ["up","down","left","right"].includes(action)) move2048(action);
+      if (activeGame === "duck") { if (action==="left") aim.x=Math.max(16,aim.x-26); if (action==="right") aim.x=Math.min(364,aim.x+26); if (action==="up") aim.y=Math.max(16,aim.y-24); if (action==="down") aim.y=Math.min(240,aim.y+24); if (action==="rotate") shootDuck(aim.x,aim.y); drawDuck(); }
+      else if (activeGame === "kombat") { if (action==="left") p1.x=Math.max(10,p1.x-20); if (action==="right") p1.x=Math.min(p2.x-42,p1.x+20); if (action==="rotate"||action==="up") kombatAttack(); }
+      else if (activeGame === "war") { if (action==="left") tankX=Math.max(8,tankX-22); if (action==="right") tankX=Math.min(338,tankX+22); if (action==="rotate"||action==="up") tankShots.push({x:tankX+17,y:222}); }
+      else if (activeGame === "pong") { if (action==="up") pongY=Math.max(0,pongY-24); if (action==="down") pongY=Math.min(224,pongY+24); }
+      else if (activeGame === "cars") { if (action==="left") carLane=Math.max(0,carLane-1); if (action==="right") carLane=Math.min(3,carLane+1); }
+      else if (activeGame === "moto") { if ((action==="rotate"||action==="up")&&motoY>=214) motoVy=-14; }
+      else if (activeGame === "pacman") { if (action==="left") movePacman(-1,0); if (action==="right") movePacman(1,0); if (action==="up") movePacman(0,-1); if (action==="down") movePacman(0,1); }
+      else if (activeGame === "invaders") { if (action==="left") shipX=Math.max(8,shipX-22); if (action==="right") shipX=Math.min(334,shipX+22); if ((action==="rotate"||action==="up")&&!bullet) bullet={x:shipX+19,y:238}; }
+      else if (activeGame === "tetris") { if (action==="left"&&!collide(piece.x-1,piece.y,piece.shape)) piece.x--; if (action==="right"&&!collide(piece.x+1,piece.y,piece.shape)) piece.x++; if (action==="down"&&!collide(piece.x,piece.y+1,piece.shape)) piece.y++; if (action==="rotate"||action==="up"){const rot=rotateShape(piece.shape);if(!collide(piece.x,piece.y,rot)) piece.shape=rot;} drawTetris(); }
+      else if (activeGame === "breakout") { if (action==="left") paddleX=Math.max(0,paddleX-26); if (action==="right") paddleX=Math.min(304,paddleX+26); if (action==="rotate"||action==="up") ball.dy=-Math.abs(ball.dy||2.8); }
+      else if (activeGame === "snake") { const map={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]},m=map[action]; if(m&&!(dir.x===-m[0]&&dir.y===-m[1])) dir={x:m[0],y:m[1]}; }
+      else if (activeGame === "2048" && ["up","down","left","right"].includes(action)) move2048(action);
       else if (activeGame === "oca" && action === "rotate") rollOca();
     };
-    document.getElementById("padRotate").onclick = () => handleGameInput("rotate");
-    document.getElementById("padUp").onclick = () => handleGameInput("up");
-    document.getElementById("padDown").onclick = () => handleGameInput("down");
-    document.getElementById("padLeft").onclick = () => handleGameInput("left");
-    document.getElementById("padRight").onclick = () => handleGameInput("right");
+    document.getElementById("padRotate").onclick = () => handleGameInput("rotate"); document.getElementById("padUp").onclick = () => handleGameInput("up"); document.getElementById("padDown").onclick = () => handleGameInput("down"); document.getElementById("padLeft").onclick = () => handleGameInput("left"); document.getElementById("padRight").onclick = () => handleGameInput("right");
 
-    function buildSupportPayload() {
-      const area = document.getElementById("msgArea").value, name = document.getElementById("msgName").value.trim() || "Sin nombre", reply = document.getElementById("msgReply").value.trim() || "No informado", code = document.getElementById("msgCode").value.trim() || "N/A", body = document.getElementById("msgBody").value.trim(), channel = currentItem?.name || "Ninguno", subject = `[Vixi TV - ${area}] ${name}`;
-      return { area, name, reply, code, channel, body, subject, text: [`Área: ${area}`,`Nombre/Marca: ${name}`,`Contacto: ${reply}`,`Código anunciante: ${code}`,`Canal actual: ${channel}`,`Mensaje:\n${body}`].join("\n") };
-    }
-    document.getElementById("sendMailBtn").onclick = async () => { const p = buildSupportPayload(), s = document.getElementById("msgStatus"); if (!p.body) { s.textContent = "Escribí tu mensaje antes de enviar."; return; } await cloudInsertMessage({ area: p.area, sender_name: p.name, contact: p.reply, advertiser_code: p.code, channel_name: p.channel, body: p.body }); window.location.href = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(p.subject)}&body=${encodeURIComponent(p.text)}`; s.textContent = `Abriendo correo hacia ${SUPPORT_EMAIL} (respuesta sujeta a demora).`; };
-    document.getElementById("copyMailBtn").onclick = async () => { const p = buildSupportPayload(), s = document.getElementById("msgStatus"); if (!p.body) { s.textContent = "Escribí un mensaje para copiar."; return; } try { await navigator.clipboard.writeText(`Para: ${SUPPORT_EMAIL}\nAsunto: ${p.subject}\n\n${p.text}`); s.textContent = `Copiado. Pegalo en tu correo a ${SUPPORT_EMAIL}.`; } catch { s.textContent = `Enviá tu consulta a ${SUPPORT_EMAIL}.`; } };
+    function buildSupportPayload() { const area=document.getElementById("msgArea").value,name=document.getElementById("msgName").value.trim()||"Sin nombre",reply=document.getElementById("msgReply").value.trim()||"No informado",code=document.getElementById("msgCode").value.trim()||"N/A",body=document.getElementById("msgBody").value.trim(),channel=currentItem?.name||"Ninguno",subject=`[Vixi TV - ${area}] ${name}`; return {area,name,reply,code,channel,body,subject,text:[`Área: ${area}`,`Nombre/Marca: ${name}`,`Contacto: ${reply}`,`Código anunciante: ${code}`,`Canal actual: ${channel}`,`Mensaje:\n${body}`].join("\n")}; }
+    document.getElementById("sendMailBtn").onclick = async () => { const p=buildSupportPayload(),s=document.getElementById("msgStatus"); if(!p.body){s.textContent="Escribí tu mensaje antes de enviar.";return;} await cloudInsertMessage({area:p.area,sender_name:p.name,contact:p.reply,advertiser_code:p.code,channel_name:p.channel,body:p.body}); window.location.href=`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(p.subject)}&body=${encodeURIComponent(p.text)}`; s.textContent=`Abriendo correo hacia ${SUPPORT_EMAIL}.`; };
+    document.getElementById("copyMailBtn").onclick = async () => { const p=buildSupportPayload(),s=document.getElementById("msgStatus"); if(!p.body){s.textContent="Escribí un mensaje para copiar.";return;} try{await navigator.clipboard.writeText(`Para: ${SUPPORT_EMAIL}\nAsunto: ${p.subject}\n\n${p.text}`);s.textContent="Copiado.";}catch{s.textContent=`Enviá a ${SUPPORT_EMAIL}.`;}};
 
     document.querySelectorAll(".tab").forEach(b => b.onclick = () => load(b.dataset.cat));
-    document.getElementById("prevBtn").onclick = () => stepInternal(-1);
-    document.getElementById("nextBtn").onclick = () => stepInternal(1);
+    document.getElementById("prevBtn").onclick = () => stepInternal(-1); document.getElementById("nextBtn").onclick = () => stepInternal(1);
     document.getElementById("retryBtn").onclick = () => { if (currentItem) play(currentItem, idx); };
-    document.getElementById("theaterBtn").onclick = () => { const on = appRoot.classList.toggle("theater"); document.getElementById("theaterBtn").textContent = on ? "Salir de cine" : "Modo cine"; };
+    document.getElementById("theaterBtn").onclick = () => { const on=appRoot.classList.toggle("theater"); document.getElementById("theaterBtn").textContent=on?"Salir de cine":"Modo cine"; };
     document.addEventListener("keydown", e => {
-      if (["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement?.tagName)) return;
-      if (cat === "games") {
-        if (e.key === "ArrowUp") { e.preventDefault(); handleGameInput("up"); }
-        if (e.key === "ArrowDown") { e.preventDefault(); handleGameInput("down"); }
-        if (e.key === "ArrowLeft") { e.preventDefault(); handleGameInput("left"); }
-        if (e.key === "ArrowRight") { e.preventDefault(); handleGameInput("right"); }
-        if (e.key === " " || e.key === "Enter") { e.preventDefault(); handleGameInput("rotate"); }
-        return;
-      }
-      if (e.key === "ArrowUp") { e.preventDefault(); setVolume(0.1); }
-      if (e.key === "ArrowDown") { e.preventDefault(); setVolume(-0.1); }
-      if (e.key === "ArrowLeft") document.getElementById("prevBtn").click();
-      if (e.key === "ArrowRight") document.getElementById("nextBtn").click();
-      if (e.key === "Escape") {
-        if (document.fullscreenElement) document.exitFullscreen?.();
-        else if (document.webkitFullscreenElement) document.webkitExitFullscreen?.();
-        appRoot.classList.remove("tv-fullscreen");
-        fullscreenBtn.textContent = "Pantalla completa";
-        if (appRoot.classList.contains("theater")) { appRoot.classList.remove("theater"); document.getElementById("theaterBtn").textContent = "Modo cine"; }
-      }
-      if (e.key.toLowerCase() === "m") { e.preventDefault(); toggleMute(); }
-      if (e.key.toLowerCase() === "f") { e.preventDefault(); toggleTvFullscreen(); }
+      if (["INPUT","SELECT","TEXTAREA"].includes(document.activeElement?.tagName)) return;
+      if (cat === "games") { if (e.key==="ArrowUp"){e.preventDefault();handleGameInput("up");} if (e.key==="ArrowDown"){e.preventDefault();handleGameInput("down");} if (e.key==="ArrowLeft"){e.preventDefault();handleGameInput("left");} if (e.key==="ArrowRight"){e.preventDefault();handleGameInput("right");} if (e.key===" "||e.key==="Enter"){e.preventDefault();handleGameInput("rotate");} return; }
+      if (e.key==="ArrowUp"){e.preventDefault();setVolume(0.1);} if (e.key==="ArrowDown"){e.preventDefault();setVolume(-0.1);} if (e.key==="ArrowLeft") document.getElementById("prevBtn").click(); if (e.key==="ArrowRight") document.getElementById("nextBtn").click();
+      if (e.key==="Escape"){ if(document.fullscreenElement)document.exitFullscreen?.(); else if(document.webkitFullscreenElement)document.webkitExitFullscreen?.(); appRoot.classList.remove("tv-fullscreen"); fullscreenBtn.textContent="Pantalla completa"; if(appRoot.classList.contains("theater")){appRoot.classList.remove("theater");document.getElementById("theaterBtn").textContent="Modo cine";} }
+      if (e.key.toLowerCase()==="m"){e.preventDefault();toggleMute();} if (e.key.toLowerCase()==="f"){e.preventDefault();toggleTvFullscreen();}
     });
-    document.getElementById("langSelect").onchange = e => { lang = e.target.value; localStorage.setItem("vixi_lang", lang); };
+    document.getElementById("langSelect").onchange = e => { lang=e.target.value; localStorage.setItem("vixi_lang",lang); };
     q.oninput = render; country.onchange = render;
 
-    document.getElementById("addAdBtn").onclick = () => {
-      const name = document.getElementById("adTitle").value.trim(), url = document.getElementById("adUrl").value.trim(), code = document.getElementById("adCode").value.trim(), msg = document.getElementById("adMsg");
-      if (!name || !url || !code) { msg.textContent = "Completá marca, URL del video y código."; return; }
-      const ads = getAds(); ads.unshift({ name, country: "PUBLICIDAD", url, expires: Date.now() + 30 * DAY });
-      localStorage.setItem("vixi_ads", JSON.stringify(ads)); msg.textContent = "Publicidad publicada por 30 días.";
-      if (cat === "ads") { list = ads; render(); }
-    };
+    document.getElementById("addAdBtn").onclick = () => { const name=document.getElementById("adTitle").value.trim(),url=document.getElementById("adUrl").value.trim(),code=document.getElementById("adCode").value.trim(),msg=document.getElementById("adMsg"); if(!name||!url||!code){msg.textContent="Completá marca, URL y código.";return;} const ads=getAds(); ads.unshift({name,country:"PUBLICIDAD",url,expires:Date.now()+30*DAY}); localStorage.setItem("vixi_ads",JSON.stringify(ads)); msg.textContent="Publicidad publicada por 30 días."; if(cat==="ads"){list=ads;render();} };
 
-    const modal = document.getElementById("memberModal");
-    document.getElementById("memberBtn").onclick = () => { updateLockUI(); modal.classList.add("open"); };
-    document.getElementById("unlockOpenBtn").onclick = () => { updateLockUI(); modal.classList.add("open"); };
-    document.getElementById("closeModal").onclick = () => modal.classList.remove("open");
+    const modal=document.getElementById("memberModal");
+    document.getElementById("memberBtn").onclick=()=>{updateLockUI();modal.classList.add("open");}; document.getElementById("unlockOpenBtn").onclick=()=>{updateLockUI();modal.classList.add("open");}; document.getElementById("closeModal").onclick=()=>modal.classList.remove("open");
+    const apkModal=document.getElementById("apkModal");
+    document.getElementById("apkDownloadLink").href=APK_URL; document.getElementById("apkBtn").onclick=()=>apkModal.classList.add("open"); document.getElementById("closeApkModal").onclick=()=>apkModal.classList.remove("open");
 
-    const apkModal = document.getElementById("apkModal");
-    document.getElementById("apkDownloadLink").href = APK_URL;
-    document.getElementById("apkBtn").onclick = () => apkModal.classList.add("open");
-    document.getElementById("closeApkModal").onclick = () => apkModal.classList.remove("open");
-
-    document.getElementById("rSubmit").onclick = async () => { const ok = await registerAndStartTrial(document.getElementById("rName").value.trim(), document.getElementById("rLast").value.trim(), document.getElementById("rCountry").value.trim() || "AR", document.getElementById("rDoc").value.trim(), document.getElementById("rMsg")); if (ok && !isLocked()) { reqRegModal.classList.remove("open"); if (currentItem) play(currentItem, idx); } };
-    document.getElementById("saveMember").onclick = async () => { const doc = document.getElementById("mDoc").value.trim(), ok = await registerAndStartTrial(document.getElementById("mName").value.trim(), document.getElementById("mLast").value.trim(), document.getElementById("mCountry").value.trim() || "AR", doc, null); if (!ok && normDoc(doc)) { document.getElementById("memberStatus").textContent = `El documento ${doc} ya utilizó su prueba de ${TRIAL_DAYS} días y requiere pago ($5.000 ARS).`; lockOverlay.classList.add("show"); video.pause(); audio.pause(); } };
-    document.getElementById("markPaid").onclick = async () => {
-      const m = getMember() || { name: "Usuario", last: "", country: "AR", doc: "" }, key = normDoc(m.doc), validUntil = Date.now() + 30 * DAY;
-      if (key) { const ledger = readLedger(); ledger[key] = { ...(ledger[key] || {}), doc: m.doc, name: m.name, last: m.last, trialUsed: true, validUntil, blocked: false, exception: false }; writeLedger(ledger); await cloudUpsertMember({ doc_key: key, doc_raw: m.doc, full_name: `${m.name} ${m.last}`.trim(), country: m.country || "AR", trial_used: true, valid_until: new Date(validUntil).toISOString(), blocked: false, exception_access: false }); }
-      localStorage.setItem("vixi_member", JSON.stringify({ ...m, validUntil, blocked: false })); updateLockUI();
-    };
+    document.getElementById("rSubmit").onclick=async()=>{const ok=await registerAndStartTrial(document.getElementById("rName").value.trim(),document.getElementById("rLast").value.trim(),document.getElementById("rCountry").value.trim()||"AR",document.getElementById("rDoc").value.trim(),document.getElementById("rMsg"));if(ok&&!isLocked()){reqRegModal.classList.remove("open");if(currentItem)play(currentItem,idx);}};
+    document.getElementById("saveMember").onclick=async()=>{const doc=document.getElementById("mDoc").value.trim(),ok=await registerAndStartTrial(document.getElementById("mName").value.trim(),document.getElementById("mLast").value.trim(),document.getElementById("mCountry").value.trim()||"AR",doc,null);if(!ok&&normDoc(doc)){document.getElementById("memberStatus").textContent=`El documento ${doc} ya utilizó su prueba de ${TRIAL_DAYS} días y requiere pago ($5.000 ARS).`;lockOverlay.classList.add("show");video.pause();audio.pause();}};
+    document.getElementById("markPaid").onclick=async()=>{const m=getMember()||{name:"Usuario",last:"",country:"AR",doc:""},key=normDoc(m.doc),validUntil=Date.now()+30*DAY;if(key){const ledger=readLedger();ledger[key]={...(ledger[key]||{}),doc:m.doc,name:m.name,last:m.last,trialUsed:true,validUntil,blocked:false,exception:false};writeLedger(ledger);await cloudUpsertMember({doc_key:key,doc_raw:m.doc,full_name:`${m.name} ${m.last}`.trim(),country:m.country||"AR",trial_used:true,valid_until:new Date(validUntil).toISOString(),blocked:false,exception_access:false});}localStorage.setItem("vixi_member",JSON.stringify({...m,validUntil,blocked:false}));updateLockUI();};
 
     document.getElementById("langSelect").value = lang;
-    updateLockUI(); updateResumeBtn(); load("argentina");
+    updateLockUI(); load("argentina");
   </script>
 </body>
 </html>
