@@ -11,25 +11,35 @@
     * { box-sizing: border-box; }
     body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #070d1a; color: #f8fafc; }
     .app { display: grid; grid-template-columns: 230px 1fr; min-height: 100vh; }
-    .app.theater aside, .app.theater .grid, .app.theater .filter-bar, .app.theater .ad-panel, .app.theater .support-footer { display: none; }
+    .app.theater aside, .app.theater .grid, .app.theater .filter-bar, .app.theater .ad-panel, .app.theater .support-footer, .app.theater .news-banner, .app.theater .subtabs { display: none; }
     .app.theater { grid-template-columns: 1fr; }
     aside { background: #0a1224; border-right: 1px solid #1e293b; padding: 14px 10px; display: flex; flex-direction: column; gap: 7px; overflow-y: auto; }
     .tab { width: 100%; text-align: left; padding: 10px 12px; border-radius: 10px; border: 1px solid #334155; background: linear-gradient(180deg, #1e293b, #0f172a); color: #f8fafc; font-weight: 800; cursor: pointer; box-shadow: 0 3px 0 #020617; font-size: 0.9rem; }
     .tab.active { background: linear-gradient(180deg, #0284c7, #0369a1); border-color: #7dd3fc; transform: translateY(1px); box-shadow: 0 2px 0 #082f49; }
     .tab.ad-tab { border-color: #f59e0b; background: linear-gradient(180deg, #78350f, #451a03); }
     .tab.ad-tab.active { background: linear-gradient(180deg, #f59e0b, #d97706); color: #0f172a; }
+    /* Foco bien visible para control remoto / Android TV */
+    button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible, .card:focus-visible {
+      outline: 3px solid #f59e0b !important;
+      outline-offset: 2px;
+    }
     main { padding: 12px 16px 28px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
     .header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; background: #0a1224; border: 1px solid #1e293b; border-radius: 12px; padding: 10px 14px; }
     .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 1.25rem; letter-spacing: 0.5px; }
     .logo { width: 50px; height: 50px; border-radius: 10px; background: #0b1630; border: 1.5px solid #38bdf8; display: grid; place-items: center; overflow: hidden; flex-shrink: 0; }
     .logo img, .logo svg { width: 100%; height: 100%; object-fit: contain; display: block; }
     .header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .news-banner { background: linear-gradient(90deg, #0c4a6e, #0f172a); border: 1px solid #38bdf8; border-radius: 10px; padding: 8px 12px; font-size: 0.85rem; color: #e0f2fe; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .video-wrap { position: relative; width: 100%; background: #000; border-radius: 12px; overflow: hidden; border: 1px solid #1e293b; }
     video { width: 100%; height: auto; min-height: 360px; max-height: 64vh; display: block; background: #000; }
     audio { width: 100%; margin-top: 8px; border-radius: 10px; }
     .lock-overlay { position: absolute; inset: 0; background: rgba(7, 13, 26, 0.94); display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 20px; text-align: center; z-index: 10; }
     .lock-overlay.show { display: flex; }
     .bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .subtabs { display: none; gap: 8px; flex-wrap: wrap; }
+    .subtabs.show { display: flex; }
+    .subtab { padding: 7px 14px; border-radius: 999px; border: 1px solid #334155; background: #0f172a; color: #cbd5e1; font-weight: 700; cursor: pointer; font-size: 0.85rem; }
+    .subtab.active { background: #0284c7; border-color: #7dd3fc; color: #fff; }
     input, select, textarea, .btn { padding: 8px 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; text-decoration: none; font-weight: 700; cursor: pointer; font-size: 0.9rem; font-family: inherit; }
     input, textarea { flex: 1; min-width: 180px; cursor: text; font-weight: 500; }
     textarea { width: 100%; min-height: 92px; resize: vertical; }
@@ -38,6 +48,7 @@
     .btn-apk { background: linear-gradient(180deg, #059669, #047857); border-color: #6ee7b7; color: #ecfdf5; }
     .badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; background: #0f172a; border: 1px solid #334155; color: #38bdf8; }
     .badge.live { border-color: #22c55e; color: #86efac; }
+    .badge.ext { border-color: #f59e0b; color: #fde68a; }
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 9px; }
     .card { padding: 11px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; cursor: pointer; display: flex; flex-direction: column; gap: 6px; }
     .card.active { border-color: #f59e0b; }
@@ -79,23 +90,26 @@
 
   <div class="app" id="appRoot">
     <aside id="sideTabs">
-      <button class="tab active" data-cat="argentina">🇦🇷 Argentina</button>
-      <button class="tab" data-cat="favorites">⭐ Favoritos</button>
-      <button class="tab" data-cat="latam">🌎 Latam</button>
-      <button class="tab" data-cat="america">🗺️ América</button>
-      <button class="tab" data-cat="europe">🌍 Europa</button>
-      <button class="tab" data-cat="asia">🌏 Asia</button>
-      <button class="tab" data-cat="africa_oceania">🌐 África y Oceanía</button>
-      <button class="tab" data-cat="news">📰 Noticias 24/7</button>
-      <button class="tab" data-cat="music">🎵 Música en vivo</button>
-      <button class="tab" data-cat="docs">🌍 Documentales</button>
-      <button class="tab" data-cat="cams">📷 Cams en vivo</button>
-      <button class="tab" data-cat="movies">🎬 Películas y Series</button>
-      <button class="tab" data-cat="telenovelas">💃 Telenovelas</button>
-      <button class="tab" data-cat="cartoons">🎨 Dibujos Animados</button>
-      <button class="tab" data-cat="sports">⚽ Deportes</button>
-      <button class="tab" data-cat="radio">📻 Radios</button>
-      <button class="tab ad-tab" data-cat="ads">📢 Publicidad</button>
+      <button class="tab active" data-cat="argentina" type="button">🇦🇷 Argentina</button>
+      <button class="tab" data-cat="favorites" type="button">⭐ Favoritos</button>
+      <button class="tab" data-cat="latam" type="button">🌎 Latam</button>
+      <button class="tab" data-cat="america" type="button">🗺️ América</button>
+      <button class="tab" data-cat="europe" type="button">🌍 Europa</button>
+      <button class="tab" data-cat="asia" type="button">🌏 Asia</button>
+      <button class="tab" data-cat="africa_oceania" type="button">🌐 África y Oceanía</button>
+      <button class="tab" data-cat="news" type="button">📰 Noticias 24/7</button>
+      <button class="tab" data-cat="music" type="button">🎵 Música en vivo</button>
+      <button class="tab" data-cat="docs" type="button">🌍 Documentales</button>
+      <button class="tab" data-cat="cams" type="button">📷 Cams en vivo</button>
+      <button class="tab" data-cat="movies" type="button">🎬 Películas y Series</button>
+      <button class="tab" data-cat="telenovelas" type="button">💃 Telenovelas</button>
+      <button class="tab" data-cat="cartoons" type="button">🎨 Dibujos Animados</button>
+      <button class="tab" data-cat="classics" type="button">📺 Clásicos</button>
+      <button class="tab" data-cat="games" type="button">🎮 Juegos</button>
+      <button class="tab" data-cat="audiobooks" type="button">🎧 Audiolibros</button>
+      <button class="tab" data-cat="sports" type="button">⚽ Deportes</button>
+      <button class="tab" data-cat="radio" type="button">📻 Radios</button>
+      <button class="tab ad-tab" data-cat="ads" type="button">📢 Publicidad</button>
     </aside>
 
     <main>
@@ -140,7 +154,12 @@
         </div>
       </header>
 
-      <div class="video-wrap">
+      <div class="news-banner" id="newsBanner">
+        <span><strong>🔔 Novedades:</strong> Se sumaron <strong>Clásicos</strong> (castellano y otros idiomas), <strong>Juegos</strong> y <strong>Audiolibros</strong>.</span>
+        <span class="badge live">TV / Móvil</span>
+      </div>
+
+      <div class="video-wrap" id="videoWrap">
         <video id="video" controls autoplay playsinline crossorigin="anonymous"></video>
         <div id="lockOverlay" class="lock-overlay">
           <h3 style="margin:0;">Período gratuito finalizado</h3>
@@ -156,8 +175,14 @@
         <button id="prevBtn" class="btn" type="button">Anterior</button>
         <button id="nextBtn" class="btn btn-primary" type="button">Siguiente</button>
         <button id="retryBtn" class="btn" type="button">Reintentar señal</button>
+        <button id="fullscreenBtn" class="btn" type="button">Pantalla completa</button>
       </div>
       <div id="streamStatus" class="meta"></div>
+
+      <div id="classicSubtabs" class="subtabs">
+        <button class="subtab active" data-classic="es" type="button">🇦🇷 Clásicos en castellano</button>
+        <button class="subtab" data-classic="intl" type="button">🌍 Otros idiomas / Internacionales</button>
+      </div>
 
       <section id="adPanel" class="ad-panel">
         <h3 style="margin:0; color:#fbbf24;">📢 Canal de Publicidad Vixi TV — Oferta 30 días</h3>
@@ -288,11 +313,10 @@
       cams: { urls: ["https://iptv-org.github.io/iptv/categories/travel.m3u", "https://iptv-org.github.io/iptv/categories/outdoor.m3u"], tag: "CAM" }
     };
 
+    // Canal 10 web eliminado de la lista principal para evitar que saque del reproductor en TV
     const AR_CHANNELS = [
-      { name: "Canal 10 Tucumán (Enlace oficial)", country: "AR-TUC", url: "https://canal10.com.ar/", ext: true },
-      { name: "Canal 10 Tucumán (YouTube Live)", country: "AR-TUC", url: "https://www.youtube.com/@canal10tuc/live", ext: true },
-      { name: "El Ocho / Canal 8 Tucumán (YouTube)", country: "AR-TUC", url: "https://www.youtube.com/c/Canal8tucuman/streams", ext: true },
       { name: "+Perfil (TDA / HLS)", country: "AR-CABA", url: "https://unlimited1-us.dps.live/perfiltv/perfiltv.smil/perfiltv/livestream2/chunks.m3u8" },
+      { name: "El Ocho / Canal 8 Tucumán (YouTube)", country: "AR-TUC", url: "https://www.youtube.com/c/Canal8tucuman/streams", ext: true },
       { name: "TV Pública Argentina (Web)", country: "AR-BA", url: "https://www.tvpublica.com.ar/", ext: true }
     ];
 
@@ -303,13 +327,50 @@
       { name: "Manga — MANGA Plus (Shueisha)", country: "MANGA", url: "https://mangaplus.shueisha.co.jp", ext: true }
     ];
 
+    const CLASSICS_ES = [
+      { name: "El Chavo del 8 (Búsqueda)", country: "ES-CLÁS", url: "https://www.youtube.com/results?search_query=El+Chavo+del+8+capitulos+completos", ext: true },
+      { name: "Cantinflas (Búsqueda)", country: "ES-CLÁS", url: "https://www.youtube.com/results?search_query=Cantinflas+peliculas+completas", ext: true },
+      { name: "El Auto Fantástico (Español)", country: "ES-CLÁS", url: "https://www.youtube.com/results?search_query=El+Auto+Fantastico+espanol+latino", ext: true },
+      { name: "Brigada A (Español)", country: "ES-CLÁS", url: "https://www.youtube.com/results?search_query=Brigada+A+espanol+latino", ext: true },
+      { name: "El Llanero Solitario (Español)", country: "ES-CLÁS", url: "https://www.youtube.com/results?search_query=El+Llanero+Solitario+espanol", ext: true },
+      { name: "Robotech (Español)", country: "ES-CLÁS", url: "https://www.youtube.com/results?search_query=Robotech+espanol+latino", ext: true },
+      { name: "Dr. House (Español)", country: "ES-CLÁS", url: "https://www.youtube.com/results?search_query=Dr+House+espanol+latino", ext: true },
+      { name: "Grandes Valores del Tango", country: "AR-CLÁS", url: "https://www.youtube.com/results?search_query=Grandes+Valores+del+Tango", ext: true },
+      { name: "Finalísima (Archivo)", country: "AR-CLÁS", url: "https://www.youtube.com/results?search_query=Finalisima+programa+argentino", ext: true },
+      { name: "Jugate Conmigo (Archivo)", country: "AR-CLÁS", url: "https://www.youtube.com/results?search_query=Jugate+Conmigo+programa+completo", ext: true }
+    ];
+
+    const CLASSICS_INTL = [
+      { name: "Internet Archive — Classic TV", country: "INT-CLÁS", url: "https://archive.org/details/classic_tv", ext: true },
+      { name: "Bonanza (Original / EN)", country: "INT-CLÁS", url: "https://www.youtube.com/results?search_query=Bonanza+full+episodes", ext: true },
+      { name: "Little House on the Prairie (EN)", country: "INT-CLÁS", url: "https://www.youtube.com/results?search_query=Little+House+on+the+Prairie+full+episodes", ext: true },
+      { name: "Knight Rider (EN)", country: "INT-CLÁS", url: "https://www.youtube.com/results?search_query=Knight+Rider+classic+episodes", ext: true },
+      { name: "Tarzan Classic Series (EN)", country: "INT-CLÁS", url: "https://www.youtube.com/results?search_query=Tarzan+classic+TV+series", ext: true }
+    ];
+
+    const GAMES_LIST = [
+      { name: "ClassicReload (Retro Arcade/PC)", country: "JUEGOS", url: "https://classicreload.com/", ext: true },
+      { name: "Internet Archive — Arcade", country: "JUEGOS", url: "https://archive.org/details/internetarcade", ext: true },
+      { name: "Lichess (Ajedrez gratis)", country: "JUEGOS", url: "https://lichess.org/", ext: true },
+      { name: "2048 Clásico", country: "JUEGOS", url: "https://play2048.co/", ext: true }
+    ];
+
+    const AUDIOBOOKS_LIST = [
+      { name: "LibriVox — Audiolibros en Español", country: "AUDIO-ES", url: "https://librivox.org/search?primary_key=2&search_category=language&search_page=1&search_form=get_results", ext: true },
+      { name: "Internet Archive — Audiolibros", country: "AUDIO", url: "https://archive.org/details/audio_bookspoetry", ext: true },
+      { name: "YouTube — Audiolibros en Castellano", country: "AUDIO-ES", url: "https://www.youtube.com/results?search_query=audiolibros+completos+en+espanol", ext: true },
+      { name: "Radioteatro Argentino (Archivo)", country: "AR-AUDIO", url: "https://www.youtube.com/results?search_query=radioteatro+argentino+completo", ext: true }
+    ];
+
     let lang = localStorage.getItem("vixi_lang") || "es";
-    let cat = "argentina", list = [], idx = -1, currentItem = null, hls = null;
+    let cat = "argentina", classicLang = "es", list = [], idx = -1, currentItem = null, hls = null;
 
     const appRoot = document.getElementById("appRoot");
+    const videoWrap = document.getElementById("videoWrap");
     const video = document.getElementById("video"), audio = document.getElementById("audio"), grid = document.getElementById("grid");
     const q = document.getElementById("q"), country = document.getElementById("country");
     const lockOverlay = document.getElementById("lockOverlay"), adPanel = document.getElementById("adPanel");
+    const classicSubtabs = document.getElementById("classicSubtabs");
     const streamStatus = document.getElementById("streamStatus"), formatBadge = document.getElementById("formatBadge");
     const reqRegModal = document.getElementById("reqRegModal");
 
@@ -558,6 +619,7 @@
       cat = next; idx = -1;
       document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.cat === cat));
       adPanel.classList.toggle("show", cat === "ads");
+      classicSubtabs.classList.toggle("show", cat === "classics");
       grid.innerHTML = "<div class='meta'>Cargando...</div>";
 
       if (cat === "ads") list = getAds();
@@ -565,6 +627,9 @@
       else if (cat === "argentina") list = dedupe([...AR_CHANNELS, ...(await fetchCountryList(["ar"]))]);
       else if (M3U_COUNTRIES[cat]) list = await fetchCountryList(M3U_COUNTRIES[cat]);
       else if (M3U_CATEGORIES[cat]) list = await fetchCategoryList(M3U_CATEGORIES[cat]);
+      else if (cat === "classics") list = classicLang === "es" ? CLASSICS_ES : CLASSICS_INTL;
+      else if (cat === "games") list = GAMES_LIST;
+      else if (cat === "audiobooks") list = AUDIOBOOKS_LIST;
       else if (cat === "radio") {
         const r = await fetch("https://de1.api.radio-browser.info/json/stations/topvote/300").catch(() => null);
         const d = r && r.ok ? await r.json() : [];
@@ -614,6 +679,20 @@
       return list.filter(x => (!s || x.name.toLowerCase().includes(s) || (x.country || "").toLowerCase().includes(s)) && (!c || (x.country || "").toUpperCase() === c));
     }
 
+    // Navegación Anterior/Siguiente saltando enlaces externos (ext: true) para no trabar Android TV
+    function stepInternal(dir) {
+      const items = filtered();
+      if (!items.length) return;
+      for (let step = 1; step <= items.length; step++) {
+        const n = (idx + dir * step + items.length) % items.length;
+        if (!items[n].ext) {
+          play(items[n], n);
+          return;
+        }
+      }
+      streamStatus.textContent = "Esta sección solo tiene enlaces externos.";
+    }
+
     function render() {
       const items = filtered();
       document.getElementById("count").textContent = `${items.length} canales`;
@@ -625,19 +704,25 @@
       items.forEach((item, i) => {
         const d = document.createElement("div");
         d.className = "card" + (i === idx ? " active" : "");
+        d.tabIndex = 0;
         const fav = isFav(item);
         const daysLeft = item.expires ? Math.max(1, Math.ceil((item.expires - Date.now()) / DAY)) : null;
         const thumb = (cat === "ads" && item.url && !item.url.includes(".m3u8")) ? `<video class="ad-thumb" src="${item.url}" muted preload="metadata"></video>` : "";
+        const extBadge = item.ext ? `<span class="badge ext">WEB</span>` : "";
         d.innerHTML = `
           ${thumb}
           <div class="card-top">
             <strong>${item.name.replace(/</g,"<")}</strong>
             <button class="fav-btn ${fav ? "on" : ""}" type="button" title="Favorito">${fav ? "★" : "☆"}</button>
           </div>
-          <span class="meta">${item.country || "INT"}${daysLeft ? ` · ${daysLeft}d restantes` : ""}</span>
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+            <span class="meta">${item.country || "INT"}${daysLeft ? ` · ${daysLeft}d restantes` : ""}</span>
+            ${extBadge}
+          </div>
         `;
         d.querySelector(".fav-btn").onclick = e => { e.stopPropagation(); toggleFav(item); };
         d.onclick = () => play(item, i);
+        d.onkeydown = e => { if (e.key === "Enter") play(item, i); };
         grid.appendChild(d);
       });
     }
@@ -653,9 +738,9 @@
 
       if (item.ext) {
         video.pause(); audio.pause();
-        formatBadge.className = "badge";
+        formatBadge.className = "badge ext";
         formatBadge.textContent = "WEB";
-        streamStatus.textContent = "Este canal no permite reproducción directa aquí; se abrió en una pestaña nueva.";
+        streamStatus.textContent = "Enlace externo: se abrió afuera para no trabar la lista.";
         window.open(item.url, "_blank", "noopener");
         render();
         return;
@@ -743,9 +828,22 @@
     };
 
     document.querySelectorAll(".tab").forEach(b => b.onclick = () => load(b.dataset.cat));
-    document.getElementById("prevBtn").onclick = () => { const items = filtered(); if (items.length) { const n = (idx - 1 + items.length) % items.length; play(items[n], n); } };
-    document.getElementById("nextBtn").onclick = () => { const items = filtered(); if (items.length) { const n = (idx + 1) % items.length; play(items[n], n); } };
+    document.querySelectorAll(".subtab").forEach(b => b.onclick = () => {
+      classicLang = b.dataset.classic;
+      document.querySelectorAll(".subtab").forEach(x => x.classList.toggle("active", x === b));
+      load("classics");
+    });
+
+    document.getElementById("prevBtn").onclick = () => stepInternal(-1);
+    document.getElementById("nextBtn").onclick = () => stepInternal(1);
     document.getElementById("retryBtn").onclick = () => { if (currentItem) play(currentItem, idx); };
+    document.getElementById("fullscreenBtn").onclick = () => {
+      if (document.fullscreenElement) {
+        document.exitFullscreen?.();
+      } else {
+        (videoWrap.requestFullscreen || videoWrap.webkitRequestFullscreen || video.requestFullscreen)?.call(videoWrap);
+      }
+    };
     document.getElementById("theaterBtn").onclick = () => {
       const on = appRoot.classList.toggle("theater");
       document.getElementById("theaterBtn").textContent = on ? "Salir de cine" : "Modo cine";
@@ -754,6 +852,13 @@
       if (["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement?.tagName)) return;
       if (e.key === "ArrowLeft") document.getElementById("prevBtn").click();
       if (e.key === "ArrowRight") document.getElementById("nextBtn").click();
+      if (e.key === "Escape") {
+        if (document.fullscreenElement) document.exitFullscreen?.();
+        if (appRoot.classList.contains("theater")) {
+          appRoot.classList.remove("theater");
+          document.getElementById("theaterBtn").textContent = "Modo cine";
+        }
+      }
       if (e.key.toLowerCase() === "m") { video.muted = !video.muted; audio.muted = video.muted; }
     });
     document.getElementById("langSelect").onchange = e => { lang = e.target.value; localStorage.setItem("vixi_lang", lang); };
