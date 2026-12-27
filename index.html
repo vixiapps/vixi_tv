@@ -11,8 +11,21 @@
     * { box-sizing: border-box; }
     body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #070d1a; color: #f8fafc; }
     .app { display: grid; grid-template-columns: 230px 1fr; min-height: 100vh; }
-    .app.theater aside, .app.theater .grid, .app.theater .filter-bar, .app.theater .ad-panel, .app.theater .support-footer, .app.theater .news-banner, .app.theater .arcade-panel { display: none; }
+    .app.theater aside, .app.theater .grid, .app.theater .filter-bar, .app.theater .ad-panel, .app.theater .support-footer, .app.theater .arcade-panel, .app.theater .cinema-local { display: none; }
     .app.theater { grid-template-columns: 1fr; }
+    .app.tv-fullscreen aside,
+    .app.tv-fullscreen .header,
+    .app.tv-fullscreen .grid,
+    .app.tv-fullscreen .filter-bar,
+    .app.tv-fullscreen .ad-panel,
+    .app.tv-fullscreen .arcade-panel,
+    .app.tv-fullscreen .cinema-local,
+    .app.tv-fullscreen .support-footer { display: none !important; }
+    .app.tv-fullscreen { grid-template-columns: 1fr !important; padding: 0; }
+    .app.tv-fullscreen main { padding: 0; gap: 0; }
+    .app.tv-fullscreen .video-wrap { position: fixed; inset: 0; width: 100vw; height: 100vh; border-radius: 0; z-index: 9998; }
+    .app.tv-fullscreen video { width: 100%; height: 100%; max-height: 100vh; object-fit: contain; }
+    .app.tv-fullscreen .bar { position: fixed; bottom: 12px; left: 12px; right: 12px; z-index: 9999; background: rgba(7, 13, 26, 0.88); padding: 8px 12px; border-radius: 10px; }
     aside { background: #0a1224; border-right: 1px solid #1e293b; padding: 14px 10px; display: flex; flex-direction: column; gap: 7px; overflow-y: auto; }
     .tab { width: 100%; text-align: left; padding: 10px 12px; border-radius: 10px; border: 1px solid #334155; background: linear-gradient(180deg, #1e293b, #0f172a); color: #f8fafc; font-weight: 800; cursor: pointer; box-shadow: 0 3px 0 #020617; font-size: 0.9rem; }
     .tab.active { background: linear-gradient(180deg, #0284c7, #0369a1); border-color: #7dd3fc; transform: translateY(1px); box-shadow: 0 2px 0 #082f49; }
@@ -28,7 +41,6 @@
     .logo { width: 50px; height: 50px; border-radius: 10px; background: #0b1630; border: 1.5px solid #38bdf8; display: grid; place-items: center; overflow: hidden; flex-shrink: 0; }
     .logo img, .logo svg { width: 100%; height: 100%; object-fit: contain; display: block; }
     .header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .news-banner { background: linear-gradient(90deg, #0c4a6e, #0f172a); border: 1px solid #38bdf8; border-radius: 10px; padding: 8px 12px; font-size: 0.85rem; color: #e0f2fe; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .video-wrap { position: relative; width: 100%; background: #000; border-radius: 12px; overflow: hidden; border: 1px solid #1e293b; }
     video { width: 100%; height: auto; min-height: 360px; max-height: 64vh; display: block; background: #000; }
     audio { width: 100%; margin-top: 8px; border-radius: 10px; }
@@ -51,11 +63,21 @@
     .fav-btn.on { color: #fbbf24; }
     .ad-thumb { width: 100%; height: 110px; object-fit: cover; border-radius: 7px; background: #020617; }
     .meta { font-size: 12px; color: #94a3b8; }
-    .ad-panel, .arcade-panel { display: none; background: #0a1224; border: 1px solid #38bdf8; border-radius: 12px; padding: 16px; flex-direction: column; gap: 10px; }
+    .ad-panel, .arcade-panel, .cinema-local { display: none; background: #0a1224; border: 1px solid #38bdf8; border-radius: 12px; padding: 16px; flex-direction: column; gap: 10px; }
     .ad-panel { border-color: #f59e0b; }
-    .ad-panel.show, .arcade-panel.show { display: flex; }
+    .ad-panel.show, .arcade-panel.show, .cinema-local.show { display: flex; }
     .game-board { display: grid; grid-template-columns: repeat(4, 72px); gap: 8px; background: #0f172a; padding: 12px; border-radius: 10px; width: fit-content; }
+    .board-8 { display: grid; grid-template-columns: repeat(8, 44px); gap: 2px; background: #0f172a; padding: 8px; border-radius: 10px; width: fit-content; }
+    .sq { width: 44px; height: 44px; display: grid; place-items: center; font-size: 1.35rem; border: 1px solid #1e293b; cursor: pointer; user-select: none; }
+    .sq.light { background: #cbd5e1; color: #0f172a; }
+    .sq.dark { background: #1e293b; color: #f8fafc; }
+    .sq.sel { outline: 3px solid #f59e0b; z-index: 2; }
+    .oca-track { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 6px; }
+    .oca-cell { padding: 8px 4px; border-radius: 8px; background: #0f172a; border: 1px solid #334155; text-align: center; font-size: 0.78rem; }
+    .oca-cell.here { border-color: #f59e0b; background: #78350f; color: #fef3c7; font-weight: 900; }
     .tile { width: 72px; height: 72px; border-radius: 8px; background: #1e293b; display: grid; place-items: center; font-weight: 900; font-size: 1.25rem; color: #f8fafc; }
+    .cards-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .naipe { width: 88px; height: 122px; border-radius: 10px; background: #f8fafc; color: #0f172a; display: flex; flex-direction: column; justify-content: space-between; padding: 8px; font-weight: 900; border: 2px solid #38bdf8; }
     .support-footer { margin-top: 8px; background: #0a1224; border: 1px solid #1e293b; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
     .support-notice { background: #0f172a; border-left: 3px solid #38bdf8; border-radius: 8px; padding: 10px 12px; font-size: 0.85rem; color: #cbd5e1; line-height: 1.5; }
     .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.78); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
@@ -98,6 +120,7 @@
       <button class="tab" data-cat="music" type="button">🎵 Música en vivo</button>
       <button class="tab" data-cat="docs" type="button">🌍 Documentales</button>
       <button class="tab" data-cat="cams" type="button">📷 Cams en vivo</button>
+      <button class="tab" data-cat="cinema" type="button">🎞️ Cine</button>
       <button class="tab" data-cat="movies" type="button">🎬 Películas y Series</button>
       <button class="tab" data-cat="telenovelas" type="button">💃 Telenovelas</button>
       <button class="tab" data-cat="cartoons" type="button">🎨 Dibujos Animados</button>
@@ -149,11 +172,6 @@
         </div>
       </header>
 
-      <div class="news-banner" id="newsBanner">
-        <span><strong>🔔 Novedades:</strong> 100% interno (sin YouTube ni webs) + Arcade con sonido (Tetris, Breakout, Snake y 2048).</span>
-        <span class="badge live">TV / Móvil</span>
-      </div>
-
       <div class="video-wrap" id="videoWrap">
         <video id="video" controls autoplay playsinline crossorigin="anonymous"></video>
         <div id="lockOverlay" class="lock-overlay">
@@ -169,31 +187,66 @@
         <span id="formatBadge" class="badge">LISTO</span>
         <button id="prevBtn" class="btn" type="button">Anterior</button>
         <button id="nextBtn" class="btn btn-primary" type="button">Siguiente</button>
+        <button id="volDownBtn" class="btn" type="button">Vol -</button>
+        <button id="volUpBtn" class="btn" type="button">Vol +</button>
+        <button id="muteBtn" class="btn" type="button">Mute</button>
         <button id="retryBtn" class="btn" type="button">Reintentar señal</button>
-        <button id="fullscreenBtn" class="btn" type="button">Pantalla completa</button>
+        <button id="fullscreenBtn" class="btn btn-gold" type="button">Pantalla completa</button>
       </div>
       <div id="streamStatus" class="meta"></div>
+
+      <section id="cinemaLocal" class="cinema-local">
+        <div class="bar" style="justify-content:space-between;">
+          <h3 style="margin:0; color:#38bdf8;">🎞️ Cine — Reproductor local y catálogo interno</h3>
+          <label class="btn btn-gold" style="margin:0;">
+            Subir / Elegir película local
+            <input id="localMovieInput" type="file" accept="video/*,.mp4,.mkv,.webm" style="display:none;" />
+          </label>
+        </div>
+        <div class="meta">Para no saturar el hosting, podés reproducir películas directas de la grilla o abrir un archivo de tu pendrive/TV Box sin subirlo a internet.</div>
+      </section>
 
       <section id="arcadePanel" class="arcade-panel">
         <div class="bar" style="justify-content:space-between;">
           <h3 style="margin:0; color:#38bdf8;">🎮 Sala Arcade Interna con Sonido</h3>
           <div class="bar">
-            <button id="pickTetrisBtn" class="btn btn-primary" type="button">Tetris</button>
-            <button id="pickBreakoutBtn" class="btn" type="button">Breakout</button>
-            <button id="pickSnakeBtn" class="btn" type="button">Snake</button>
-            <button id="pick2048Btn" class="btn" type="button">2048</button>
+            <button id="gTetris" class="btn btn-primary" type="button">Tetris</button>
+            <button id="gBreakout" class="btn" type="button">Breakout</button>
+            <button id="gSnake" class="btn" type="button">Snake</button>
+            <button id="g2048" class="btn" type="button">2048</button>
+            <button id="gChess" class="btn" type="button">Ajedrez</button>
+            <button id="gCheckers" class="btn" type="button">Damas</button>
+            <button id="gOca" class="btn" type="button">La Oca</button>
+            <button id="gTruco" class="btn" type="button">Truco</button>
+            <button id="gRoulette" class="btn" type="button">Ruleta</button>
             <button id="gameSoundBtn" class="btn" type="button">🔊 Audio ON</button>
             <button id="resetGameBtn" class="btn btn-gold" type="button">Reiniciar</button>
           </div>
         </div>
         <div id="gameScore" class="meta">Tetris — Puntaje: 0</div>
-        <div id="canvasBox">
-          <canvas id="gameCanvas" width="320" height="280" style="background:#020617; border:1px solid #334155; border-radius:8px; max-width:100%;"></canvas>
+        <div id="canvasBox"><canvas id="gameCanvas" width="320" height="280" style="background:#020617; border:1px solid #334155; border-radius:8px; max-width:100%;"></canvas></div>
+        <div id="board2048Box" style="display:none;"><div id="board2048" class="game-board"></div></div>
+        <div id="board8Box" style="display:none;"><div id="board8" class="board-8"></div></div>
+        <div id="ocaBox" style="display:none;">
+          <div class="bar"><button id="rollOcaBtn" class="btn btn-primary" type="button">🎲 Tirar dado</button></div>
+          <div id="ocaTrack" class="oca-track"></div>
         </div>
-        <div id="board2048Box" style="display:none;">
-          <div id="board2048" class="game-board"></div>
+        <div id="trucoBox" style="display:none;">
+          <div class="bar">
+            <button id="dealTrucoBtn" class="btn btn-primary" type="button">Repartir mano</button>
+            <button id="envidoBtn" class="btn" type="button">Cantar Envido</button>
+            <button id="trucoBtn" class="btn btn-gold" type="button">Cantar Truco</button>
+          </div>
+          <div id="trucoHand" class="cards-row"></div>
         </div>
-        <div class="bar">
+        <div id="rouletteBox" style="display:none;">
+          <div class="bar">
+            <select id="betColor"><option value="rojo">Rojo</option><option value="negro">Negro</option><option value="verde">0 Verde</option></select>
+            <button id="spinBtn" class="btn btn-gold" type="button">🎰 Girar ruleta</button>
+          </div>
+          <div id="rouletteResult" class="pay-box">Fichas: $1.000</div>
+        </div>
+        <div class="bar" id="dpadBar">
           <button id="padRotate" class="btn btn-primary" type="button">↻ Girar / Acción</button>
           <button id="padUp" class="btn" type="button">▲</button>
           <button id="padLeft" class="btn" type="button">◀</button>
@@ -331,12 +384,16 @@
       cams: { urls: ["https://iptv-org.github.io/iptv/categories/travel.m3u", "https://iptv-org.github.io/iptv/categories/outdoor.m3u"], tag: "CAM" }
     };
 
-    // Solo streams directos internos (sin YouTube ni webs externas)
     const AR_CHANNELS = [
       { name: "+Perfil (TDA / HLS)", country: "AR-CABA", url: "https://unlimited1-us.dps.live/perfiltv/perfiltv.smil/perfiltv/livestream2/chunks.m3u8" }
     ];
 
-    const isInternalStream = (url = "") => /\.(m3u8|mp4|webm|mp3|aac|ogg)(\?|$)/i.test(url) || url.includes("/chunks.m3u8");
+    const CINEMA_DIRECT = [
+      { name: "Internet Archive — Big Buck Bunny (MP4)", country: "CINE", url: "https://archive.org/download/BigBuckBunny_124/Content/big_buck_bunny_720p_surround.mp4" },
+      { name: "Internet Archive — Elephants Dream (MP4)", country: "CINE", url: "https://archive.org/download/Elephants_Dream_1024/elephants_dream_512kb.mp4" }
+    ];
+
+    const isInternalStream = (url = "") => /\.(m3u8|mp4|webm|mp3|aac|ogg)(\?|$)/i.test(url) || url.includes("/chunks.m3u8") || url.startsWith("blob:");
 
     let lang = localStorage.getItem("vixi_lang") || "es";
     let cat = "argentina", list = [], idx = -1, currentItem = null, hls = null;
@@ -345,9 +402,10 @@
     const videoWrap = document.getElementById("videoWrap");
     const video = document.getElementById("video"), audio = document.getElementById("audio"), grid = document.getElementById("grid");
     const q = document.getElementById("q"), country = document.getElementById("country");
-    const lockOverlay = document.getElementById("lockOverlay"), adPanel = document.getElementById("adPanel"), arcadePanel = document.getElementById("arcadePanel");
+    const lockOverlay = document.getElementById("lockOverlay"), adPanel = document.getElementById("adPanel"), arcadePanel = document.getElementById("arcadePanel"), cinemaLocal = document.getElementById("cinemaLocal");
     const streamStatus = document.getElementById("streamStatus"), formatBadge = document.getElementById("formatBadge");
     const reqRegModal = document.getElementById("reqRegModal");
+    const volDownBtn = document.getElementById("volDownBtn"), volUpBtn = document.getElementById("volUpBtn"), muteBtn = document.getElementById("muteBtn"), fullscreenBtn = document.getElementById("fullscreenBtn");
 
     const readLedger = () => { try { return JSON.parse(localStorage.getItem(DOC_LEDGER_KEY) || "{}"); } catch { return {}; } };
     const writeLedger = v => localStorage.setItem(DOC_LEDGER_KEY, JSON.stringify(v));
@@ -356,48 +414,15 @@
 
     async function cloudFetchMember(docKey) {
       if (!hasCloud() || !docKey) return null;
-      try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/vixi_members?doc_key=eq.${encodeURIComponent(docKey)}&select=*`, {
-          headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` }
-        });
-        if (!res.ok) return null;
-        const rows = await res.json();
-        return rows?.[0] || null;
-      } catch { return null; }
+      try { const res = await fetch(`${SUPABASE_URL}/rest/v1/vixi_members?doc_key=eq.${encodeURIComponent(docKey)}&select=*`, { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` } }); if (!res.ok) return null; const rows = await res.json(); return rows?.[0] || null; } catch { return null; }
     }
-
     async function cloudUpsertMember(row) {
       if (!hasCloud()) return null;
-      try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/vixi_members?on_conflict=doc_key`, {
-          method: "POST",
-          headers: {
-            apikey: SUPABASE_ANON_KEY,
-            Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-            "Content-Type": "application/json",
-            Prefer: "resolution=merge-duplicates,return=representation"
-          },
-          body: JSON.stringify(row)
-        });
-        if (!res.ok) return null;
-        const rows = await res.json();
-        return rows?.[0] || null;
-      } catch { return null; }
+      try { const res = await fetch(`${SUPABASE_URL}/rest/v1/vixi_members?on_conflict=doc_key`, { method: "POST", headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, "Content-Type": "application/json", Prefer: "resolution=merge-duplicates,return=representation" }, body: JSON.stringify(row) }); if (!res.ok) return null; const rows = await res.json(); return rows?.[0] || null; } catch { return null; }
     }
-
     async function cloudInsertMessage(payload) {
       if (!hasCloud()) return;
-      try {
-        await fetch(`${SUPABASE_URL}/rest/v1/vixi_messages`, {
-          method: "POST",
-          headers: {
-            apikey: SUPABASE_ANON_KEY,
-            Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify(payload)
-        });
-      } catch {}
+      try { await fetch(`${SUPABASE_URL}/rest/v1/vixi_messages`, { method: "POST", headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, "Content-Type": "application/json" }, body: JSON.stringify(payload) }); } catch {}
     }
 
     function dedupe(items) {
@@ -405,91 +430,50 @@
       return items.filter(it => {
         if (!it.audio && !isInternalStream(it.url)) return false;
         const key = (it.url || it.name).toLowerCase().trim();
-        if (seen.has(key)) return false;
-        seen.add(key);
-        return true;
+        if (seen.has(key)) return false; seen.add(key); return true;
       });
     }
 
     function getFavs() { try { return JSON.parse(localStorage.getItem("vixi_favs") || "[]"); } catch { return []; } }
-    function isFav(item) {
-      const key = (item.url || item.name).toLowerCase().trim();
-      return getFavs().some(f => (f.url || f.name).toLowerCase().trim() === key);
-    }
+    function isFav(item) { const key = (item.url || item.name).toLowerCase().trim(); return getFavs().some(f => (f.url || f.name).toLowerCase().trim() === key); }
     function toggleFav(item) {
-      const favs = getFavs();
-      const key = (item.url || item.name).toLowerCase().trim();
-      const exists = favs.some(f => (f.url || f.name).toLowerCase().trim() === key);
-      const next = exists ? favs.filter(f => (f.url || f.name).toLowerCase().trim() !== key) : [item, ...favs];
+      const favs = getFavs(), key = (item.url || item.name).toLowerCase().trim();
+      const next = favs.some(f => (f.url || f.name).toLowerCase().trim() === key) ? favs.filter(f => (f.url || f.name).toLowerCase().trim() !== key) : [item, ...favs];
       localStorage.setItem("vixi_favs", JSON.stringify(next));
-      if (cat === "favorites") list = next;
-      render();
+      if (cat === "favorites") list = next; render();
     }
 
     function saveLastChannel(item) { try { localStorage.setItem("vixi_last", JSON.stringify(item)); } catch {} updateResumeBtn(); }
     function updateResumeBtn() {
       const btn = document.getElementById("resumeBtn");
-      try {
-        const last = JSON.parse(localStorage.getItem("vixi_last") || "null");
-        if (last && last.url) {
-          btn.style.display = "inline-block";
-          btn.textContent = `Seguir: ${last.name.slice(0, 18)}`;
-          btn.onclick = () => play(last, -1);
-        } else btn.style.display = "none";
-      } catch { btn.style.display = "none"; }
+      try { const last = JSON.parse(localStorage.getItem("vixi_last") || "null"); if (last && last.url) { btn.style.display = "inline-block"; btn.textContent = `Seguir: ${last.name.slice(0, 18)}`; btn.onclick = () => play(last, -1); } else btn.style.display = "none"; } catch { btn.style.display = "none"; }
     }
 
-    function getAds() {
-      try {
-        const all = JSON.parse(localStorage.getItem("vixi_ads") || "[]");
-        return all.filter(a => !a.expires || a.expires > Date.now());
-      } catch { return []; }
-    }
-
+    function getAds() { try { return JSON.parse(localStorage.getItem("vixi_ads") || "[]").filter(a => !a.expires || a.expires > Date.now()); } catch { return []; } }
     function getMember() { try { return JSON.parse(localStorage.getItem("vixi_member") || "null"); } catch { return null; } }
     function isRegistered() { const m = getMember(); return Boolean(m && normDoc(m.doc)); }
-
-    function enforceRegistrationGate() {
-      if (!isRegistered()) { reqRegModal.classList.add("open"); video.pause(); audio.pause(); return false; }
-      reqRegModal.classList.remove("open");
-      return true;
-    }
-
+    function enforceRegistrationGate() { if (!isRegistered()) { reqRegModal.classList.add("open"); video.pause(); audio.pause(); return false; } reqRegModal.classList.remove("open"); return true; }
     function isLocked() {
       if (!isRegistered()) return true;
-      const m = getMember();
-      const rec = readLedger()[normDoc(m.doc)];
-      if (rec?.exception) return false;
-      if (rec?.blocked || m.blocked) return true;
-      const exp = rec?.validUntil ?? m.validUntil;
-      return exp ? Date.now() > Number(exp) : false;
+      const m = getMember(), rec = readLedger()[normDoc(m.doc)];
+      if (rec?.exception) return false; if (rec?.blocked || m.blocked) return true;
+      const exp = rec?.validUntil ?? m.validUntil; return exp ? Date.now() > Number(exp) : false;
     }
-
     function updateLockUI() {
-      const regOk = enforceRegistrationGate();
-      const locked = isLocked();
+      const regOk = enforceRegistrationGate(), locked = isLocked();
       lockOverlay.classList.toggle("show", regOk && locked);
       if (locked) { video.pause(); audio.pause(); }
-      const m = getMember();
-      const box = document.getElementById("memberStatus");
+      const m = getMember(), box = document.getElementById("memberStatus");
       if (!m) { box.textContent = `Registrá tus datos para iniciar tus ${TRIAL_DAYS} días de prueba (1 por documento).`; return; }
-      const rec = readLedger()[normDoc(m.doc)] || {};
-      const exp = rec.validUntil ?? m.validUntil;
-      const estado = rec.exception ? "EXCEPCIÓN" : (locked ? "BLOQUEADA / VENCIDA" : "ACTIVA");
-      box.textContent = `${m.name} ${m.last} (${m.doc}) — ${estado}${exp && !rec.exception ? " hasta " + new Date(exp).toLocaleDateString() : ""}`;
+      const rec = readLedger()[normDoc(m.doc)] || {}, exp = rec.validUntil ?? m.validUntil;
+      box.textContent = `${m.name} ${m.last} (${m.doc}) — ${rec.exception ? "EXCEPCIÓN" : (locked ? "BLOQUEADA / VENCIDA" : "ACTIVA")}${exp && !rec.exception ? " hasta " + new Date(exp).toLocaleDateString() : ""}`;
     }
 
     async function registerAndStartTrial(name, last, mCountry, doc, msgEl) {
       const key = normDoc(doc);
       if (!name || !last || !key) { if (msgEl) msgEl.textContent = "Completá Nombre, Apellido y DNI/ID válido."; return false; }
-      const remote = await cloudFetchMember(key);
-      const ledger = readLedger();
-      const localRec = ledger[key];
-      const rec = remote ? {
-        doc: remote.doc_raw || doc, name, last, country: remote.country || mCountry,
-        trialUsed: true, validUntil: new Date(remote.valid_until).getTime(),
-        blocked: !!remote.blocked, exception: !!remote.exception_access
-      } : localRec;
+      const remote = await cloudFetchMember(key), ledger = readLedger(), localRec = ledger[key];
+      const rec = remote ? { doc: remote.doc_raw || doc, name, last, country: remote.country || mCountry, trialUsed: true, validUntil: new Date(remote.valid_until).getTime(), blocked: !!remote.blocked, exception: !!remote.exception_access } : localRec;
       if (rec) {
         ledger[key] = rec; writeLedger(ledger);
         const activeNow = rec.exception || (!rec.blocked && Date.now() <= Number(rec.validUntil || 0));
@@ -498,87 +482,95 @@
         updateLockUI(); return true;
       }
       const validUntil = Date.now() + TRIAL_DAYS * DAY;
-      const fresh = { doc, name, last, country: mCountry, trialUsed: true, validUntil, blocked: false, exception: false };
-      ledger[key] = fresh; writeLedger(ledger);
+      ledger[key] = { doc, name, last, country: mCountry, trialUsed: true, validUntil, blocked: false, exception: false }; writeLedger(ledger);
       localStorage.setItem("vixi_member", JSON.stringify({ name, last, country: mCountry, doc, validUntil, blocked: false }));
       await cloudUpsertMember({ doc_key: key, doc_raw: doc, full_name: `${name} ${last}`.trim(), country: mCountry, trial_used: true, valid_until: new Date(validUntil).toISOString(), blocked: false, exception_access: false });
-      if (msgEl) msgEl.textContent = "";
-      updateLockUI(); return true;
+      if (msgEl) msgEl.textContent = ""; updateLockUI(); return true;
     }
 
     function parseM3U(txt, fallbackCountry = "INT") {
       const out = []; let cur = null;
       for (const raw of txt.split(/\r?\n/)) {
         const l = raw.trim();
-        if (l.startsWith("#EXTINF:")) {
-          const m = l.match(/tvg-country="([^"]*)"/i);
-          cur = { name: l.split(",").pop().trim() || "Canal", country: (m ? m[1] : fallbackCountry).toUpperCase() };
-        } else if (l && !l.startsWith("#") && cur) {
-          if (isInternalStream(l)) out.push({ ...cur, url: l });
-          cur = null;
-          if (out.length >= 250) break;
-        }
+        if (l.startsWith("#EXTINF:")) { const m = l.match(/tvg-country="([^"]*)"/i); cur = { name: l.split(",").pop().trim() || "Canal", country: (m ? m[1] : fallbackCountry).toUpperCase() }; }
+        else if (l && !l.startsWith("#") && cur) { if (isInternalStream(l)) out.push({ ...cur, url: l }); cur = null; if (out.length >= 250) break; }
       }
       return out;
     }
+    async function fetchCountryList(codes) { const r = await Promise.all(codes.map(async c => { const res = await fetch(`https://iptv-org.github.io/iptv/countries/${c}.m3u`).catch(() => null); return res && res.ok ? parseM3U(await res.text(), c.toUpperCase()) : []; })); return dedupe(r.flat()); }
+    async function fetchCategoryList(cfg) { const r = await Promise.all(cfg.urls.map(async u => { const res = await fetch(u).catch(() => null); return res && res.ok ? parseM3U(await res.text(), cfg.tag) : []; })); return dedupe(r.flat()); }
 
-    async function fetchCountryList(codes) {
-      const results = await Promise.all(codes.map(async code => {
-        const r = await fetch(`https://iptv-org.github.io/iptv/countries/${code}.m3u`).catch(() => null);
-        return r && r.ok ? parseM3U(await r.text(), code.toUpperCase()) : [];
-      }));
-      return dedupe(results.flat());
+    // Volumen y pantalla completa para control remoto de TV
+    function setVolume(delta) {
+      const target = video.style.display !== "none" ? video : audio;
+      target.muted = false;
+      video.muted = false;
+      audio.muted = false;
+      target.volume = Math.min(1, Math.max(0, Number(((target.volume ?? 1) + delta).toFixed(2))));
+      muteBtn.textContent = "Mute";
+      streamStatus.textContent = `Volumen: ${Math.round(target.volume * 100)}%`;
     }
 
-    async function fetchCategoryList(cfg) {
-      const results = await Promise.all(cfg.urls.map(async u => {
-        const r = await fetch(u).catch(() => null);
-        return r && r.ok ? parseM3U(await r.text(), cfg.tag) : [];
-      }));
-      return dedupe(results.flat());
+    function toggleMute() {
+      const nextMuted = !(video.muted || audio.muted);
+      video.muted = nextMuted;
+      audio.muted = nextMuted;
+      muteBtn.textContent = nextMuted ? "Activar audio" : "Mute";
+      streamStatus.textContent = nextMuted ? "Audio silenciado." : "Audio activado.";
     }
 
-    // Audio sintetizado para juegos internos (Web Audio API)
+    async function toggleTvFullscreen() {
+      const usingCssMode = appRoot.classList.contains("tv-fullscreen");
+      if (document.fullscreenElement) {
+        await document.exitFullscreen?.().catch(() => {});
+        appRoot.classList.remove("tv-fullscreen");
+        fullscreenBtn.textContent = "Pantalla completa";
+        return;
+      }
+      if (usingCssMode) {
+        appRoot.classList.remove("tv-fullscreen");
+        fullscreenBtn.textContent = "Pantalla completa";
+        return;
+      }
+      try {
+        const req = videoWrap.requestFullscreen || videoWrap.webkitRequestFullscreen || video.requestFullscreen;
+        if (req) await req.call(videoWrap);
+      } catch {}
+      appRoot.classList.add("tv-fullscreen");
+      fullscreenBtn.textContent = "Salir pantalla completa";
+    }
+
+    volDownBtn.onclick = () => setVolume(-0.1);
+    volUpBtn.onclick = () => setVolume(0.1);
+    muteBtn.onclick = toggleMute;
+    fullscreenBtn.onclick = toggleTvFullscreen;
+
+    document.addEventListener("fullscreenchange", () => {
+      if (!document.fullscreenElement) {
+        appRoot.classList.remove("tv-fullscreen");
+        fullscreenBtn.textContent = "Pantalla completa";
+      }
+    });
+
+    // Audio sintetizado para juegos internos
     let audioCtx = null, gameSoundOn = true;
     function beep(freq = 440, dur = 0.08, type = "square") {
       if (!gameSoundOn) return;
-      try {
-        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-        osc.type = type; osc.frequency.value = freq;
-        gain.gain.value = 0.07;
-        osc.connect(gain); gain.connect(audioCtx.destination);
-        osc.start(); osc.stop(audioCtx.currentTime + dur);
-      } catch {}
+      try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); const osc = audioCtx.createOscillator(), gain = audioCtx.createGain(); osc.type = type; osc.frequency.value = freq; gain.gain.value = 0.07; osc.connect(gain); gain.connect(audioCtx.destination); osc.start(); osc.stop(audioCtx.currentTime + dur); } catch {}
     }
 
-    // Juegos internos: Tetris, Breakout, Snake, 2048
+    // Juegos internos
     let activeGame = "tetris", gameTimer = null;
     const canvas = document.getElementById("gameCanvas"), gctx = canvas.getContext("2d");
 
-    // Tetris
     const COLS = 10, ROWS = 14, CELL = 20, OFFSET_X = 60;
-    const SHAPES = [
-      [[1,1,1,1]], [[1,1],[1,1]], [[0,1,0],[1,1,1]],
-      [[1,0,0],[1,1,1]], [[0,0,1],[1,1,1]], [[1,1,0],[0,1,1]], [[0,1,1],[1,1,0]]
-    ];
+    const SHAPES = [[[1,1,1,1]],[[1,1],[1,1]],[[0,1,0],[1,1,1]],[[1,0,0],[1,1,1]],[[0,0,1],[1,1,1]],[[1,1,0],[0,1,1]],[[0,1,1],[1,1,0]]];
     let board = [], piece = null, tetrisScore = 0;
-    function spawnPiece() {
-      const s = SHAPES[Math.floor(Math.random() * SHAPES.length)].map(r => [...r]);
-      piece = { shape: s, x: 3, y: 0 };
-    }
-    function collide(nx, ny, sh) {
-      return sh.some((r, dy) => r.some((v, dx) => {
-        if (!v) return false;
-        const x = nx + dx, y = ny + dy;
-        return x < 0 || x >= COLS || y >= ROWS || (y >= 0 && board[y][x]);
-      }));
-    }
-    function rotateShape(sh) { return sh[0].map((_, i) => sh.map(r => r[i]).reverse()); }
+    const spawnPiece = () => { piece = { shape: SHAPES[Math.floor(Math.random() * SHAPES.length)].map(r => [...r]), x: 3, y: 0 }; };
+    const collide = (nx, ny, sh) => sh.some((r, dy) => r.some((v, dx) => v && (nx + dx < 0 || nx + dx >= COLS || ny + dy >= ROWS || (ny + dy >= 0 && board[ny + dy][nx + dx]))));
+    const rotateShape = sh => sh[0].map((_, i) => sh.map(r => r[i]).reverse());
     function initTetris() {
-      clearInterval(gameTimer);
-      board = Array.from({ length: ROWS }, () => Array(COLS).fill(0));
-      tetrisScore = 0; spawnPiece();
+      clearInterval(gameTimer); board = Array.from({ length: ROWS }, () => Array(COLS).fill(0)); tetrisScore = 0; spawnPiece();
       document.getElementById("gameScore").textContent = "Tetris — Puntaje: 0";
       gameTimer = setInterval(() => {
         if (cat !== "games" || activeGame !== "tetris") return;
@@ -586,17 +578,13 @@
         else {
           piece.shape.forEach((r, dy) => r.forEach((v, dx) => { if (v && piece.y + dy >= 0) board[piece.y + dy][piece.x + dx] = 1; }));
           let lines = 0;
-          for (let y = ROWS - 1; y >= 0; y--) {
-            if (board[y].every(Boolean)) { board.splice(y, 1); board.unshift(Array(COLS).fill(0)); lines++; y++; }
-          }
+          for (let y = ROWS - 1; y >= 0; y--) if (board[y].every(Boolean)) { board.splice(y, 1); board.unshift(Array(COLS).fill(0)); lines++; y++; }
           if (lines) { tetrisScore += lines * 100; beep(660, 0.14, "triangle"); }
           document.getElementById("gameScore").textContent = `Tetris — Puntaje: ${tetrisScore}`;
-          spawnPiece();
-          if (collide(piece.x, piece.y, piece.shape)) { beep(180, 0.25, "sawtooth"); initTetris(); }
+          spawnPiece(); if (collide(piece.x, piece.y, piece.shape)) { beep(180, 0.25, "sawtooth"); initTetris(); }
         }
         drawTetris();
-      }, 420);
-      drawTetris();
+      }, 420); drawTetris();
     }
     function drawTetris() {
       gctx.fillStyle = "#020617"; gctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -605,13 +593,9 @@
       piece.shape.forEach((r, dy) => r.forEach((v, dx) => { if (v) { gctx.fillStyle = "#f59e0b"; gctx.fillRect(OFFSET_X + (piece.x + dx) * CELL + 1, (piece.y + dy) * CELL + 1, CELL - 2, CELL - 2); } }));
     }
 
-    // Breakout
     let paddleX = 125, ball = { x: 160, y: 210, dx: 2.5, dy: -2.5 }, bricks = [], breakScore = 0;
     function initBreakout() {
-      clearInterval(gameTimer);
-      paddleX = 125; breakScore = 0;
-      ball = { x: 160, y: 210, dx: 2.5, dy: -2.5 };
-      bricks = [];
+      clearInterval(gameTimer); paddleX = 125; breakScore = 0; ball = { x: 160, y: 210, dx: 2.5, dy: -2.5 }; bricks = [];
       for (let r = 0; r < 4; r++) for (let c = 0; c < 8; c++) bricks.push({ x: 12 + c * 37, y: 20 + r * 20, alive: true });
       document.getElementById("gameScore").textContent = "Breakout — Puntaje: 0";
       gameTimer = setInterval(() => {
@@ -620,12 +604,7 @@
         if (ball.x < 6 || ball.x > 314) { ball.dx *= -1; beep(520, 0.04); }
         if (ball.y < 6) { ball.dy *= -1; beep(520, 0.04); }
         if (ball.y > 246 && ball.y < 258 && ball.x > paddleX && ball.x < paddleX + 70) { ball.dy = -Math.abs(ball.dy); beep(740, 0.06); }
-        bricks.forEach(b => {
-          if (b.alive && ball.x > b.x && ball.x < b.x + 33 && ball.y > b.y && ball.y < b.y + 15) {
-            b.alive = false; ball.dy *= -1; breakScore += 20; beep(880, 0.07, "triangle");
-            document.getElementById("gameScore").textContent = `Breakout — Puntaje: ${breakScore}`;
-          }
-        });
+        bricks.forEach(b => { if (b.alive && ball.x > b.x && ball.x < b.x + 33 && ball.y > b.y && ball.y < b.y + 15) { b.alive = false; ball.dy *= -1; breakScore += 20; beep(880, 0.07, "triangle"); document.getElementById("gameScore").textContent = `Breakout — Puntaje: ${breakScore}`; } });
         if (ball.y > 280) { beep(200, 0.2, "sawtooth"); initBreakout(); return; }
         if (bricks.every(b => !b.alive)) initBreakout();
         gctx.fillStyle = "#020617"; gctx.fillRect(0, 0, 320, 280);
@@ -635,30 +614,23 @@
       }, 20);
     }
 
-    // Snake
     let snake = [], food = { x: 10, y: 7 }, dir = { x: 1, y: 0 }, snakeScore = 0;
     function initSnake() {
-      clearInterval(gameTimer);
-      snake = [{ x: 6, y: 7 }, { x: 5, y: 7 }, { x: 4, y: 7 }];
-      dir = { x: 1, y: 0 }; snakeScore = 0; food = { x: 12, y: 7 };
+      clearInterval(gameTimer); snake = [{ x: 6, y: 7 }, { x: 5, y: 7 }, { x: 4, y: 7 }]; dir = { x: 1, y: 0 }; snakeScore = 0; food = { x: 12, y: 7 };
       document.getElementById("gameScore").textContent = "Snake — Puntaje: 0";
       gameTimer = setInterval(() => {
         if (cat !== "games" || activeGame !== "snake") return;
         const head = { x: (snake[0].x + dir.x + 20) % 20, y: (snake[0].y + dir.y + 17) % 17 };
         if (snake.some(p => p.x === head.x && p.y === head.y)) { beep(190, 0.2, "sawtooth"); initSnake(); return; }
         snake.unshift(head);
-        if (head.x === food.x && head.y === food.y) {
-          snakeScore += 10; beep(700, 0.08, "triangle");
-          document.getElementById("gameScore").textContent = `Snake — Puntaje: ${snakeScore}`;
-          food = { x: Math.floor(Math.random() * 20), y: Math.floor(Math.random() * 17) };
-        } else snake.pop();
+        if (head.x === food.x && head.y === food.y) { snakeScore += 10; beep(700, 0.08, "triangle"); document.getElementById("gameScore").textContent = `Snake — Puntaje: ${snakeScore}`; food = { x: Math.floor(Math.random() * 20), y: Math.floor(Math.random() * 17) }; }
+        else snake.pop();
         gctx.fillStyle = "#020617"; gctx.fillRect(0, 0, 320, 280);
         gctx.fillStyle = "#f59e0b"; gctx.fillRect(food.x * 16, food.y * 16, 14, 14);
         gctx.fillStyle = "#22c55e"; snake.forEach(p => gctx.fillRect(p.x * 16, p.y * 16, 14, 14));
       }, 150);
     }
 
-    // 2048
     let grid2048 = Array(16).fill(0), score2048 = 0;
     function init2048() { clearInterval(gameTimer); grid2048 = Array(16).fill(0); score2048 = 0; spawn2048(); spawn2048(); render2048(); }
     function spawn2048() { const empty = grid2048.map((v, i) => v === 0 ? i : -1).filter(i => i >= 0); if (empty.length) grid2048[empty[Math.floor(Math.random() * empty.length)]] = Math.random() < 0.9 ? 2 : 4; }
@@ -667,20 +639,73 @@
       for (let k = 0; k < 4; k++) {
         const idxList = [0,1,2,3].map(n => (d === "left" || d === "right") ? k * 4 + n : n * 4 + k);
         if (d === "right" || d === "down") idxList.reverse();
-        const line = idxList.map(i => grid2048[i]).filter(Boolean);
-        const merged = [];
-        for (let i = 0; i < line.length; i++) {
-          if (line[i] === line[i + 1]) { merged.push(line[i] * 2); score2048 += line[i] * 2; beep(620, 0.06, "triangle"); i++; }
-          else merged.push(line[i]);
-        }
+        const line = idxList.map(i => grid2048[i]).filter(Boolean), merged = [];
+        for (let i = 0; i < line.length; i++) { if (line[i] === line[i + 1]) { merged.push(line[i] * 2); score2048 += line[i] * 2; beep(620, 0.06, "triangle"); i++; } else merged.push(line[i]); }
         while (merged.length < 4) merged.push(0);
         idxList.forEach((pos, i) => { if (grid2048[pos] !== merged[i]) moved = true; grid2048[pos] = merged[i]; });
       }
       if (moved) { spawn2048(); render2048(); }
     }
-    function render2048() {
-      document.getElementById("board2048").innerHTML = grid2048.map(v => `<div class="tile" style="background:${v ? "#0369a1" : "#1e293b"}">${v || ""}</div>`).join("");
-      document.getElementById("gameScore").textContent = `2048 — Puntaje: ${score2048}`;
+    function render2048() { document.getElementById("board2048").innerHTML = grid2048.map(v => `<div class="tile" style="background:${v ? "#0369a1" : "#1e293b"}">${v || ""}</div>`).join(""); document.getElementById("gameScore").textContent = `2048 — Puntaje: ${score2048}`; }
+
+    let board8 = [], sel8 = null;
+    function initChess() {
+      clearInterval(gameTimer); sel8 = null;
+      const back = ["♜","♞","♝","♛","♚","♝","♞","♜"], front = Array(8).fill("♟");
+      const wBack = ["♖","♘","♗","♕","♔","♗","♘","♖"], wFront = Array(8).fill("♙");
+      board8 = [back, front, ...Array(4).fill(0).map(() => Array(8).fill("")), wFront, wBack];
+      document.getElementById("gameScore").textContent = "Ajedrez — Tocá origen y destino";
+      renderBoard8();
+    }
+    function initCheckers() {
+      clearInterval(gameTimer); sel8 = null;
+      board8 = Array.from({ length: 8 }, (_, r) => Array.from({ length: 8 }, (_, c) => ((r + c) % 2 === 1 && r < 3) ? "⚫" : ((r + c) % 2 === 1 && r > 4) ? "⚪" : ""));
+      document.getElementById("gameScore").textContent = "Damas — Tocá ficha y casilla";
+      renderBoard8();
+    }
+    function renderBoard8() {
+      const el = document.getElementById("board8"); el.innerHTML = "";
+      for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+        const sq = document.createElement("button"); sq.type = "button";
+        sq.className = `sq ${(r + c) % 2 === 0 ? "light" : "dark"}` + (sel8 && sel8.r === r && sel8.c === c ? " sel" : "");
+        sq.textContent = board8[r][c];
+        sq.onclick = () => {
+          if (!sel8) { if (board8[r][c]) { sel8 = { r, c }; beep(500, 0.04); renderBoard8(); } }
+          else { board8[r][c] = board8[sel8.r][sel8.c]; board8[sel8.r][sel8.c] = ""; sel8 = null; beep(720, 0.06, "triangle"); renderBoard8(); }
+        };
+        el.appendChild(sq);
+      }
+    }
+
+    let ocaPos = 0;
+    function initOca() { clearInterval(gameTimer); ocaPos = 0; renderOca("La Oca — Casilla 1/30"); }
+    function rollOca() {
+      const d = Math.floor(Math.random() * 6) + 1;
+      ocaPos = Math.min(29, ocaPos + d);
+      if (ocaPos === 5 || ocaPos === 14 || ocaPos === 23) ocaPos = Math.min(29, ocaPos + 3);
+      beep(600 + d * 40, 0.1, "triangle");
+      renderOca(`La Oca — Dado: ${d} · Casilla ${ocaPos + 1}/30`);
+    }
+    function renderOca(msg) {
+      document.getElementById("gameScore").textContent = msg;
+      document.getElementById("ocaTrack").innerHTML = Array.from({ length: 30 }, (_, i) => `<div class="oca-cell ${i === ocaPos ? "here" : ""}">${i + 1}${[5,14,23].includes(i) ? " 🦆" : ""}</div>`).join("");
+    }
+
+    const PALOS = ["♠","♥","♦","♣"], VALS = ["1","2","3","4","5","6","7","10","11","12"];
+    function dealTruco() {
+      const hand = Array.from({ length: 3 }, () => ({ p: PALOS[Math.floor(Math.random() * 4)], v: VALS[Math.floor(Math.random() * VALS.length)] }));
+      beep(540, 0.08, "triangle");
+      document.getElementById("gameScore").textContent = "Truco — Mano repartida";
+      document.getElementById("trucoHand").innerHTML = hand.map(c => `<div class="naipe"><span>${c.v}</span><span style="text-align:center;font-size:1.8rem;">${c.p}</span><span>${c.v}</span></div>`).join("");
+    }
+
+    let chips = 1000;
+    function spinRoulette() {
+      const n = Math.floor(Math.random() * 37), bet = document.getElementById("betColor").value;
+      const color = n === 0 ? "verde" : (n % 2 === 0 ? "negro" : "rojo");
+      const won = bet === color; chips += won ? (color === "verde" ? 300 : 100) : -100;
+      beep(won ? 840 : 220, 0.16, won ? "triangle" : "sawtooth");
+      document.getElementById("rouletteResult").textContent = `Salió ${n} (${color.toUpperCase()}) · ${won ? "¡Ganaste!" : "Sin acierto"} · Fichas: $${chips}`;
     }
 
     async function load(next) {
@@ -688,18 +713,13 @@
       document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.cat === cat));
       adPanel.classList.toggle("show", cat === "ads");
       arcadePanel.classList.toggle("show", cat === "games");
+      cinemaLocal.classList.toggle("show", cat === "cinema");
       clearInterval(gameTimer);
       grid.innerHTML = "<div class='meta'>Cargando...</div>";
 
-      if (cat === "games") {
-        list = []; render();
-        if (activeGame === "tetris") initTetris();
-        else if (activeGame === "breakout") initBreakout();
-        else if (activeGame === "snake") initSnake();
-        else render2048();
-        return;
-      }
-      if (cat === "ads") list = getAds();
+      if (cat === "games") { list = []; render(); showGame(activeGame); return; }
+      if (cat === "cinema") list = dedupe([...CINEMA_DIRECT, ...(await fetchCategoryList({ urls: ["https://iptv-org.github.io/iptv/categories/movies.m3u"], tag: "CINE" }))]);
+      else if (cat === "ads") list = getAds();
       else if (cat === "favorites") list = getFavs();
       else if (cat === "argentina") list = dedupe([...AR_CHANNELS, ...(await fetchCountryList(["ar"]))]);
       else if (M3U_COUNTRIES[cat]) list = await fetchCountryList(M3U_COUNTRIES[cat]);
@@ -727,44 +747,21 @@
       render();
     }
 
-    function filtered() {
-      const s = q.value.trim().toLowerCase(), c = country.value;
-      return list.filter(x => (!s || x.name.toLowerCase().includes(s) || (x.country || "").toLowerCase().includes(s)) && (!c || (x.country || "").toUpperCase() === c));
-    }
-
-    function stepInternal(dirStep) {
-      const items = filtered();
-      if (!items.length) return;
-      const n = (idx + dirStep + items.length) % items.length;
-      play(items[n], n);
-    }
+    function filtered() { const s = q.value.trim().toLowerCase(), c = country.value; return list.filter(x => (!s || x.name.toLowerCase().includes(s) || (x.country || "").toLowerCase().includes(s)) && (!c || (x.country || "").toUpperCase() === c)); }
+    function stepInternal(dirStep) { const items = filtered(); if (!items.length) return; const n = (idx + dirStep + items.length) % items.length; play(items[n], n); }
 
     function render() {
       const items = filtered();
       document.getElementById("count").textContent = `${items.length} canales`;
       grid.innerHTML = "";
-      if (!items.length) {
-        grid.innerHTML = `<div class="meta">${cat === "games" ? "Jugá directo arriba con audio y control remoto." : cat === "ads" ? "Todavía no hay publicidades cargadas." : cat === "favorites" ? "Todavía no guardaste favoritos." : "Sin resultados."}</div>`;
-        return;
-      }
+      if (!items.length) { grid.innerHTML = `<div class="meta">${cat === "games" ? "Jugá directo arriba con audio y control remoto." : "Sin resultados."}</div>`; return; }
       items.forEach((item, i) => {
-        const d = document.createElement("div");
-        d.className = "card" + (i === idx ? " active" : "");
-        d.tabIndex = 0;
-        const fav = isFav(item);
-        const daysLeft = item.expires ? Math.max(1, Math.ceil((item.expires - Date.now()) / DAY)) : null;
+        const d = document.createElement("div"); d.className = "card" + (i === idx ? " active" : ""); d.tabIndex = 0;
+        const fav = isFav(item), daysLeft = item.expires ? Math.max(1, Math.ceil((item.expires - Date.now()) / DAY)) : null;
         const thumb = (cat === "ads" && item.url && !item.url.includes(".m3u8")) ? `<video class="ad-thumb" src="${item.url}" muted preload="metadata"></video>` : "";
-        d.innerHTML = `
-          ${thumb}
-          <div class="card-top">
-            <strong>${item.name.replace(/</g,"&lt;")}</strong>
-            <button class="fav-btn ${fav ? "on" : ""}" type="button" title="Favorito">${fav ? "★" : "☆"}</button>
-          </div>
-          <span class="meta">${item.country || "INT"}${daysLeft ? ` · ${daysLeft}d restantes` : ""}</span>
-        `;
+        d.innerHTML = `${thumb}<div class="card-top"><strong>${item.name.replace(/</g,"<")}</strong><button class="fav-btn ${fav ? "on" : ""}" type="button" title="Favorito">${fav ? "★" : "☆"}</button></div><span class="meta">${item.country || "INT"}${daysLeft ? ` · ${daysLeft}d restantes` : ""}</span>`;
         d.querySelector(".fav-btn").onclick = e => { e.stopPropagation(); toggleFav(item); };
-        d.onclick = () => play(item, i);
-        d.onkeydown = e => { if (e.key === "Enter") play(item, i); };
+        d.onclick = () => play(item, i); d.onkeydown = e => { if (e.key === "Enter") play(item, i); };
         grid.appendChild(d);
       });
     }
@@ -778,12 +775,10 @@
       streamStatus.textContent = "Conectando señal...";
       if (item.audio || cat === "radio") {
         formatBadge.className = "badge live"; formatBadge.textContent = "AUDIO";
-        video.style.display = "none"; video.pause();
-        audio.style.display = "block"; audio.src = item.url;
+        video.style.display = "none"; video.pause(); audio.style.display = "block"; audio.src = item.url;
         audio.play().then(() => { streamStatus.textContent = "Reproduciendo audio."; }).catch(() => { streamStatus.textContent = "Señal de radio no disponible o bloqueada."; });
       } else {
-        audio.style.display = "none"; audio.pause();
-        video.style.display = "block";
+        audio.style.display = "none"; audio.pause(); video.style.display = "block";
         const isHls = item.url.includes(".m3u8");
         formatBadge.className = "badge live"; formatBadge.textContent = isHls ? "HLS" : "VIDEO";
         if (isHls && window.Hls && Hls.isSupported()) {
@@ -798,80 +793,66 @@
       render();
     }
 
-    function buildSupportPayload() {
-      const area = document.getElementById("msgArea").value;
-      const name = document.getElementById("msgName").value.trim() || "Sin nombre";
-      const reply = document.getElementById("msgReply").value.trim() || "No informado";
-      const code = document.getElementById("msgCode").value.trim() || "N/A";
-      const body = document.getElementById("msgBody").value.trim();
-      const channel = currentItem?.name || "Ninguno";
-      const subject = `[Vixi TV - ${area}] ${name}`;
-      const text = [`Área: ${area}`, `Nombre/Marca: ${name}`, `Contacto: ${reply}`, `Código anunciante: ${code}`, `Canal actual: ${channel}`, `Mensaje:\n${body}`].join("\n");
-      return { area, name, reply, code, channel, body, subject, text };
+    document.getElementById("localMovieInput").onchange = e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      play({ name: `Local — ${file.name}`, country: "LOCAL", url }, -1);
+    };
+
+    function showGame(mode) {
+      activeGame = mode; clearInterval(gameTimer);
+      document.getElementById("canvasBox").style.display = ["tetris","breakout","snake"].includes(mode) ? "block" : "none";
+      document.getElementById("board2048Box").style.display = mode === "2048" ? "block" : "none";
+      document.getElementById("board8Box").style.display = ["chess","checkers"].includes(mode) ? "block" : "none";
+      document.getElementById("ocaBox").style.display = mode === "oca" ? "block" : "none";
+      document.getElementById("trucoBox").style.display = mode === "truco" ? "block" : "none";
+      document.getElementById("rouletteBox").style.display = mode === "roulette" ? "block" : "none";
+      if (mode === "tetris") initTetris();
+      else if (mode === "breakout") initBreakout();
+      else if (mode === "snake") initSnake();
+      else if (mode === "2048") init2048();
+      else if (mode === "chess") initChess();
+      else if (mode === "checkers") initCheckers();
+      else if (mode === "oca") initOca();
+      else if (mode === "truco") dealTruco();
+      else if (mode === "roulette") document.getElementById("gameScore").textContent = "Ruleta — Elegí color y girá";
     }
 
-    document.getElementById("sendMailBtn").onclick = async () => {
-      const payload = buildSupportPayload();
-      const status = document.getElementById("msgStatus");
-      if (!payload.body) { status.textContent = "Escribí tu mensaje antes de enviar."; return; }
-      await cloudInsertMessage({ area: payload.area, sender_name: payload.name, contact: payload.reply, advertiser_code: payload.code, channel_name: payload.channel, body: payload.body });
-      window.location.href = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(payload.subject)}&body=${encodeURIComponent(payload.text)}`;
-      status.textContent = `Abriendo correo hacia ${SUPPORT_EMAIL} (respuesta sujeta a demora).`;
-    };
+    document.getElementById("gTetris").onclick = () => showGame("tetris");
+    document.getElementById("gBreakout").onclick = () => showGame("breakout");
+    document.getElementById("gSnake").onclick = () => showGame("snake");
+    document.getElementById("g2048").onclick = () => showGame("2048");
+    document.getElementById("gChess").onclick = () => showGame("chess");
+    document.getElementById("gCheckers").onclick = () => showGame("checkers");
+    document.getElementById("gOca").onclick = () => showGame("oca");
+    document.getElementById("gTruco").onclick = () => showGame("truco");
+    document.getElementById("gRoulette").onclick = () => showGame("roulette");
+    document.getElementById("resetGameBtn").onclick = () => showGame(activeGame);
+    document.getElementById("rollOcaBtn").onclick = rollOca;
+    document.getElementById("dealTrucoBtn").onclick = dealTruco;
+    document.getElementById("envidoBtn").onclick = () => { beep(760, 0.12, "triangle"); document.getElementById("gameScore").textContent = "Truco — ¡Envido cantado!"; };
+    document.getElementById("trucoBtn").onclick = () => { beep(920, 0.14, "square"); document.getElementById("gameScore").textContent = "Truco — ¡Quiero retruco!"; };
+    document.getElementById("spinBtn").onclick = spinRoulette;
+    document.getElementById("gameSoundBtn").onclick = () => { gameSoundOn = !gameSoundOn; document.getElementById("gameSoundBtn").textContent = gameSoundOn ? "🔊 Audio ON" : "🔇 Mute"; };
 
-    document.getElementById("copyMailBtn").onclick = async () => {
-      const payload = buildSupportPayload();
-      const status = document.getElementById("msgStatus");
-      if (!payload.body) { status.textContent = "Escribí un mensaje para copiar."; return; }
-      try { await navigator.clipboard.writeText(`Para: ${SUPPORT_EMAIL}\nAsunto: ${payload.subject}\n\n${payload.text}`); status.textContent = `Copiado. Pegalo en tu correo a ${SUPPORT_EMAIL}.`; }
-      catch { status.textContent = `Enviá tu consulta a ${SUPPORT_EMAIL}.`; }
-    };
-
-    document.querySelectorAll(".tab").forEach(b => b.onclick = () => load(b.dataset.cat));
-
-    const showGame = (mode, initFn) => {
-      activeGame = mode;
-      const is2048 = mode === "2048";
-      document.getElementById("canvasBox").style.display = is2048 ? "none" : "block";
-      document.getElementById("board2048Box").style.display = is2048 ? "block" : "none";
-      initFn();
-    };
-    document.getElementById("pickTetrisBtn").onclick = () => showGame("tetris", initTetris);
-    document.getElementById("pickBreakoutBtn").onclick = () => showGame("breakout", initBreakout);
-    document.getElementById("pickSnakeBtn").onclick = () => showGame("snake", initSnake);
-    document.getElementById("pick2048Btn").onclick = () => showGame("2048", init2048);
-    document.getElementById("resetGameBtn").onclick = () => {
-      if (activeGame === "tetris") initTetris();
-      else if (activeGame === "breakout") initBreakout();
-      else if (activeGame === "snake") initSnake();
-      else init2048();
-    };
-    document.getElementById("gameSoundBtn").onclick = () => {
-      gameSoundOn = !gameSoundOn;
-      document.getElementById("gameSoundBtn").textContent = gameSoundOn ? "🔊 Audio ON" : "🔇 Mute";
-    };
-
-    const handleGameInput = (action) => {
+    const handleGameInput = action => {
       if (activeGame === "tetris") {
         if (action === "left" && !collide(piece.x - 1, piece.y, piece.shape)) { piece.x--; beep(320, 0.03); }
         if (action === "right" && !collide(piece.x + 1, piece.y, piece.shape)) { piece.x++; beep(320, 0.03); }
         if (action === "down" && !collide(piece.x, piece.y + 1, piece.shape)) piece.y++;
-        if (action === "rotate" || action === "up") {
-          const rot = rotateShape(piece.shape);
-          if (!collide(piece.x, piece.y, rot)) { piece.shape = rot; beep(520, 0.05); }
-        }
+        if (action === "rotate" || action === "up") { const rot = rotateShape(piece.shape); if (!collide(piece.x, piece.y, rot)) { piece.shape = rot; beep(520, 0.05); } }
         drawTetris();
       } else if (activeGame === "breakout") {
         if (action === "left") paddleX = Math.max(0, paddleX - 24);
         if (action === "right") paddleX = Math.min(250, paddleX + 24);
         if (action === "rotate" || action === "up") ball.dy = -Math.abs(ball.dy || 2.5);
       } else if (activeGame === "snake") {
-        const map = { up: [0,-1], down: [0,1], left: [-1,0], right: [1,0] };
-        const m = map[action];
+        const map = { up: [0,-1], down: [0,1], left: [-1,0], right: [1,0] }, m = map[action];
         if (m && !(dir.x === -m[0] && dir.y === -m[1])) dir = { x: m[0], y: m[1] };
-      } else if (activeGame === "2048") {
-        if (["up","down","left","right"].includes(action)) move2048(action);
-      }
+      } else if (activeGame === "2048" && ["up","down","left","right"].includes(action)) move2048(action);
+      else if (activeGame === "oca" && action === "rotate") rollOca();
+      else if (activeGame === "roulette" && action === "rotate") spinRoulette();
     };
     document.getElementById("padRotate").onclick = () => handleGameInput("rotate");
     document.getElementById("padUp").onclick = () => handleGameInput("up");
@@ -879,17 +860,18 @@
     document.getElementById("padLeft").onclick = () => handleGameInput("left");
     document.getElementById("padRight").onclick = () => handleGameInput("right");
 
+    function buildSupportPayload() {
+      const area = document.getElementById("msgArea").value, name = document.getElementById("msgName").value.trim() || "Sin nombre", reply = document.getElementById("msgReply").value.trim() || "No informado", code = document.getElementById("msgCode").value.trim() || "N/A", body = document.getElementById("msgBody").value.trim(), channel = currentItem?.name || "Ninguno", subject = `[Vixi TV - ${area}] ${name}`;
+      return { area, name, reply, code, channel, body, subject, text: [`Área: ${area}`,`Nombre/Marca: ${name}`,`Contacto: ${reply}`,`Código anunciante: ${code}`,`Canal actual: ${channel}`,`Mensaje:\n${body}`].join("\n") };
+    }
+    document.getElementById("sendMailBtn").onclick = async () => { const p = buildSupportPayload(), s = document.getElementById("msgStatus"); if (!p.body) { s.textContent = "Escribí tu mensaje antes de enviar."; return; } await cloudInsertMessage({ area: p.area, sender_name: p.name, contact: p.reply, advertiser_code: p.code, channel_name: p.channel, body: p.body }); window.location.href = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(p.subject)}&body=${encodeURIComponent(p.text)}`; s.textContent = `Abriendo correo hacia ${SUPPORT_EMAIL} (respuesta sujeta a demora).`; };
+    document.getElementById("copyMailBtn").onclick = async () => { const p = buildSupportPayload(), s = document.getElementById("msgStatus"); if (!p.body) { s.textContent = "Escribí un mensaje para copiar."; return; } try { await navigator.clipboard.writeText(`Para: ${SUPPORT_EMAIL}\nAsunto: ${p.subject}\n\n${p.text}`); s.textContent = `Copiado. Pegalo en tu correo a ${SUPPORT_EMAIL}.`; } catch { s.textContent = `Enviá tu consulta a ${SUPPORT_EMAIL}.`; } };
+
+    document.querySelectorAll(".tab").forEach(b => b.onclick = () => load(b.dataset.cat));
     document.getElementById("prevBtn").onclick = () => stepInternal(-1);
     document.getElementById("nextBtn").onclick = () => stepInternal(1);
     document.getElementById("retryBtn").onclick = () => { if (currentItem) play(currentItem, idx); };
-    document.getElementById("fullscreenBtn").onclick = () => {
-      if (document.fullscreenElement) document.exitFullscreen?.();
-      else (videoWrap.requestFullscreen || videoWrap.webkitRequestFullscreen || video.requestFullscreen)?.call(videoWrap);
-    };
-    document.getElementById("theaterBtn").onclick = () => {
-      const on = appRoot.classList.toggle("theater");
-      document.getElementById("theaterBtn").textContent = on ? "Salir de cine" : "Modo cine";
-    };
+    document.getElementById("theaterBtn").onclick = () => { const on = appRoot.classList.toggle("theater"); document.getElementById("theaterBtn").textContent = on ? "Salir de cine" : "Modo cine"; };
     document.addEventListener("keydown", e => {
       if (["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement?.tagName)) return;
       if (cat === "games") {
@@ -900,26 +882,27 @@
         if (e.key === " " || e.key === "Enter") { e.preventDefault(); handleGameInput("rotate"); }
         return;
       }
+      if (e.key === "ArrowUp") { e.preventDefault(); setVolume(0.1); }
+      if (e.key === "ArrowDown") { e.preventDefault(); setVolume(-0.1); }
       if (e.key === "ArrowLeft") document.getElementById("prevBtn").click();
       if (e.key === "ArrowRight") document.getElementById("nextBtn").click();
       if (e.key === "Escape") {
         if (document.fullscreenElement) document.exitFullscreen?.();
+        appRoot.classList.remove("tv-fullscreen");
+        fullscreenBtn.textContent = "Pantalla completa";
         if (appRoot.classList.contains("theater")) { appRoot.classList.remove("theater"); document.getElementById("theaterBtn").textContent = "Modo cine"; }
       }
-      if (e.key.toLowerCase() === "m") { video.muted = !video.muted; audio.muted = video.muted; }
+      if (e.key.toLowerCase() === "m") { e.preventDefault(); toggleMute(); }
+      if (e.key.toLowerCase() === "f") { e.preventDefault(); toggleTvFullscreen(); }
     });
     document.getElementById("langSelect").onchange = e => { lang = e.target.value; localStorage.setItem("vixi_lang", lang); };
     q.oninput = render; country.onchange = render;
 
     document.getElementById("addAdBtn").onclick = () => {
-      const name = document.getElementById("adTitle").value.trim();
-      const url = document.getElementById("adUrl").value.trim();
-      const code = document.getElementById("adCode").value.trim();
-      const msg = document.getElementById("adMsg");
+      const name = document.getElementById("adTitle").value.trim(), url = document.getElementById("adUrl").value.trim(), code = document.getElementById("adCode").value.trim(), msg = document.getElementById("adMsg");
       if (!name || !url || !code) { msg.textContent = "Completá marca, URL del video y código."; return; }
       const ads = getAds(); ads.unshift({ name, country: "PUBLICIDAD", url, expires: Date.now() + 30 * DAY });
-      localStorage.setItem("vixi_ads", JSON.stringify(ads));
-      msg.textContent = "Publicidad publicada por 30 días.";
+      localStorage.setItem("vixi_ads", JSON.stringify(ads)); msg.textContent = "Publicidad publicada por 30 días.";
       if (cat === "ads") { list = ads; render(); }
     };
 
@@ -933,28 +916,12 @@
     document.getElementById("apkBtn").onclick = () => apkModal.classList.add("open");
     document.getElementById("closeApkModal").onclick = () => apkModal.classList.remove("open");
 
-    document.getElementById("rSubmit").onclick = async () => {
-      const ok = await registerAndStartTrial(document.getElementById("rName").value.trim(), document.getElementById("rLast").value.trim(), document.getElementById("rCountry").value.trim() || "AR", document.getElementById("rDoc").value.trim(), document.getElementById("rMsg"));
-      if (ok && !isLocked()) { reqRegModal.classList.remove("open"); if (currentItem) play(currentItem, idx); }
-    };
-
-    document.getElementById("saveMember").onclick = async () => {
-      const doc = document.getElementById("mDoc").value.trim();
-      const ok = await registerAndStartTrial(document.getElementById("mName").value.trim(), document.getElementById("mLast").value.trim(), document.getElementById("mCountry").value.trim() || "AR", doc, null);
-      if (!ok && normDoc(doc)) { document.getElementById("memberStatus").textContent = `El documento ${doc} ya utilizó su prueba de ${TRIAL_DAYS} días y requiere pago ($5.000 ARS).`; lockOverlay.classList.add("show"); video.pause(); audio.pause(); }
-    };
-
+    document.getElementById("rSubmit").onclick = async () => { const ok = await registerAndStartTrial(document.getElementById("rName").value.trim(), document.getElementById("rLast").value.trim(), document.getElementById("rCountry").value.trim() || "AR", document.getElementById("rDoc").value.trim(), document.getElementById("rMsg")); if (ok && !isLocked()) { reqRegModal.classList.remove("open"); if (currentItem) play(currentItem, idx); } };
+    document.getElementById("saveMember").onclick = async () => { const doc = document.getElementById("mDoc").value.trim(), ok = await registerAndStartTrial(document.getElementById("mName").value.trim(), document.getElementById("mLast").value.trim(), document.getElementById("mCountry").value.trim() || "AR", doc, null); if (!ok && normDoc(doc)) { document.getElementById("memberStatus").textContent = `El documento ${doc} ya utilizó su prueba de ${TRIAL_DAYS} días y requiere pago ($5.000 ARS).`; lockOverlay.classList.add("show"); video.pause(); audio.pause(); } };
     document.getElementById("markPaid").onclick = async () => {
-      const m = getMember() || { name: "Usuario", last: "", country: "AR", doc: "" };
-      const key = normDoc(m.doc); const validUntil = Date.now() + 30 * DAY;
-      if (key) {
-        const ledger = readLedger();
-        ledger[key] = { ...(ledger[key] || {}), doc: m.doc, name: m.name, last: m.last, trialUsed: true, validUntil, blocked: false, exception: false };
-        writeLedger(ledger);
-        await cloudUpsertMember({ doc_key: key, doc_raw: m.doc, full_name: `${m.name} ${m.last}`.trim(), country: m.country || "AR", trial_used: true, valid_until: new Date(validUntil).toISOString(), blocked: false, exception_access: false });
-      }
-      localStorage.setItem("vixi_member", JSON.stringify({ ...m, validUntil, blocked: false }));
-      updateLockUI();
+      const m = getMember() || { name: "Usuario", last: "", country: "AR", doc: "" }, key = normDoc(m.doc), validUntil = Date.now() + 30 * DAY;
+      if (key) { const ledger = readLedger(); ledger[key] = { ...(ledger[key] || {}), doc: m.doc, name: m.name, last: m.last, trialUsed: true, validUntil, blocked: false, exception: false }; writeLedger(ledger); await cloudUpsertMember({ doc_key: key, doc_raw: m.doc, full_name: `${m.name} ${m.last}`.trim(), country: m.country || "AR", trial_used: true, valid_until: new Date(validUntil).toISOString(), blocked: false, exception_access: false }); }
+      localStorage.setItem("vixi_member", JSON.stringify({ ...m, validUntil, blocked: false })); updateLockUI();
     };
 
     document.getElementById("langSelect").value = lang;
