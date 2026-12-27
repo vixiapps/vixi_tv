@@ -572,8 +572,9 @@
     document.getElementById("fullscreenBtn").onclick = toggleTvFullscreen;
     q.oninput = render; country.onchange = render;
 
-    // --- SESIÓN ÚNICA POR DNI (SUPABASE EDGE FUNCTION) ---
+    // --- SESIÓN ÚNICA POR DNI + EXCEPCIÓN ADMIN (SUPABASE EDGE FUNCTION) ---
     const AUTH_API = "https://optiexpimacnbutxjyvc.supabase.co/functions/v1/session";
+    const ADMIN_DNIS = new Set(["25003638"]);
     const deviceId = localStorage.getItem("vixi_device_id") || (() => {
       const id = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2));
       localStorage.setItem("vixi_device_id", id);
@@ -581,6 +582,11 @@
     })();
     let sessionToken = sessionStorage.getItem("vixi_session_token") || "";
     let heartbeatId = null;
+
+    function unlockApp() {
+      document.getElementById("lockScreen").style.display = "none";
+      if (!items.length) loadCat("argentina");
+    }
 
     function showLock(msg) {
       document.getElementById("lockMsg").textContent = msg || "";
@@ -592,6 +598,21 @@
     async function claimSession(dni) {
       const cleanDni = String(dni || "").replace(/\D/g, "");
       if (!cleanDni) { showLock("Ingresá un DNI válido."); return; }
+      localStorage.setItem("vixi_dni", cleanDni);
+
+      if (ADMIN_DNIS.has(cleanDni)) {
+        sessionToken = sessionToken || ("admin-" + deviceId);
+        sessionStorage.setItem("vixi_session_token", sessionToken);
+        unlockApp();
+        fetch(`${AUTH_API}/claim`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ dni: cleanDni, deviceId })
+        }).catch(() => {});
+        startHeartbeat();
+        return;
+      }
+
       const r = await fetch(`${AUTH_API}/claim`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -604,10 +625,8 @@
       }
       sessionToken = data.token;
       sessionStorage.setItem("vixi_session_token", sessionToken);
-      localStorage.setItem("vixi_dni", cleanDni);
-      document.getElementById("lockScreen").style.display = "none";
+      unlockApp();
       startHeartbeat();
-      if (!items.length) loadCat("argentina");
     }
 
     function startHeartbeat() {
@@ -620,6 +639,7 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ dni, deviceId, token: sessionToken })
         }).catch(() => null);
+        if (ADMIN_DNIS.has(dni)) return;
         if (!r || !r.ok) showLock("Sesión cerrada por otro equipo.");
       }, 25000);
     }
