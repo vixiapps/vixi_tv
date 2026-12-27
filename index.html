@@ -103,6 +103,15 @@
   </style>
 </head>
 <body>
+  <div id="lockScreen" style="display:none;position:fixed;inset:0;z-index:999999;background:#070d1a;color:#f8fafc;align-items:center;justify-content:center;padding:24px;">
+    <div style="max-width:420px;width:100%;background:#0a1224;border:1px solid #38bdf8;border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:12px;">
+      <h2 style="margin:0;">Vixi TV — 1 dispositivo por cuenta</h2>
+      <input id="dniInput" type="text" inputmode="numeric" placeholder="Ingresá tu DNI" style="padding:10px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#fff;" />
+      <button id="dniEnterBtn" type="button" style="padding:10px;border-radius:8px;border:0;background:#0284c7;color:#fff;font-weight:800;cursor:pointer;">Activar este dispositivo</button>
+      <div id="lockMsg" style="font-size:13px;color:#fbbf24;"></div>
+    </div>
+  </div>
+
   <div id="tvCursor"></div>
   <div class="app" id="appRoot">
     <aside id="sideTabs">
@@ -444,7 +453,6 @@
     }
     document.querySelectorAll("[data-game]").forEach(b => b.onclick = () => openGame(b.dataset.game));
 
-    // Ajedrez
     let chess = typeof Chess !== "undefined" ? new Chess() : null, chessSel = null;
     const GLYPHS = { p:"♟", r:"♜", n:"♞", b:"♝", q:"♛", k:"♚", P:"♙", R:"♖", N:"♘", B:"♗", Q:"♕", K:"♔" };
     function drawChess() {
@@ -470,7 +478,6 @@
     }
     document.getElementById("resetChess").onclick = () => { chess = typeof Chess !== "undefined" ? new Chess() : null; chessSel = null; drawChess(); };
 
-    // Damas
     let chk = [], chkTurn = "r", chkSel = null;
     function initCheckers() { chk = Array.from({length:8},(_,r)=>Array.from({length:8},(_,c)=>((r+c)%2===1?(r<3?"b":r>4?"r":""):""))); chkTurn="r"; chkSel=null; drawCheckers(); }
     function drawCheckers() {
@@ -488,7 +495,6 @@
     function aiChk(){const caps=[],norm=[];for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(chk[r][c]==="b"||chk[r][c]==="B")for(const[dr,dc]of[[2,-2],[2,2],[-2,-2],[-2,2],[1,-1],[1,1],[-1,-1],[-1,1]]){const nr=r+dr,nc=c+dc;if(nr>=0&&nr<8&&nc>=0&&nc<8&&!chk[nr][nc])(Math.abs(dr)===2?caps:norm).push([r,c,nr,nc]);}for(const[r1,c1,r2,c2]of[...caps.sort(()=>Math.random()-.5),...norm.sort(()=>Math.random()-.5)]){const s=chk.map(x=>[...x]);if(moveChk(r1,c1,r2,c2,"b"))break;chk=s;}chkTurn="r";drawCheckers();}
     document.getElementById("resetCheckers").onclick = initCheckers;
 
-    // Conecta 4
     let c4 = [];
     function initC4(){ c4=Array.from({length:6},()=>Array(7).fill(0)); drawC4(); gameStatus.textContent="Conecta 4: tu turno"; }
     function drawC4(){ const el=document.getElementById("c4Board"); el.innerHTML=""; for(let r=0;r<6;r++)for(let c=0;c<7;c++){const d=document.createElement("div");d.className="c4-cell";d.style.background=c4[r][c]===1?"#facc15":c4[r][c]===2?"#ef4444":"#070d1a";d.onclick=()=>dropC4(c);el.appendChild(d);} }
@@ -496,20 +502,17 @@
     function winC4(p){for(let r=0;r<6;r++)for(let c=0;c<7;c++)for(const[dr,dc]of[[0,1],[1,0],[1,1],[1,-1]])if(r+3*dr>=0&&r+3*dr<6&&c+3*dc>=0&&c+3*dc<7&&[0,1,2,3].every(k=>c4[r+k*dr][c+k*dc]===p))return true;return false;}
     document.getElementById("resetC4").onclick = initC4;
 
-    // Otello
     let oth = [];
     function initOthello(){oth=Array.from({length:8},()=>Array(8).fill(0));oth[3][3]=2;oth[3][4]=1;oth[4][3]=1;oth[4][4]=2;drawOthello();}
     function flips(r,c,p){if(oth[r][c])return[];const out=[];for(const[dr,dc]of[[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[-1,1],[1,-1],[1,1]]){const tmp=[];let nr=r+dr,nc=c+dc;while(nr>=0&&nr<8&&nc>=0&&nc<8&&oth[nr][nc]===3-p){tmp.push([nr,nc]);nr+=dr;nc+=dc;}if(tmp.length&&nr>=0&&nr<8&&nc>=0&&nc<8&&oth[nr][nc]===p)out.push(...tmp);}return out;}
     function drawOthello(){const el=document.getElementById("othelloBoard");el.innerHTML="";for(let r=0;r<8;r++)for(let c=0;c<8;c++){const cell=document.createElement("div");cell.className="cell dark";cell.textContent=oth[r][c]===1?"⚫":oth[r][c]===2?"⚪":"";cell.onclick=()=>{const f=flips(r,c,1);if(!f.length)return;oth[r][c]=1;f.forEach(([x,y])=>oth[x][y]=1);const ai=[];for(let x=0;x<8;x++)for(let y=0;y<8;y++){const af=flips(x,y,2);if(af.length)ai.push([x,y,af]);}if(ai.length){const[ax,ay,af]=ai[Math.floor(Math.random()*ai.length)];oth[ax][ay]=2;af.forEach(([x,y])=>oth[x][y]=2);}drawOthello();};el.appendChild(cell);}gameStatus.textContent="Otello: ⚫ vos vs ⚪ PC";}
     document.getElementById("resetOthello").onclick = initOthello;
 
-    // Tateti
     let ttt = Array(9).fill("");
     function drawTtt(){const el=document.getElementById("tttBoard");el.innerHTML="";ttt.forEach((v,i)=>{const b=document.createElement("button");b.className="ttt-cell";b.textContent=v;b.onclick=()=>{if(ttt[i]||wTtt())return;ttt[i]="X";if(!wTtt()){const e=ttt.map((x,k)=>x?null:k).filter(x=>x!==null);if(e.length)ttt[e[Math.floor(Math.random()*e.length)]]="O";}drawTtt();};el.appendChild(b);});const w=wTtt();gameStatus.textContent=w?`Tateti: ganó ${w}`:"Tateti: tu turno (X)";}
     function wTtt(){for(const[a,b,c]of[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]])if(ttt[a]&&ttt[a]===ttt[b]&&ttt[a]===ttt[c])return ttt[a];return "";}
     document.getElementById("resetTtt").onclick = () => { ttt=Array(9).fill(""); drawTtt(); };
 
-    // Truco (mano rápida vs PC)
     let tScore=[0,0], tHand=[], tCpu=[];
     const TR_CARDS=[{n:"1 Espada",p:14},{n:"1 Basto",p:13},{n:"7 Espada",p:12},{n:"7 Oro",p:11},{n:"3",p:10},{n:"2",p:9},{n:"1",p:8},{n:"12",p:7},{n:"11",p:6},{n:"10",p:5},{n:"7",p:4},{n:"6",p:3},{n:"5",p:2},{n:"4",p:1}];
     function initTruco(){tHand=[0,1,2].map(()=>TR_CARDS[Math.floor(Math.random()*TR_CARDS.length)]);tCpu=[0,1,2].map(()=>TR_CARDS[Math.floor(Math.random()*TR_CARDS.length)]);drawTruco();}
@@ -522,21 +525,18 @@
     document.getElementById("trucoTruco").onclick=()=>{tScore[0]+=2;drawTruco();gameStatus.textContent="La PC se fue al mazo (+2)";};
     document.getElementById("resetTruco").onclick=initTruco;
 
-    // Solitario (mazo rápido)
     let solDeck=[], solPile=[];
     function initSol(){const s=["♠","♥","♦","♣"],v=["A","2","3","4","5","6","7","8","9","10","J","Q","K"];solDeck=[];for(const a of s)for(const b of v)solDeck.push(b+a);solDeck.sort(()=>Math.random()-.5);solPile=[];drawSol();}
     function drawSol(){if(solDeck.length)solPile.push(solDeck.pop());const el=document.getElementById("solBoard");el.innerHTML="";solPile.slice(-7).forEach(c=>{const d=document.createElement("div");d.className="card-ui";d.textContent=c;el.appendChild(d);});gameStatus.textContent=`Solitario: quedan ${solDeck.length} cartas`;}
     document.getElementById("solDraw").onclick=drawSol;
     document.getElementById("resetSol").onclick=initSol;
 
-    // Buscaminas
     let mines=[], rev=[];
     function initMines(){mines=Array.from({length:8},()=>Array(8).fill(0));rev=Array.from({length:8},()=>Array(8).fill(false));let n=0;while(n<10){const r=Math.floor(Math.random()*8),c=Math.floor(Math.random()*8);if(!mines[r][c]){mines[r][c]=1;n++;}}drawMines();}
     function drawMines(){const el=document.getElementById("minesBoard");el.innerHTML="";for(let r=0;r<8;r++)for(let c=0;c<8;c++){const cell=document.createElement("div");cell.className="cell "+((r+c)%2===0?"light":"dark");cell.textContent=rev[r][c]?(mines[r][c]?"💣":cntM(r,c)||""):"";cell.onclick=()=>{rev[r][c]=true;drawMines();if(mines[r][c])gameStatus.textContent="Buscaminas: ¡Boom!";};el.appendChild(cell);}gameStatus.textContent="Buscaminas activo";}
     function cntM(r,c){let s=0;for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++)if(mines[r+dr]?.[c+dc])s++;return s;}
     document.getElementById("resetMines").onclick=initMines;
 
-    // 2048
     let g2048=[];
     function init2048(){g2048=Array.from({length:4},()=>Array(4).fill(0));add2048();add2048();draw2048();}
     function add2048(){const e=[];for(let r=0;r<4;r++)for(let c=0;c<4;c++)if(!g2048[r][c])e.push([r,c]);if(e.length){const[r,c]=e[Math.floor(Math.random()*e.length)];g2048[r][c]=Math.random()<.9?2:4;}}
@@ -546,13 +546,11 @@
     ["Up","Down","Left","Right"].forEach(d=>document.getElementById("m"+d).onclick=()=>move2048(d.toLowerCase()));
     document.getElementById("reset2048").onclick=init2048;
 
-    // Memotest
     let memCards=[], memOpen=[], memDone=[];
     function initMem(){const p=["🍕","⚽","🎸","🚗","🎬","🐶","🔥","⭐"];memCards=[...p,...p].sort(()=>Math.random()-.5);memOpen=[];memDone=[];drawMem();}
     function drawMem(){const el=document.getElementById("memBoard");el.innerHTML="";memCards.forEach((v,i)=>{const b=document.createElement("button");b.className="mem-card";b.textContent=memDone.includes(i)||memOpen.includes(i)?v:"❓";b.onclick=()=>{if(memOpen.length===2||memDone.includes(i)||memOpen.includes(i))return;memOpen.push(i);drawMem();if(memOpen.length===2){const[a,c]=memOpen;if(memCards[a]===memCards[c])memDone.push(a,c);setTimeout(()=>{memOpen=[];drawMem();},500);}};el.appendChild(b);});gameStatus.textContent=`Memotest: ${memDone.length/2}/8 pares`;}
     document.getElementById("resetMem").onclick=initMem;
 
-    // Simon con sonido Web Audio
     let simSeq=[], simStep=0;
     function beep(freq){try{const ctx=new(window.AudioContext||window.webkitAudioContext)();const o=ctx.createOscillator();o.frequency.value=freq;o.connect(ctx.destination);o.start();setTimeout(()=>{o.stop();ctx.close();},180);}catch(_){}}
     function playSimonSeq(){const freqs=[330,440,554,659];simSeq.forEach((n,i)=>setTimeout(()=>{const btn=document.querySelector(`[data-s="${n}"]`);beep(freqs[n]);btn.style.transform="scale(1.06)";setTimeout(()=>btn.style.transform="",160);},i*420));}
@@ -560,11 +558,9 @@
     document.querySelectorAll(".simon-btn").forEach(b=>b.onclick=()=>{const v=+b.dataset.s;beep([330,440,554,659][v]);if(v===simSeq[simStep]){simStep++;if(simStep===simSeq.length){simSeq.push(Math.floor(Math.random()*4));simStep=0;gameStatus.textContent="Ronda "+simSeq.length;setTimeout(playSimonSeq,500);}}else{gameStatus.textContent="Fallaste. Tocá Reiniciar.";}});
     document.getElementById("resetSimon").onclick=initSimon;
 
-    // Snake
     function startSnake(){clearInterval(loopTimer);const cv=document.getElementById("snakeCanvas"),ctx=cv.getContext("2d");let sn=[{x:8,y:8}],dir={x:1,y:0},fd={x:12,y:10};window.onkeydown=e=>{if(cursorOn)return;if(e.key==="ArrowUp"&&dir.y!==1)dir={x:0,y:-1};if(e.key==="ArrowDown"&&dir.y!==-1)dir={x:0,y:1};if(e.key==="ArrowLeft"&&dir.x!==1)dir={x:-1,y:0};if(e.key==="ArrowRight"&&dir.x!==-1)dir={x:1,y:0};};loopTimer=setInterval(()=>{const h={x:sn[0].x+dir.x,y:sn[0].y+dir.y};if(h.x<0||h.y<0||h.x>=20||h.y>=20||sn.some(s=>s.x===h.x&&s.y===h.y)){clearInterval(loopTimer);gameStatus.textContent="Snake: fin";return;}sn.unshift(h);if(h.x===fd.x&&h.y===fd.y)fd={x:Math.floor(Math.random()*20),y:Math.floor(Math.random()*20)};else sn.pop();ctx.fillStyle="#020617";ctx.fillRect(0,0,320,320);ctx.fillStyle="#f59e0b";ctx.fillRect(fd.x*16,fd.y*16,14,14);ctx.fillStyle="#38bdf8";sn.forEach(s=>ctx.fillRect(s.x*16,s.y*16,14,14));},140);gameStatus.textContent="Snake activo";}
     document.getElementById("resetSnake").onclick=startSnake;
 
-    // Ping Pong
     function startPong(){clearInterval(loopTimer);const cv=document.getElementById("pongCanvas"),ctx=cv.getContext("2d");let py=90,ay=90,bx=210,by=120,vx=3.5,vy=2.5,sp=0,sa=0;const moveP=e=>{const r=cv.getBoundingClientRect();const y=(e.touches?e.touches[0].clientY:e.clientY)-r.top;py=Math.max(0,Math.min(170,y-35));};cv.onmousemove=moveP;cv.ontouchmove=moveP;loopTimer=setInterval(()=>{bx+=vx;by+=vy;if(by<0||by>240)vy*=-1;ay+=(by-(ay+35))*0.08;if(bx<24&&by>py&&by<py+70)vx=Math.abs(vx);if(bx>396&&by>ay&&by<ay+70)vx=-Math.abs(vx);if(bx<0){sa++;bx=210;by=120;}if(bx>420){sp++;bx=210;by=120;}ctx.fillStyle="#020617";ctx.fillRect(0,0,420,240);ctx.fillStyle="#38bdf8";ctx.fillRect(10,py,10,70);ctx.fillStyle="#f59e0b";ctx.fillRect(400,ay,10,70);ctx.fillRect(bx-5,by-5,10,10);gameStatus.textContent=`Ping Pong: Vos ${sp} - ${sa} PC`;},20);}
     document.getElementById("resetPong").onclick=startPong;
 
@@ -575,7 +571,63 @@
     document.getElementById("theaterBtn").onclick = () => document.getElementById("appRoot").classList.toggle("theater");
     document.getElementById("fullscreenBtn").onclick = toggleTvFullscreen;
     q.oninput = render; country.onchange = render;
-    loadCat("argentina");
+
+    // --- SESIÓN ÚNICA POR DNI (SUPABASE EDGE FUNCTION) ---
+    const AUTH_API = "https://optiexpimacnbutxjyvc.supabase.co/functions/v1/session";
+    const deviceId = localStorage.getItem("vixi_device_id") || (() => {
+      const id = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2));
+      localStorage.setItem("vixi_device_id", id);
+      return id;
+    })();
+    let sessionToken = sessionStorage.getItem("vixi_session_token") || "";
+    let heartbeatId = null;
+
+    function showLock(msg) {
+      document.getElementById("lockMsg").textContent = msg || "";
+      document.getElementById("lockScreen").style.display = "flex";
+      video.pause();
+      if (hls) { hls.destroy(); hls = null; }
+    }
+
+    async function claimSession(dni) {
+      const cleanDni = String(dni || "").replace(/\D/g, "");
+      if (!cleanDni) { showLock("Ingresá un DNI válido."); return; }
+      const r = await fetch(`${AUTH_API}/claim`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ dni: cleanDni, deviceId })
+      }).catch(() => null);
+      const data = r ? await r.json().catch(() => ({})) : {};
+      if (!r || !r.ok || !data.ok) {
+        showLock(data.error || "Ya está abierto en otro equipo.");
+        return;
+      }
+      sessionToken = data.token;
+      sessionStorage.setItem("vixi_session_token", sessionToken);
+      localStorage.setItem("vixi_dni", cleanDni);
+      document.getElementById("lockScreen").style.display = "none";
+      startHeartbeat();
+      if (!items.length) loadCat("argentina");
+    }
+
+    function startHeartbeat() {
+      clearInterval(heartbeatId);
+      heartbeatId = setInterval(async () => {
+        const dni = localStorage.getItem("vixi_dni") || "";
+        if (!dni || !sessionToken) return;
+        const r = await fetch(`${AUTH_API}/ping`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ dni, deviceId, token: sessionToken })
+        }).catch(() => null);
+        if (!r || !r.ok) showLock("Sesión cerrada por otro equipo.");
+      }, 25000);
+    }
+
+    document.getElementById("dniEnterBtn").onclick = () => claimSession(document.getElementById("dniInput").value);
+    const savedDni = localStorage.getItem("vixi_dni");
+    if (savedDni) claimSession(savedDni);
+    else showLock("Ingresá tu DNI para vincular este equipo.");
   </script>
 </body>
 </html>
