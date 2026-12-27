@@ -11,7 +11,7 @@
     * { box-sizing: border-box; }
     body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #070d1a; color: #f8fafc; }
     .app { display: grid; grid-template-columns: 230px 1fr; min-height: 100vh; }
-    .app.theater aside, .app.theater .grid, .app.theater .filter-bar, .app.theater .ad-panel, .app.theater .support-footer, .app.theater .arcade-panel, .app.theater .cinema-local { display: none; }
+    .app.theater aside, .app.theater .grid, .app.theater .filter-bar, .app.theater .ad-panel, .app.theater .support-footer, .app.theater .arcade-panel { display: none; }
     .app.theater { grid-template-columns: 1fr; }
     .app.tv-fullscreen aside,
     .app.tv-fullscreen .header,
@@ -19,13 +19,43 @@
     .app.tv-fullscreen .filter-bar,
     .app.tv-fullscreen .ad-panel,
     .app.tv-fullscreen .arcade-panel,
-    .app.tv-fullscreen .cinema-local,
     .app.tv-fullscreen .support-footer { display: none !important; }
-    .app.tv-fullscreen { grid-template-columns: 1fr !important; padding: 0; }
-    .app.tv-fullscreen main { padding: 0; gap: 0; }
-    .app.tv-fullscreen .video-wrap { position: fixed; inset: 0; width: 100vw; height: 100vh; border-radius: 0; z-index: 9998; }
-    .app.tv-fullscreen video { width: 100%; height: 100%; max-height: 100vh; object-fit: contain; }
-    .app.tv-fullscreen .bar { position: fixed; bottom: 12px; left: 12px; right: 12px; z-index: 9999; background: rgba(7, 13, 26, 0.88); padding: 8px 12px; border-radius: 10px; }
+    .app.tv-fullscreen { grid-template-columns: 1fr !important; padding: 0 !important; margin: 0 !important; }
+    .app.tv-fullscreen main { padding: 0 !important; gap: 0 !important; width: 100vw !important; max-width: 100vw !important; }
+    .app.tv-fullscreen .video-wrap {
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      max-width: none !important;
+      max-height: none !important;
+      border-radius: 0 !important;
+      border: none !important;
+      z-index: 9998;
+    }
+    .app.tv-fullscreen video,
+    .video-wrap:fullscreen video,
+    .video-wrap:-webkit-full-screen video,
+    video:fullscreen,
+    video:-webkit-full-screen {
+      width: 100% !important;
+      height: 100% !important;
+      min-height: 100% !important;
+      max-height: 100% !important;
+      object-fit: cover !important;
+    }
+    .app.tv-fullscreen .bar,
+    .video-wrap:fullscreen .bar,
+    .video-wrap:-webkit-full-screen .bar {
+      position: fixed;
+      bottom: 14px;
+      left: 14px;
+      right: 14px;
+      z-index: 9999;
+      background: rgba(7, 13, 26, 0.85);
+      padding: 8px 12px;
+      border-radius: 10px;
+    }
     aside { background: #0a1224; border-right: 1px solid #1e293b; padding: 14px 10px; display: flex; flex-direction: column; gap: 7px; overflow-y: auto; }
     .tab { width: 100%; text-align: left; padding: 10px 12px; border-radius: 10px; border: 1px solid #334155; background: linear-gradient(180deg, #1e293b, #0f172a); color: #f8fafc; font-weight: 800; cursor: pointer; box-shadow: 0 3px 0 #020617; font-size: 0.9rem; }
     .tab.active { background: linear-gradient(180deg, #0284c7, #0369a1); border-color: #7dd3fc; transform: translateY(1px); box-shadow: 0 2px 0 #082f49; }
@@ -63,9 +93,9 @@
     .fav-btn.on { color: #fbbf24; }
     .ad-thumb { width: 100%; height: 110px; object-fit: cover; border-radius: 7px; background: #020617; }
     .meta { font-size: 12px; color: #94a3b8; }
-    .ad-panel, .arcade-panel, .cinema-local { display: none; background: #0a1224; border: 1px solid #38bdf8; border-radius: 12px; padding: 16px; flex-direction: column; gap: 10px; }
+    .ad-panel, .arcade-panel { display: none; background: #0a1224; border: 1px solid #38bdf8; border-radius: 12px; padding: 16px; flex-direction: column; gap: 10px; }
     .ad-panel { border-color: #f59e0b; }
-    .ad-panel.show, .arcade-panel.show, .cinema-local.show { display: flex; }
+    .ad-panel.show, .arcade-panel.show { display: flex; }
     .game-board { display: grid; grid-template-columns: repeat(4, 72px); gap: 8px; background: #0f172a; padding: 12px; border-radius: 10px; width: fit-content; }
     .board-8 { display: grid; grid-template-columns: repeat(8, 44px); gap: 2px; background: #0f172a; padding: 8px; border-radius: 10px; width: fit-content; }
     .sq { width: 44px; height: 44px; display: grid; place-items: center; font-size: 1.35rem; border: 1px solid #1e293b; cursor: pointer; user-select: none; }
@@ -77,7 +107,14 @@
     .oca-cell.here { border-color: #f59e0b; background: #78350f; color: #fef3c7; font-weight: 900; }
     .tile { width: 72px; height: 72px; border-radius: 8px; background: #1e293b; display: grid; place-items: center; font-weight: 900; font-size: 1.25rem; color: #f8fafc; }
     .cards-row { display: flex; gap: 10px; flex-wrap: wrap; }
-    .naipe { width: 88px; height: 122px; border-radius: 10px; background: #f8fafc; color: #0f172a; display: flex; flex-direction: column; justify-content: space-between; padding: 8px; font-weight: 900; border: 2px solid #38bdf8; }
+    .naipe { width: 92px; height: 132px; border-radius: 10px; background: #fffbeb; color: #0f172a; display: flex; flex-direction: column; justify-content: space-between; padding: 8px; font-weight: 900; border: 3px solid #d97706; box-shadow: 0 3px 8px rgba(0,0,0,0.45); }
+    .naipe.espada { border-color: #2563eb; color: #1e3a8a; }
+    .naipe.basto { border-color: #16a34a; color: #14532d; }
+    .naipe.oro { border-color: #d97706; color: #92400e; }
+    .naipe.copa { border-color: #dc2626; color: #991b1b; }
+    .naipe-center { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 2px; line-height: 1.1; }
+    .naipe-icon { font-size: 1.85rem; }
+    .naipe-label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.5px; }
     .support-footer { margin-top: 8px; background: #0a1224; border: 1px solid #1e293b; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
     .support-notice { background: #0f172a; border-left: 3px solid #38bdf8; border-radius: 8px; padding: 10px 12px; font-size: 0.85rem; color: #cbd5e1; line-height: 1.5; }
     .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.78); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
@@ -120,8 +157,7 @@
       <button class="tab" data-cat="music" type="button">🎵 Música en vivo</button>
       <button class="tab" data-cat="docs" type="button">🌍 Documentales</button>
       <button class="tab" data-cat="cams" type="button">📷 Cams en vivo</button>
-      <button class="tab" data-cat="cinema" type="button">🎞️ Cine</button>
-      <button class="tab" data-cat="movies" type="button">🎬 Películas y Series</button>
+      <button class="tab" data-cat="movies" type="button">🎬 Cine</button>
       <button class="tab" data-cat="telenovelas" type="button">💃 Telenovelas</button>
       <button class="tab" data-cat="cartoons" type="button">🎨 Dibujos Animados</button>
       <button class="tab" data-cat="games" type="button">🎮 Juegos</button>
@@ -195,22 +231,18 @@
       </div>
       <div id="streamStatus" class="meta"></div>
 
-      <section id="cinemaLocal" class="cinema-local">
-        <div class="bar" style="justify-content:space-between;">
-          <h3 style="margin:0; color:#38bdf8;">🎞️ Cine — Reproductor local y catálogo interno</h3>
-          <label class="btn btn-gold" style="margin:0;">
-            Subir / Elegir película local
-            <input id="localMovieInput" type="file" accept="video/*,.mp4,.mkv,.webm" style="display:none;" />
-          </label>
-        </div>
-        <div class="meta">Para no saturar el hosting, podés reproducir películas directas de la grilla o abrir un archivo de tu pendrive/TV Box sin subirlo a internet.</div>
-      </section>
-
       <section id="arcadePanel" class="arcade-panel">
         <div class="bar" style="justify-content:space-between;">
           <h3 style="margin:0; color:#38bdf8;">🎮 Sala Arcade Interna con Sonido</h3>
           <div class="bar">
-            <button id="gTetris" class="btn btn-primary" type="button">Tetris</button>
+            <button id="gDuck" class="btn btn-primary" type="button">Tiro al pato</button>
+            <button id="gKombat" class="btn" type="button">Pelea Arcade</button>
+            <button id="gWar" class="btn" type="button">Guerra</button>
+            <button id="gCars" class="btn" type="button">Autitos</button>
+            <button id="gMoto" class="btn" type="button">Motitos</button>
+            <button id="gPacman" class="btn" type="button">Pac-Man</button>
+            <button id="gInvaders" class="btn" type="button">Galaxia</button>
+            <button id="gTetris" class="btn" type="button">Tetris</button>
             <button id="gBreakout" class="btn" type="button">Breakout</button>
             <button id="gSnake" class="btn" type="button">Snake</button>
             <button id="g2048" class="btn" type="button">2048</button>
@@ -218,13 +250,12 @@
             <button id="gCheckers" class="btn" type="button">Damas</button>
             <button id="gOca" class="btn" type="button">La Oca</button>
             <button id="gTruco" class="btn" type="button">Truco</button>
-            <button id="gRoulette" class="btn" type="button">Ruleta</button>
             <button id="gameSoundBtn" class="btn" type="button">🔊 Audio ON</button>
             <button id="resetGameBtn" class="btn btn-gold" type="button">Reiniciar</button>
           </div>
         </div>
-        <div id="gameScore" class="meta">Tetris — Puntaje: 0</div>
-        <div id="canvasBox"><canvas id="gameCanvas" width="320" height="280" style="background:#020617; border:1px solid #334155; border-radius:8px; max-width:100%;"></canvas></div>
+        <div id="gameScore" class="meta">Tiro al pato — Puntaje: 0</div>
+        <div id="canvasBox"><canvas id="gameCanvas" width="380" height="280" style="background:#020617; border:1px solid #334155; border-radius:8px; max-width:100%; cursor:crosshair;"></canvas></div>
         <div id="board2048Box" style="display:none;"><div id="board2048" class="game-board"></div></div>
         <div id="board8Box" style="display:none;"><div id="board8" class="board-8"></div></div>
         <div id="ocaBox" style="display:none;">
@@ -239,15 +270,8 @@
           </div>
           <div id="trucoHand" class="cards-row"></div>
         </div>
-        <div id="rouletteBox" style="display:none;">
-          <div class="bar">
-            <select id="betColor"><option value="rojo">Rojo</option><option value="negro">Negro</option><option value="verde">0 Verde</option></select>
-            <button id="spinBtn" class="btn btn-gold" type="button">🎰 Girar ruleta</button>
-          </div>
-          <div id="rouletteResult" class="pay-box">Fichas: $1.000</div>
-        </div>
         <div class="bar" id="dpadBar">
-          <button id="padRotate" class="btn btn-primary" type="button">↻ Girar / Acción</button>
+          <button id="padRotate" class="btn btn-primary" type="button">🎯 Disparar / Acción</button>
           <button id="padUp" class="btn" type="button">▲</button>
           <button id="padLeft" class="btn" type="button">◀</button>
           <button id="padDown" class="btn" type="button">▼</button>
@@ -378,31 +402,36 @@
     };
 
     const M3U_CATEGORIES = {
-      news: { urls: ["https://iptv-org.github.io/iptv/categories/news.m3u"], tag: "NOT" },
-      music: { urls: ["https://iptv-org.github.io/iptv/categories/music.m3u"], tag: "MUS" },
-      docs: { urls: ["https://iptv-org.github.io/iptv/categories/documentary.m3u", "https://iptv-org.github.io/iptv/categories/science.m3u"], tag: "DOC" },
-      cams: { urls: ["https://iptv-org.github.io/iptv/categories/travel.m3u", "https://iptv-org.github.io/iptv/categories/outdoor.m3u"], tag: "CAM" }
+      news: { urls: ["https://iptv-org.github.io/iptv/categories/news.m3u", "https://cdn.jsdelivr.net/gh/iptv-org/iptv@master/streams/news.m3u"], tag: "NOT" },
+      music: { urls: ["https://iptv-org.github.io/iptv/categories/music.m3u", "https://cdn.jsdelivr.net/gh/iptv-org/iptv@master/streams/music.m3u"], tag: "MUS" },
+      docs: { urls: ["https://iptv-org.github.io/iptv/categories/documentary.m3u", "https://iptv-org.github.io/iptv/categories/science.m3u", "https://iptv-org.github.io/iptv/categories/education.m3u"], tag: "DOC" },
+      cams: { urls: ["https://iptv-org.github.io/iptv/categories/travel.m3u", "https://iptv-org.github.io/iptv/categories/outdoor.m3u", "https://iptv-org.github.io/iptv/categories/weather.m3u"], tag: "CAM" }
     };
 
     const AR_CHANNELS = [
-      { name: "+Perfil (TDA / HLS)", country: "AR-CABA", url: "https://unlimited1-us.dps.live/perfiltv/perfiltv.smil/perfiltv/livestream2/chunks.m3u8" }
+      { name: "+Perfil (TDA / HLS)", country: "AR-CABA", url: "https://unlimited1-us.dps.live/perfiltv/perfiltv.smil/perfiltv/livestream2/chunks.m3u8" },
+      { name: "Canal 26 (HLS)", country: "AR", url: "https://stream.arcast.live/canal26/ngrp:canal26_all/playlist.m3u8" },
+      { name: "C5N (HLS)", country: "AR", url: "https://stream.arcast.live/c5n/ngrp:c5n_all/playlist.m3u8" },
+      { name: "A24 (HLS)", country: "AR", url: "https://stream.arcast.live/a24/ngrp:a24_all/playlist.m3u8" }
     ];
 
-    const CINEMA_DIRECT = [
-      { name: "Internet Archive — Big Buck Bunny (MP4)", country: "CINE", url: "https://archive.org/download/BigBuckBunny_124/Content/big_buck_bunny_720p_surround.mp4" },
-      { name: "Internet Archive — Elephants Dream (MP4)", country: "CINE", url: "https://archive.org/download/Elephants_Dream_1024/elephants_dream_512kb.mp4" }
+    const MOVIES_EXTRA = [
+      { name: "Cine Latino 24/7", country: "LAT", url: "https://iptv-org.github.io/iptv/languages/spa.m3u" },
+      { name: "Películas Clásicas HD", country: "CINE", url: "https://cdn.jsdelivr.net/gh/iptv-org/iptv@master/categories/movies.m3u" }
     ];
 
     const isInternalStream = (url = "") => /\.(m3u8|mp4|webm|mp3|aac|ogg)(\?|$)/i.test(url) || url.includes("/chunks.m3u8") || url.startsWith("blob:");
+    const isSpanishTitle = (name = "", tag = "") =>
+      /\b(es|latino|castellano|español|espanol|cine|pelicula|película|serie|novela|mx|ar|cl|co|pe|ve|uy)\b/i.test(`${name} ${tag}`);
 
     let lang = localStorage.getItem("vixi_lang") || "es";
-    let cat = "argentina", list = [], idx = -1, currentItem = null, hls = null;
+    let cat = "argentina", list = [], idx = -1, currentItem = null, hls = null, fallbackAttempts = 0;
 
     const appRoot = document.getElementById("appRoot");
     const videoWrap = document.getElementById("videoWrap");
     const video = document.getElementById("video"), audio = document.getElementById("audio"), grid = document.getElementById("grid");
     const q = document.getElementById("q"), country = document.getElementById("country");
-    const lockOverlay = document.getElementById("lockOverlay"), adPanel = document.getElementById("adPanel"), arcadePanel = document.getElementById("arcadePanel"), cinemaLocal = document.getElementById("cinemaLocal");
+    const lockOverlay = document.getElementById("lockOverlay"), adPanel = document.getElementById("adPanel"), arcadePanel = document.getElementById("arcadePanel");
     const streamStatus = document.getElementById("streamStatus"), formatBadge = document.getElementById("formatBadge");
     const reqRegModal = document.getElementById("reqRegModal");
     const volDownBtn = document.getElementById("volDownBtn"), volUpBtn = document.getElementById("volUpBtn"), muteBtn = document.getElementById("muteBtn"), fullscreenBtn = document.getElementById("fullscreenBtn");
@@ -493,253 +522,376 @@
       for (const raw of txt.split(/\r?\n/)) {
         const l = raw.trim();
         if (l.startsWith("#EXTINF:")) { const m = l.match(/tvg-country="([^"]*)"/i); cur = { name: l.split(",").pop().trim() || "Canal", country: (m ? m[1] : fallbackCountry).toUpperCase() }; }
-        else if (l && !l.startsWith("#") && cur) { if (isInternalStream(l)) out.push({ ...cur, url: l }); cur = null; if (out.length >= 250) break; }
+        else if (l && !l.startsWith("#") && cur) { if (isInternalStream(l)) out.push({ ...cur, url: l }); cur = null; if (out.length >= 450) break; }
       }
       return out;
     }
-    async function fetchCountryList(codes) { const r = await Promise.all(codes.map(async c => { const res = await fetch(`https://iptv-org.github.io/iptv/countries/${c}.m3u`).catch(() => null); return res && res.ok ? parseM3U(await res.text(), c.toUpperCase()) : []; })); return dedupe(r.flat()); }
-    async function fetchCategoryList(cfg) { const r = await Promise.all(cfg.urls.map(async u => { const res = await fetch(u).catch(() => null); return res && res.ok ? parseM3U(await res.text(), cfg.tag) : []; })); return dedupe(r.flat()); }
+    async function fetchUrlList(urls, tag) {
+      const r = await Promise.all(urls.map(async u => { const res = await fetch(u).catch(() => null); return res && res.ok ? parseM3U(await res.text(), tag) : []; }));
+      return dedupe(r.flat());
+    }
+    async function fetchCountryList(codes) {
+      const urls = codes.flatMap(c => [
+        `https://iptv-org.github.io/iptv/countries/${c}.m3u`,
+        `https://cdn.jsdelivr.net/gh/iptv-org/iptv@master/countries/${c}.m3u`
+      ]);
+      return fetchUrlList(urls, (codes[0] || "INT").toUpperCase());
+    }
+    async function fetchCategoryList(cfg) { return fetchUrlList(cfg.urls, cfg.tag); }
 
-    // Volumen y pantalla completa para control remoto de TV
     function setVolume(delta) {
       const target = video.style.display !== "none" ? video : audio;
-      target.muted = false;
-      video.muted = false;
-      audio.muted = false;
+      target.muted = false; video.muted = false; audio.muted = false;
       target.volume = Math.min(1, Math.max(0, Number(((target.volume ?? 1) + delta).toFixed(2))));
       muteBtn.textContent = "Mute";
       streamStatus.textContent = `Volumen: ${Math.round(target.volume * 100)}%`;
     }
-
     function toggleMute() {
       const nextMuted = !(video.muted || audio.muted);
-      video.muted = nextMuted;
-      audio.muted = nextMuted;
+      video.muted = nextMuted; audio.muted = nextMuted;
       muteBtn.textContent = nextMuted ? "Activar audio" : "Mute";
       streamStatus.textContent = nextMuted ? "Audio silenciado." : "Audio activado.";
     }
-
     async function toggleTvFullscreen() {
+      const activeFs = document.fullscreenElement || document.webkitFullscreenElement;
       const usingCssMode = appRoot.classList.contains("tv-fullscreen");
-      if (document.fullscreenElement) {
-        await document.exitFullscreen?.().catch(() => {});
+      if (activeFs || usingCssMode) {
+        try {
+          if (document.exitFullscreen) await document.exitFullscreen();
+          else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        } catch {}
         appRoot.classList.remove("tv-fullscreen");
         fullscreenBtn.textContent = "Pantalla completa";
         return;
       }
-      if (usingCssMode) {
-        appRoot.classList.remove("tv-fullscreen");
-        fullscreenBtn.textContent = "Pantalla completa";
-        return;
-      }
-      try {
-        const req = videoWrap.requestFullscreen || videoWrap.webkitRequestFullscreen || video.requestFullscreen;
-        if (req) await req.call(videoWrap);
-      } catch {}
       appRoot.classList.add("tv-fullscreen");
       fullscreenBtn.textContent = "Salir pantalla completa";
+      try {
+        const req = videoWrap.requestFullscreen || videoWrap.webkitRequestFullscreen || video.requestFullscreen || video.webkitRequestFullscreen;
+        if (req) await req.call(videoWrap);
+      } catch {}
     }
-
-    volDownBtn.onclick = () => setVolume(-0.1);
-    volUpBtn.onclick = () => setVolume(0.1);
-    muteBtn.onclick = toggleMute;
-    fullscreenBtn.onclick = toggleTvFullscreen;
-
-    document.addEventListener("fullscreenchange", () => {
-      if (!document.fullscreenElement) {
+    function syncFullscreenState() {
+      const activeFs = document.fullscreenElement || document.webkitFullscreenElement;
+      if (!activeFs) {
         appRoot.classList.remove("tv-fullscreen");
         fullscreenBtn.textContent = "Pantalla completa";
+      } else {
+        appRoot.classList.add("tv-fullscreen");
+        fullscreenBtn.textContent = "Salir pantalla completa";
       }
-    });
+    }
+    volDownBtn.onclick = () => setVolume(-0.1); volUpBtn.onclick = () => setVolume(0.1); muteBtn.onclick = toggleMute; fullscreenBtn.onclick = toggleTvFullscreen;
+    document.addEventListener("fullscreenchange", syncFullscreenState);
+    document.addEventListener("webkitfullscreenchange", syncFullscreenState);
 
-    // Audio sintetizado para juegos internos
     let audioCtx = null, gameSoundOn = true;
     function beep(freq = 440, dur = 0.08, type = "square") {
       if (!gameSoundOn) return;
       try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); const osc = audioCtx.createOscillator(), gain = audioCtx.createGain(); osc.type = type; osc.frequency.value = freq; gain.gain.value = 0.07; osc.connect(gain); gain.connect(audioCtx.destination); osc.start(); osc.stop(audioCtx.currentTime + dur); } catch {}
     }
 
-    // Juegos internos
-    let activeGame = "tetris", gameTimer = null;
+    let activeGame = "duck", gameTimer = null;
     const canvas = document.getElementById("gameCanvas"), gctx = canvas.getContext("2d");
 
-    const COLS = 10, ROWS = 14, CELL = 20, OFFSET_X = 60;
+    // Tiro al pato
+    let duck = { x: 40, y: 70, vx: 3.2, vy: 1.5, alive: true }, aim = { x: 190, y: 120 }, duckScore = 0, dogMsg = "", dogTimer = 0;
+    function initDuck() {
+      clearInterval(gameTimer); duckScore = 0; dogMsg = ""; dogTimer = 0;
+      duck = { x: 40, y: 70, vx: 3.2, vy: 1.5, alive: true };
+      document.getElementById("gameScore").textContent = "Tiro al pato — Puntaje: 0";
+      gameTimer = setInterval(() => {
+        if (cat !== "games" || activeGame !== "duck") return;
+        if (duck.alive) { duck.x += duck.vx; duck.y += duck.vy; if (duck.x < 16 || duck.x > 330) duck.vx *= -1; if (duck.y < 20 || duck.y > 170) duck.vy *= -1; }
+        if (dogTimer > 0) dogTimer--;
+        drawDuck();
+      }, 30);
+      drawDuck();
+    }
+    function shootDuck(px, py) {
+      beep(150, 0.06, "sawtooth");
+      const hit = duck.alive && Math.hypot(px - (duck.x + 18), py - (duck.y + 14)) < 34;
+      if (hit) {
+        duckScore += 50; beep(880, 0.14, "triangle"); dogMsg = "🐶 ¡Pato cazado!"; dogTimer = 35;
+        duck = { x: 20 + Math.random() * 290, y: 30 + Math.random() * 120, vx: (Math.random() > 0.5 ? 1 : -1) * 3.5, vy: (Math.random() > 0.5 ? 1 : -1) * 1.8, alive: true };
+      } else { beep(210, 0.16, "square"); dogMsg = "🐶 ¡Jajaja, fallaste!"; dogTimer = 35; }
+      document.getElementById("gameScore").textContent = `Tiro al pato — Puntaje: ${duckScore}`;
+      drawDuck();
+    }
+    function drawDuck() {
+      gctx.fillStyle = "#0b2545"; gctx.fillRect(0, 0, 380, 220); gctx.fillStyle = "#14532d"; gctx.fillRect(0, 220, 380, 60);
+      if (duck.alive) { gctx.fillStyle = "#facc15"; gctx.beginPath(); gctx.ellipse(duck.x + 18, duck.y + 14, 18, 12, 0, 0, Math.PI * 2); gctx.fill(); gctx.fillStyle = "#16a34a"; gctx.beginPath(); gctx.arc(duck.x + 32, duck.y + 6, 8, 0, Math.PI * 2); gctx.fill(); gctx.fillStyle = "#fb923c"; gctx.fillRect(duck.x + 38, duck.y + 5, 8, 4); }
+      if (dogTimer > 0) { gctx.fillStyle = "#92400e"; gctx.fillRect(150, 178, 70, 42); gctx.fillStyle = "#f8fafc"; gctx.font = "bold 14px sans-serif"; gctx.fillText(dogMsg, 126, 168); }
+      gctx.strokeStyle = "#f43f5e"; gctx.lineWidth = 2; gctx.beginPath(); gctx.arc(aim.x, aim.y, 12, 0, Math.PI * 2); gctx.stroke();
+      gctx.beginPath(); gctx.moveTo(aim.x - 18, aim.y); gctx.lineTo(aim.x + 18, aim.y); gctx.moveTo(aim.x, aim.y - 18); gctx.lineTo(aim.x, aim.y + 18); gctx.stroke();
+    }
+
+    // Pelea Arcade
+    let p1 = { x: 80, hp: 100, punch: 0 }, p2 = { x: 265, hp: 100, punch: 0 };
+    function initKombat() {
+      clearInterval(gameTimer); p1 = { x: 80, hp: 100, punch: 0 }; p2 = { x: 265, hp: 100, punch: 0 };
+      document.getElementById("gameScore").textContent = "Pelea Arcade — Vos 100 HP vs CPU 100 HP";
+      gameTimer = setInterval(() => {
+        if (cat !== "games" || activeGame !== "kombat") return;
+        if (p1.punch > 0) p1.punch--; if (p2.punch > 0) p2.punch--;
+        if (Math.random() < 0.08 && Math.abs(p2.x - p1.x) < 95) { p2.punch = 6; p1.hp = Math.max(0, p1.hp - 8); beep(170, 0.09, "sawtooth"); }
+        else if (p2.x > p1.x + 65) p2.x -= 2;
+        if (p1.hp <= 0 || p2.hp <= 0) { beep(p2.hp <= 0 ? 820 : 190, 0.28, "triangle"); p1 = { x: 80, hp: 100, punch: 0 }; p2 = { x: 265, hp: 100, punch: 0 }; }
+        document.getElementById("gameScore").textContent = `Pelea Arcade — Vos ${p1.hp} HP vs CPU ${p2.hp} HP`;
+        drawKombat();
+      }, 45);
+      drawKombat();
+    }
+    function kombatAttack() { p1.punch = 6; beep(520, 0.07, "square"); if (Math.abs(p2.x - p1.x) < 110) { p2.hp = Math.max(0, p2.hp - 14); p2.x = Math.min(340, p2.x + 14); beep(920, 0.1, "triangle"); } drawKombat(); }
+    function drawKombat() {
+      gctx.fillStyle = "#1e1b4b"; gctx.fillRect(0, 0, 380, 280); gctx.fillStyle = "#334155"; gctx.fillRect(0, 232, 380, 48);
+      gctx.fillStyle = "#0f172a"; gctx.fillRect(20, 18, 150, 16); gctx.fillRect(210, 18, 150, 16);
+      gctx.fillStyle = "#22c55e"; gctx.fillRect(20, 18, (p1.hp / 100) * 150, 16); gctx.fillStyle = "#ef4444"; gctx.fillRect(210, 18, (p2.hp / 100) * 150, 16);
+      gctx.fillStyle = "#38bdf8"; gctx.fillRect(p1.x, 152, 34, 80); if (p1.punch > 0) { gctx.fillStyle = "#fde047"; gctx.fillRect(p1.x + 34, 170, 28, 12); }
+      gctx.fillStyle = "#f97316"; gctx.fillRect(p2.x, 152, 34, 80); if (p2.punch > 0) { gctx.fillStyle = "#fca5a5"; gctx.fillRect(p2.x - 28, 170, 28, 12); }
+    }
+
+    // Guerra (tanques)
+    let tankX = 175, tankShots = [], enemies = [], warScore = 0;
+    function initWar() {
+      clearInterval(gameTimer); tankX = 175; tankShots = []; warScore = 0;
+      enemies = Array.from({ length: 5 }, (_, i) => ({ x: 30 + i * 70, y: 24, hp: 2 }));
+      document.getElementById("gameScore").textContent = "Guerra — Puntaje: 0";
+      gameTimer = setInterval(() => {
+        if (cat !== "games" || activeGame !== "war") return;
+        enemies.forEach(e => { e.x += Math.sin(Date.now() / 500 + e.y) * 2.2; if (Math.random() < 0.02) e.y = Math.min(200, e.y + 8); });
+        tankShots.forEach(s => s.y -= 8);
+        tankShots.forEach(s => enemies.forEach(e => { if (e.hp > 0 && Math.abs(s.x - e.x) < 22 && Math.abs(s.y - e.y) < 18) { e.hp--; s.y = -20; warScore += 30; beep(760, 0.07, "triangle"); } }));
+        tankShots = tankShots.filter(s => s.y > 0);
+        if (enemies.every(e => e.hp <= 0)) enemies = Array.from({ length: 5 }, (_, i) => ({ x: 30 + i * 70, y: 24, hp: 2 }));
+        document.getElementById("gameScore").textContent = `Guerra — Puntaje: ${warScore}`;
+        gctx.fillStyle = "#1c1917"; gctx.fillRect(0, 0, 380, 280);
+        enemies.forEach(e => { if (e.hp > 0) { gctx.fillStyle = "#dc2626"; gctx.fillRect(e.x, e.y, 28, 18); } });
+        gctx.fillStyle = "#4ade80"; gctx.fillRect(tankX, 238, 34, 20); gctx.fillRect(tankX + 14, 224, 6, 14);
+        gctx.fillStyle = "#fde047"; tankShots.forEach(s => gctx.fillRect(s.x - 2, s.y, 4, 10));
+      }, 40);
+    }
+
+    // Autitos (carrera de carriles)
+    const LANES = [60, 135, 210, 285];
+    let carLane = 1, traffic = [], carScore = 0;
+    function initCars() {
+      clearInterval(gameTimer); carLane = 1; traffic = []; carScore = 0;
+      document.getElementById("gameScore").textContent = "Autitos — Puntaje: 0";
+      gameTimer = setInterval(() => {
+        if (cat !== "games" || activeGame !== "cars") return;
+        if (Math.random() < 0.09) traffic.push({ lane: Math.floor(Math.random() * 4), y: -40 });
+        traffic.forEach(t => t.y += 6.5);
+        if (traffic.some(t => t.lane === carLane && t.y > 180 && t.y < 255)) { beep(170, 0.22, "sawtooth"); carScore = 0; traffic = []; }
+        else { carScore += 2; }
+        traffic = traffic.filter(t => t.y < 300);
+        document.getElementById("gameScore").textContent = `Autitos — Puntaje: ${carScore}`;
+        gctx.fillStyle = "#111827"; gctx.fillRect(0, 0, 380, 280);
+        gctx.strokeStyle = "#facc15"; gctx.setLineDash([14, 14]);
+        [115, 190, 265].forEach(x => { gctx.beginPath(); gctx.moveTo(x, 0); gctx.lineTo(x, 280); gctx.stroke(); });
+        gctx.setLineDash([]);
+        traffic.forEach(t => { gctx.fillStyle = "#ef4444"; gctx.fillRect(LANES[t.lane], t.y, 38, 56); });
+        gctx.fillStyle = "#38bdf8"; gctx.fillRect(LANES[carLane], 212, 38, 56);
+      }, 35);
+    }
+
+    // Motitos (pista con saltos)
+    let motoY = 216, motoVy = 0, cones = [], motoScore = 0;
+    function initMoto() {
+      clearInterval(gameTimer); motoY = 216; motoVy = 0; cones = [{ x: 360, y: 224 }]; motoScore = 0;
+      document.getElementById("gameScore").textContent = "Motitos — Puntaje: 0";
+      gameTimer = setInterval(() => {
+        if (cat !== "games" || activeGame !== "moto") return;
+        motoVy += 0.9; motoY += motoVy;
+        if (motoY > 216) { motoY = 216; motoVy = 0; }
+        cones.forEach(c => c.x -= 6.5);
+        if (cones[cones.length - 1].x < 190) cones.push({ x: 390 + Math.random() * 90, y: 224 });
+        if (cones.some(c => c.x > 45 && c.x < 85 && motoY > 192)) { beep(180, 0.2, "sawtooth"); motoScore = 0; cones = [{ x: 360, y: 224 }]; }
+        else motoScore++;
+        cones = cones.filter(c => c.x > -30);
+        document.getElementById("gameScore").textContent = `Motitos — Puntaje: ${motoScore}`;
+        gctx.fillStyle = "#0f172a"; gctx.fillRect(0, 0, 380, 240); gctx.fillStyle = "#334155"; gctx.fillRect(0, 240, 380, 40);
+        gctx.fillStyle = "#f97316"; gctx.fillRect(55, motoY, 34, 24);
+        gctx.fillStyle = "#facc15"; cones.forEach(c => { gctx.beginPath(); gctx.moveTo(c.x, 240); gctx.lineTo(c.x + 12, 212); gctx.lineTo(c.x + 24, 240); gctx.fill(); });
+      }, 30);
+    }
+
+    // Pac-Man
+    const PAC_MAP = [
+      "111111111111111",
+      "100000010000001",
+      "101101010101101",
+      "100000000000001",
+      "101011101110101",
+      "100000010000001",
+      "111111111111111"
+    ];
+    let pac = { x: 1, y: 1 }, ghost = { x: 13, y: 5 }, dots = new Set(), pacScore = 0;
+    function initPacman() {
+      clearInterval(gameTimer); pac = { x: 1, y: 1 }; ghost = { x: 13, y: 5 }; pacScore = 0; dots = new Set();
+      PAC_MAP.forEach((row, r) => [...row].forEach((ch, c) => { if (ch === "0") dots.add(`${r},${c}`); }));
+      document.getElementById("gameScore").textContent = "Pac-Man — Puntaje: 0";
+      gameTimer = setInterval(() => {
+        if (cat !== "games" || activeGame !== "pacman") return;
+        const dirs = [[1,0],[-1,0],[0,1],[0,-1]].filter(([dx,dy]) => PAC_MAP[ghost.y+dy]?.[ghost.x+dx] === "0");
+        if (dirs.length) { const [dx,dy] = dirs[Math.floor(Math.random() * dirs.length)]; ghost.x += dx; ghost.y += dy; }
+        if (ghost.x === pac.x && ghost.y === pac.y) { beep(180, 0.22, "sawtooth"); initPacman(); return; }
+        drawPacman();
+      }, 320);
+      drawPacman();
+    }
+    function movePacman(dx, dy) {
+      if (PAC_MAP[pac.y + dy]?.[pac.x + dx] === "0") {
+        pac.x += dx; pac.y += dy;
+        const key = `${pac.y},${pac.x}`;
+        if (dots.has(key)) { dots.delete(key); pacScore += 10; beep(780, 0.05, "triangle"); }
+        if (!dots.size) initPacman();
+        document.getElementById("gameScore").textContent = `Pac-Man — Puntaje: ${pacScore}`;
+        drawPacman();
+      }
+    }
+    function drawPacman() {
+      gctx.fillStyle = "#020617"; gctx.fillRect(0, 0, 380, 280);
+      const S = 24, ox = 10, oy = 35;
+      PAC_MAP.forEach((row, r) => [...row].forEach((ch, c) => {
+        if (ch === "1") { gctx.fillStyle = "#1d4ed8"; gctx.fillRect(ox + c * S, oy + r * S, S - 2, S - 2); }
+        else if (dots.has(`${r},${c}`)) { gctx.fillStyle = "#fde047"; gctx.beginPath(); gctx.arc(ox + c * S + 11, oy + r * S + 11, 3, 0, Math.PI * 2); gctx.fill(); }
+      }));
+      gctx.fillStyle = "#facc15"; gctx.beginPath(); gctx.arc(ox + pac.x * S + 11, oy + pac.y * S + 11, 9, 0.2, Math.PI * 1.8); gctx.lineTo(ox + pac.x * S + 11, oy + pac.y * S + 11); gctx.fill();
+      gctx.fillStyle = "#f43f5e"; gctx.beginPath(); gctx.arc(ox + ghost.x * S + 11, oy + ghost.y * S + 11, 9, 0, Math.PI * 2); gctx.fill();
+    }
+
+    // Galaxia
+    let shipX = 175, bullet = null, aliens = [], invScore = 0, invDir = 1;
+    function initInvaders() {
+      clearInterval(gameTimer); shipX = 175; bullet = null; invScore = 0; invDir = 1; aliens = [];
+      for (let r = 0; r < 3; r++) for (let c = 0; c < 7; c++) aliens.push({ x: 35 + c * 44, y: 28 + r * 30, alive: true });
+      document.getElementById("gameScore").textContent = "Galaxia — Puntaje: 0";
+      gameTimer = setInterval(() => {
+        if (cat !== "games" || activeGame !== "invaders") return;
+        let edge = false; aliens.forEach(a => { if (a.alive) { a.x += invDir * 2.5; if (a.x < 10 || a.x > 344) edge = true; } });
+        if (edge) { invDir *= -1; aliens.forEach(a => { a.y += 12; }); }
+        if (bullet) { bullet.y -= 9; aliens.forEach(a => { if (a.alive && bullet && Math.abs(bullet.x - (a.x + 12)) < 18 && Math.abs(bullet.y - (a.y + 10)) < 14) { a.alive = false; bullet = null; invScore += 25; beep(780, 0.08, "triangle"); document.getElementById("gameScore").textContent = `Galaxia — Puntaje: ${invScore}`; } }); if (bullet && bullet.y < 0) bullet = null; }
+        if (aliens.every(a => !a.alive)) initInvaders();
+        gctx.fillStyle = "#020617"; gctx.fillRect(0, 0, 380, 280); aliens.forEach(a => { if (a.alive) { gctx.fillStyle = "#a855f7"; gctx.fillRect(a.x, a.y, 26, 18); } });
+        gctx.fillStyle = "#38bdf8"; gctx.fillRect(shipX, 244, 38, 16); if (bullet) { gctx.fillStyle = "#f59e0b"; gctx.fillRect(bullet.x - 2, bullet.y, 4, 12); }
+      }, 40);
+    }
+
+    // Tetris, Breakout, Snake, 2048, Ajedrez, Damas, La Oca
+    const COLS = 10, ROWS = 14, CELL = 20, OFFSET_X = 90;
     const SHAPES = [[[1,1,1,1]],[[1,1],[1,1]],[[0,1,0],[1,1,1]],[[1,0,0],[1,1,1]],[[0,0,1],[1,1,1]],[[1,1,0],[0,1,1]],[[0,1,1],[1,1,0]]];
     let board = [], piece = null, tetrisScore = 0;
     const spawnPiece = () => { piece = { shape: SHAPES[Math.floor(Math.random() * SHAPES.length)].map(r => [...r]), x: 3, y: 0 }; };
     const collide = (nx, ny, sh) => sh.some((r, dy) => r.some((v, dx) => v && (nx + dx < 0 || nx + dx >= COLS || ny + dy >= ROWS || (ny + dy >= 0 && board[ny + dy][nx + dx]))));
     const rotateShape = sh => sh[0].map((_, i) => sh.map(r => r[i]).reverse());
-    function initTetris() {
-      clearInterval(gameTimer); board = Array.from({ length: ROWS }, () => Array(COLS).fill(0)); tetrisScore = 0; spawnPiece();
-      document.getElementById("gameScore").textContent = "Tetris — Puntaje: 0";
-      gameTimer = setInterval(() => {
-        if (cat !== "games" || activeGame !== "tetris") return;
-        if (!collide(piece.x, piece.y + 1, piece.shape)) piece.y++;
-        else {
-          piece.shape.forEach((r, dy) => r.forEach((v, dx) => { if (v && piece.y + dy >= 0) board[piece.y + dy][piece.x + dx] = 1; }));
-          let lines = 0;
-          for (let y = ROWS - 1; y >= 0; y--) if (board[y].every(Boolean)) { board.splice(y, 1); board.unshift(Array(COLS).fill(0)); lines++; y++; }
-          if (lines) { tetrisScore += lines * 100; beep(660, 0.14, "triangle"); }
-          document.getElementById("gameScore").textContent = `Tetris — Puntaje: ${tetrisScore}`;
-          spawnPiece(); if (collide(piece.x, piece.y, piece.shape)) { beep(180, 0.25, "sawtooth"); initTetris(); }
-        }
-        drawTetris();
-      }, 420); drawTetris();
-    }
-    function drawTetris() {
-      gctx.fillStyle = "#020617"; gctx.fillRect(0, 0, canvas.width, canvas.height);
-      gctx.strokeStyle = "#1e293b"; gctx.strokeRect(OFFSET_X, 0, COLS * CELL, ROWS * CELL);
-      for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) if (board[y][x]) { gctx.fillStyle = "#38bdf8"; gctx.fillRect(OFFSET_X + x * CELL + 1, y * CELL + 1, CELL - 2, CELL - 2); }
-      piece.shape.forEach((r, dy) => r.forEach((v, dx) => { if (v) { gctx.fillStyle = "#f59e0b"; gctx.fillRect(OFFSET_X + (piece.x + dx) * CELL + 1, (piece.y + dy) * CELL + 1, CELL - 2, CELL - 2); } }));
-    }
+    function initTetris() { clearInterval(gameTimer); board = Array.from({ length: ROWS }, () => Array(COLS).fill(0)); tetrisScore = 0; spawnPiece(); document.getElementById("gameScore").textContent = "Tetris — Puntaje: 0"; gameTimer = setInterval(() => { if (cat !== "games" || activeGame !== "tetris") return; if (!collide(piece.x, piece.y + 1, piece.shape)) piece.y++; else { piece.shape.forEach((r, dy) => r.forEach((v, dx) => { if (v && piece.y + dy >= 0) board[piece.y + dy][piece.x + dx] = 1; })); let lines = 0; for (let y = ROWS - 1; y >= 0; y--) if (board[y].every(Boolean)) { board.splice(y, 1); board.unshift(Array(COLS).fill(0)); lines++; y++; } if (lines) { tetrisScore += lines * 100; beep(660, 0.14, "triangle"); } document.getElementById("gameScore").textContent = `Tetris — Puntaje: ${tetrisScore}`; spawnPiece(); if (collide(piece.x, piece.y, piece.shape)) { beep(180, 0.25, "sawtooth"); initTetris(); } } drawTetris(); }, 420); drawTetris(); }
+    function drawTetris() { gctx.fillStyle = "#020617"; gctx.fillRect(0, 0, canvas.width, canvas.height); gctx.strokeStyle = "#1e293b"; gctx.strokeRect(OFFSET_X, 0, COLS * CELL, ROWS * CELL); for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) if (board[y][x]) { gctx.fillStyle = "#38bdf8"; gctx.fillRect(OFFSET_X + x * CELL + 1, y * CELL + 1, CELL - 2, CELL - 2); } piece.shape.forEach((r, dy) => r.forEach((v, dx) => { if (v) { gctx.fillStyle = "#f59e0b"; gctx.fillRect(OFFSET_X + (piece.x + dx) * CELL + 1, (piece.y + dy) * CELL + 1, CELL - 2, CELL - 2); } })); }
 
-    let paddleX = 125, ball = { x: 160, y: 210, dx: 2.5, dy: -2.5 }, bricks = [], breakScore = 0;
-    function initBreakout() {
-      clearInterval(gameTimer); paddleX = 125; breakScore = 0; ball = { x: 160, y: 210, dx: 2.5, dy: -2.5 }; bricks = [];
-      for (let r = 0; r < 4; r++) for (let c = 0; c < 8; c++) bricks.push({ x: 12 + c * 37, y: 20 + r * 20, alive: true });
-      document.getElementById("gameScore").textContent = "Breakout — Puntaje: 0";
-      gameTimer = setInterval(() => {
-        if (cat !== "games" || activeGame !== "breakout") return;
-        ball.x += ball.dx; ball.y += ball.dy;
-        if (ball.x < 6 || ball.x > 314) { ball.dx *= -1; beep(520, 0.04); }
-        if (ball.y < 6) { ball.dy *= -1; beep(520, 0.04); }
-        if (ball.y > 246 && ball.y < 258 && ball.x > paddleX && ball.x < paddleX + 70) { ball.dy = -Math.abs(ball.dy); beep(740, 0.06); }
-        bricks.forEach(b => { if (b.alive && ball.x > b.x && ball.x < b.x + 33 && ball.y > b.y && ball.y < b.y + 15) { b.alive = false; ball.dy *= -1; breakScore += 20; beep(880, 0.07, "triangle"); document.getElementById("gameScore").textContent = `Breakout — Puntaje: ${breakScore}`; } });
-        if (ball.y > 280) { beep(200, 0.2, "sawtooth"); initBreakout(); return; }
-        if (bricks.every(b => !b.alive)) initBreakout();
-        gctx.fillStyle = "#020617"; gctx.fillRect(0, 0, 320, 280);
-        bricks.forEach(b => { if (b.alive) { gctx.fillStyle = "#38bdf8"; gctx.fillRect(b.x, b.y, 33, 15); } });
-        gctx.fillStyle = "#f59e0b"; gctx.fillRect(paddleX, 250, 70, 10);
-        gctx.beginPath(); gctx.arc(ball.x, ball.y, 6, 0, Math.PI * 2); gctx.fillStyle = "#f8fafc"; gctx.fill();
-      }, 20);
-    }
+    let paddleX = 155, ball = { x: 190, y: 210, dx: 2.8, dy: -2.8 }, bricks = [], breakScore = 0;
+    function initBreakout() { clearInterval(gameTimer); paddleX = 155; breakScore = 0; ball = { x: 190, y: 210, dx: 2.8, dy: -2.8 }; bricks = []; for (let r = 0; r < 4; r++) for (let c = 0; c < 9; c++) bricks.push({ x: 14 + c * 39, y: 20 + r * 20, alive: true }); document.getElementById("gameScore").textContent = "Breakout — Puntaje: 0"; gameTimer = setInterval(() => { if (cat !== "games" || activeGame !== "breakout") return; ball.x += ball.dx; ball.y += ball.dy; if (ball.x < 6 || ball.x > 374) { ball.dx *= -1; beep(520, 0.04); } if (ball.y < 6) { ball.dy *= -1; beep(520, 0.04); } if (ball.y > 246 && ball.y < 258 && ball.x > paddleX && ball.x < paddleX + 76) { ball.dy = -Math.abs(ball.dy); beep(740, 0.06); } bricks.forEach(b => { if (b.alive && ball.x > b.x && ball.x < b.x + 35 && ball.y > b.y && ball.y < b.y + 15) { b.alive = false; ball.dy *= -1; breakScore += 20; beep(880, 0.07, "triangle"); document.getElementById("gameScore").textContent = `Breakout — Puntaje: ${breakScore}`; } }); if (ball.y > 280) { beep(200, 0.2, "sawtooth"); initBreakout(); return; } if (bricks.every(b => !b.alive)) initBreakout(); gctx.fillStyle = "#020617"; gctx.fillRect(0, 0, 380, 280); bricks.forEach(b => { if (b.alive) { gctx.fillStyle = "#38bdf8"; gctx.fillRect(b.x, b.y, 35, 15); } }); gctx.fillStyle = "#f59e0b"; gctx.fillRect(paddleX, 250, 76, 10); gctx.beginPath(); gctx.arc(ball.x, ball.y, 6, 0, Math.PI * 2); gctx.fillStyle = "#f8fafc"; gctx.fill(); }, 20); }
 
-    let snake = [], food = { x: 10, y: 7 }, dir = { x: 1, y: 0 }, snakeScore = 0;
-    function initSnake() {
-      clearInterval(gameTimer); snake = [{ x: 6, y: 7 }, { x: 5, y: 7 }, { x: 4, y: 7 }]; dir = { x: 1, y: 0 }; snakeScore = 0; food = { x: 12, y: 7 };
-      document.getElementById("gameScore").textContent = "Snake — Puntaje: 0";
-      gameTimer = setInterval(() => {
-        if (cat !== "games" || activeGame !== "snake") return;
-        const head = { x: (snake[0].x + dir.x + 20) % 20, y: (snake[0].y + dir.y + 17) % 17 };
-        if (snake.some(p => p.x === head.x && p.y === head.y)) { beep(190, 0.2, "sawtooth"); initSnake(); return; }
-        snake.unshift(head);
-        if (head.x === food.x && head.y === food.y) { snakeScore += 10; beep(700, 0.08, "triangle"); document.getElementById("gameScore").textContent = `Snake — Puntaje: ${snakeScore}`; food = { x: Math.floor(Math.random() * 20), y: Math.floor(Math.random() * 17) }; }
-        else snake.pop();
-        gctx.fillStyle = "#020617"; gctx.fillRect(0, 0, 320, 280);
-        gctx.fillStyle = "#f59e0b"; gctx.fillRect(food.x * 16, food.y * 16, 14, 14);
-        gctx.fillStyle = "#22c55e"; snake.forEach(p => gctx.fillRect(p.x * 16, p.y * 16, 14, 14));
-      }, 150);
-    }
+    let snake = [], food = { x: 12, y: 7 }, dir = { x: 1, y: 0 }, snakeScore = 0;
+    function initSnake() { clearInterval(gameTimer); snake = [{ x: 6, y: 7 }, { x: 5, y: 7 }, { x: 4, y: 7 }]; dir = { x: 1, y: 0 }; snakeScore = 0; food = { x: 14, y: 7 }; document.getElementById("gameScore").textContent = "Snake — Puntaje: 0"; gameTimer = setInterval(() => { if (cat !== "games" || activeGame !== "snake") return; const head = { x: (snake[0].x + dir.x + 23) % 23, y: (snake[0].y + dir.y + 17) % 17 }; if (snake.some(p => p.x === head.x && p.y === head.y)) { beep(190, 0.2, "sawtooth"); initSnake(); return; } snake.unshift(head); if (head.x === food.x && head.y === food.y) { snakeScore += 10; beep(700, 0.08, "triangle"); document.getElementById("gameScore").textContent = `Snake — Puntaje: ${snakeScore}`; food = { x: Math.floor(Math.random() * 23), y: Math.floor(Math.random() * 17) }; } else snake.pop(); gctx.fillStyle = "#020617"; gctx.fillRect(0, 0, 380, 280); gctx.fillStyle = "#f59e0b"; gctx.fillRect(food.x * 16, food.y * 16, 14, 14); gctx.fillStyle = "#22c55e"; snake.forEach(p => gctx.fillRect(p.x * 16, p.y * 16, 14, 14)); }, 150); }
 
     let grid2048 = Array(16).fill(0), score2048 = 0;
     function init2048() { clearInterval(gameTimer); grid2048 = Array(16).fill(0); score2048 = 0; spawn2048(); spawn2048(); render2048(); }
     function spawn2048() { const empty = grid2048.map((v, i) => v === 0 ? i : -1).filter(i => i >= 0); if (empty.length) grid2048[empty[Math.floor(Math.random() * empty.length)]] = Math.random() < 0.9 ? 2 : 4; }
-    function move2048(d) {
-      let moved = false;
-      for (let k = 0; k < 4; k++) {
-        const idxList = [0,1,2,3].map(n => (d === "left" || d === "right") ? k * 4 + n : n * 4 + k);
-        if (d === "right" || d === "down") idxList.reverse();
-        const line = idxList.map(i => grid2048[i]).filter(Boolean), merged = [];
-        for (let i = 0; i < line.length; i++) { if (line[i] === line[i + 1]) { merged.push(line[i] * 2); score2048 += line[i] * 2; beep(620, 0.06, "triangle"); i++; } else merged.push(line[i]); }
-        while (merged.length < 4) merged.push(0);
-        idxList.forEach((pos, i) => { if (grid2048[pos] !== merged[i]) moved = true; grid2048[pos] = merged[i]; });
-      }
-      if (moved) { spawn2048(); render2048(); }
-    }
+    function move2048(d) { let moved = false; for (let k = 0; k < 4; k++) { const idxList = [0,1,2,3].map(n => (d === "left" || d === "right") ? k * 4 + n : n * 4 + k); if (d === "right" || d === "down") idxList.reverse(); const line = idxList.map(i => grid2048[i]).filter(Boolean), merged = []; for (let i = 0; i < line.length; i++) { if (line[i] === line[i + 1]) { merged.push(line[i] * 2); score2048 += line[i] * 2; beep(620, 0.06, "triangle"); i++; } else merged.push(line[i]); } while (merged.length < 4) merged.push(0); idxList.forEach((pos, i) => { if (grid2048[pos] !== merged[i]) moved = true; grid2048[pos] = merged[i]; }); } if (moved) { spawn2048(); render2048(); } }
     function render2048() { document.getElementById("board2048").innerHTML = grid2048.map(v => `<div class="tile" style="background:${v ? "#0369a1" : "#1e293b"}">${v || ""}</div>`).join(""); document.getElementById("gameScore").textContent = `2048 — Puntaje: ${score2048}`; }
 
     let board8 = [], sel8 = null;
-    function initChess() {
-      clearInterval(gameTimer); sel8 = null;
-      const back = ["♜","♞","♝","♛","♚","♝","♞","♜"], front = Array(8).fill("♟");
-      const wBack = ["♖","♘","♗","♕","♔","♗","♘","♖"], wFront = Array(8).fill("♙");
-      board8 = [back, front, ...Array(4).fill(0).map(() => Array(8).fill("")), wFront, wBack];
-      document.getElementById("gameScore").textContent = "Ajedrez — Tocá origen y destino";
-      renderBoard8();
-    }
-    function initCheckers() {
-      clearInterval(gameTimer); sel8 = null;
-      board8 = Array.from({ length: 8 }, (_, r) => Array.from({ length: 8 }, (_, c) => ((r + c) % 2 === 1 && r < 3) ? "⚫" : ((r + c) % 2 === 1 && r > 4) ? "⚪" : ""));
-      document.getElementById("gameScore").textContent = "Damas — Tocá ficha y casilla";
-      renderBoard8();
-    }
-    function renderBoard8() {
-      const el = document.getElementById("board8"); el.innerHTML = "";
-      for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
-        const sq = document.createElement("button"); sq.type = "button";
-        sq.className = `sq ${(r + c) % 2 === 0 ? "light" : "dark"}` + (sel8 && sel8.r === r && sel8.c === c ? " sel" : "");
-        sq.textContent = board8[r][c];
-        sq.onclick = () => {
-          if (!sel8) { if (board8[r][c]) { sel8 = { r, c }; beep(500, 0.04); renderBoard8(); } }
-          else { board8[r][c] = board8[sel8.r][sel8.c]; board8[sel8.r][sel8.c] = ""; sel8 = null; beep(720, 0.06, "triangle"); renderBoard8(); }
-        };
-        el.appendChild(sq);
-      }
-    }
+    function initChess() { clearInterval(gameTimer); sel8 = null; const back = ["♜","♞","♝","♛","♚","♝","♞","♜"], front = Array(8).fill("♟"), wBack = ["♖","♘","♗","♕","♔","♗","♘","♖"], wFront = Array(8).fill("♙"); board8 = [back, front, ...Array(4).fill(0).map(() => Array(8).fill("")), wFront, wBack]; document.getElementById("gameScore").textContent = "Ajedrez — Tocá origen y destino"; renderBoard8(); }
+    function initCheckers() { clearInterval(gameTimer); sel8 = null; board8 = Array.from({ length: 8 }, (_, r) => Array.from({ length: 8 }, (_, c) => ((r + c) % 2 === 1 && r < 3) ? "⚫" : ((r + c) % 2 === 1 && r > 4) ? "⚪" : "")); document.getElementById("gameScore").textContent = "Damas — Tocá ficha y casilla"; renderBoard8(); }
+    function renderBoard8() { const el = document.getElementById("board8"); el.innerHTML = ""; for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) { const sq = document.createElement("button"); sq.type = "button"; sq.className = `sq ${(r + c) % 2 === 0 ? "light" : "dark"}` + (sel8 && sel8.r === r && sel8.c === c ? " sel" : ""); sq.textContent = board8[r][c]; sq.onclick = () => { if (!sel8) { if (board8[r][c]) { sel8 = { r, c }; beep(500, 0.04); renderBoard8(); } } else { board8[r][c] = board8[sel8.r][sel8.c]; board8[sel8.r][sel8.c] = ""; sel8 = null; beep(720, 0.06, "triangle"); renderBoard8(); } }; el.appendChild(sq); } }
 
     let ocaPos = 0;
     function initOca() { clearInterval(gameTimer); ocaPos = 0; renderOca("La Oca — Casilla 1/30"); }
-    function rollOca() {
-      const d = Math.floor(Math.random() * 6) + 1;
-      ocaPos = Math.min(29, ocaPos + d);
-      if (ocaPos === 5 || ocaPos === 14 || ocaPos === 23) ocaPos = Math.min(29, ocaPos + 3);
-      beep(600 + d * 40, 0.1, "triangle");
-      renderOca(`La Oca — Dado: ${d} · Casilla ${ocaPos + 1}/30`);
-    }
-    function renderOca(msg) {
-      document.getElementById("gameScore").textContent = msg;
-      document.getElementById("ocaTrack").innerHTML = Array.from({ length: 30 }, (_, i) => `<div class="oca-cell ${i === ocaPos ? "here" : ""}">${i + 1}${[5,14,23].includes(i) ? " 🦆" : ""}</div>`).join("");
-    }
+    function rollOca() { const d = Math.floor(Math.random() * 6) + 1; ocaPos = Math.min(29, ocaPos + d); if (ocaPos === 5 || ocaPos === 14 || ocaPos === 23) ocaPos = Math.min(29, ocaPos + 3); beep(600 + d * 40, 0.1, "triangle"); renderOca(`La Oca — Dado: ${d} · Casilla ${ocaPos + 1}/30`); }
+    function renderOca(msg) { document.getElementById("gameScore").textContent = msg; document.getElementById("ocaTrack").innerHTML = Array.from({ length: 30 }, (_, i) => `<div class="oca-cell ${i === ocaPos ? "here" : ""}">${i + 1}${[5,14,23].includes(i) ? " 🦆" : ""}</div>`).join(""); }
 
-    const PALOS = ["♠","♥","♦","♣"], VALS = ["1","2","3","4","5","6","7","10","11","12"];
+    // Truco español + cálculo automático de Envido
+    const PALOS_ESP = [
+      { id: "espada", label: "Espada", icon: "🗡️" },
+      { id: "basto", label: "Basto", icon: "🌿" },
+      { id: "oro", label: "Oro", icon: "🪙" },
+      { id: "copa", label: "Copa", icon: "🏆" }
+    ];
+    const VALS_ESP = ["1","2","3","4","5","6","7","10","11","12"];
+    let currentHand = [];
+    const envidoVal = v => (["10","11","12"].includes(v) ? 0 : Number(v));
+    function calcEnvido(hand) {
+      let best = 0;
+      for (let i = 0; i < hand.length; i++) {
+        best = Math.max(best, envidoVal(hand[i].v));
+        for (let j = i + 1; j < hand.length; j++) {
+          if (hand[i].palo.id === hand[j].palo.id) {
+            best = Math.max(best, 20 + envidoVal(hand[i].v) + envidoVal(hand[j].v));
+          }
+        }
+      }
+      return best;
+    }
     function dealTruco() {
-      const hand = Array.from({ length: 3 }, () => ({ p: PALOS[Math.floor(Math.random() * 4)], v: VALS[Math.floor(Math.random() * VALS.length)] }));
+      const mazo = [];
+      for (const palo of PALOS_ESP) for (const v of VALS_ESP) mazo.push({ palo, v });
+      for (let i = mazo.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [mazo[i], mazo[j]] = [mazo[j], mazo[i]]; }
+      currentHand = mazo.slice(0, 3);
+      const env = calcEnvido(currentHand);
       beep(540, 0.08, "triangle");
-      document.getElementById("gameScore").textContent = "Truco — Mano repartida";
-      document.getElementById("trucoHand").innerHTML = hand.map(c => `<div class="naipe"><span>${c.v}</span><span style="text-align:center;font-size:1.8rem;">${c.p}</span><span>${c.v}</span></div>`).join("");
+      document.getElementById("gameScore").textContent = `Truco español — Mano repartida · Envido: ${env} pts`;
+      document.getElementById("trucoHand").innerHTML = currentHand.map(c => `<div class="naipe ${c.palo.id}"><span>${c.v}</span><div class="naipe-center"><span class="naipe-icon">${c.palo.icon}</span><span class="naipe-label">${c.palo.label}</span></div><span style="text-align:right;">${c.v}</span></div>`).join("");
     }
 
-    let chips = 1000;
-    function spinRoulette() {
-      const n = Math.floor(Math.random() * 37), bet = document.getElementById("betColor").value;
-      const color = n === 0 ? "verde" : (n % 2 === 0 ? "negro" : "rojo");
-      const won = bet === color; chips += won ? (color === "verde" ? 300 : 100) : -100;
-      beep(won ? 840 : 220, 0.16, won ? "triangle" : "sawtooth");
-      document.getElementById("rouletteResult").textContent = `Salió ${n} (${color.toUpperCase()}) · ${won ? "¡Ganaste!" : "Sin acierto"} · Fichas: $${chips}`;
-    }
+    canvas.addEventListener("mousemove", e => { if (activeGame !== "duck") return; const rect = canvas.getBoundingClientRect(); aim.x = ((e.clientX - rect.left) / rect.width) * canvas.width; aim.y = ((e.clientY - rect.top) / rect.height) * canvas.height; drawDuck(); });
+    canvas.addEventListener("click", e => { if (activeGame !== "duck") return; const rect = canvas.getBoundingClientRect(); aim.x = ((e.clientX - rect.left) / rect.width) * canvas.width; aim.y = ((e.clientY - rect.top) / rect.height) * canvas.height; shootDuck(aim.x, aim.y); });
 
     async function load(next) {
       cat = next; idx = -1;
       document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.cat === cat));
       adPanel.classList.toggle("show", cat === "ads");
       arcadePanel.classList.toggle("show", cat === "games");
-      cinemaLocal.classList.toggle("show", cat === "cinema");
       clearInterval(gameTimer);
       grid.innerHTML = "<div class='meta'>Cargando...</div>";
 
       if (cat === "games") { list = []; render(); showGame(activeGame); return; }
-      if (cat === "cinema") list = dedupe([...CINEMA_DIRECT, ...(await fetchCategoryList({ urls: ["https://iptv-org.github.io/iptv/categories/movies.m3u"], tag: "CINE" }))]);
-      else if (cat === "ads") list = getAds();
+      if (cat === "ads") list = getAds();
       else if (cat === "favorites") list = getFavs();
       else if (cat === "argentina") list = dedupe([...AR_CHANNELS, ...(await fetchCountryList(["ar"]))]);
       else if (M3U_COUNTRIES[cat]) list = await fetchCountryList(M3U_COUNTRIES[cat]);
       else if (M3U_CATEGORIES[cat]) list = await fetchCategoryList(M3U_CATEGORIES[cat]);
       else if (cat === "radio") {
-        const r = await fetch("https://de1.api.radio-browser.info/json/stations/topvote/300").catch(() => null);
+        const r = await fetch("https://de1.api.radio-browser.info/json/stations/topvote/350").catch(() => null);
         const d = r && r.ok ? await r.json() : [];
         list = dedupe(d.filter(s => s.url_resolved).map(s => ({ name: s.name, country: s.countrycode || "RAD", url: s.url_resolved, audio: true })));
       } else if (cat === "movies") {
-        const [r1, r2] = await Promise.all([fetch("https://iptv-org.github.io/iptv/categories/movies.m3u").catch(() => null), fetch("https://iptv-org.github.io/iptv/categories/series.m3u").catch(() => null)]);
-        list = dedupe([...(r1 && r1.ok ? parseM3U(await r1.text(), "MOV") : []), ...(r2 && r2.ok ? parseM3U(await r2.text(), "SER") : [])]);
+        const [r1, r2, r3, hispanos] = await Promise.all([
+          fetchUrlList(["https://iptv-org.github.io/iptv/categories/movies.m3u", "https://cdn.jsdelivr.net/gh/iptv-org/iptv@master/categories/movies.m3u"], "CINE"),
+          fetchUrlList(["https://iptv-org.github.io/iptv/categories/series.m3u", "https://cdn.jsdelivr.net/gh/iptv-org/iptv@master/categories/series.m3u"], "SERIE"),
+          fetchUrlList(["https://iptv-org.github.io/iptv/categories/animation.m3u"], "ANIM"),
+          fetchCountryList(["ar", "mx", "es", "co", "cl"])
+        ]);
+        const esChannels = hispanos.filter(x => isSpanishTitle(x.name, x.country));
+        list = dedupe([...esChannels, ...MOVIES_EXTRA, ...r1, ...r2, ...r3]);
       } else if (cat === "telenovelas") {
-        const [r1, r2] = await Promise.all([fetch("https://iptv-org.github.io/iptv/categories/series.m3u").catch(() => null), fetch("https://iptv-org.github.io/iptv/countries/mx.m3u").catch(() => null)]);
-        list = dedupe([...(r1 && r1.ok ? parseM3U(await r1.text(), "NOV") : []), ...(r2 && r2.ok ? parseM3U(await r2.text(), "MX") : [])].filter(x => /novela|telenovela|drama|serie|tv|canal/i.test(x.name)));
+        const [r1, r2, r3] = await Promise.all([
+          fetchUrlList(["https://iptv-org.github.io/iptv/categories/series.m3u"], "NOV"),
+          fetchCountryList(["mx", "br", "co"]),
+          fetchUrlList(["https://iptv-org.github.io/iptv/languages/spa.m3u"], "ES")
+        ]);
+        list = dedupe([...r1, ...r2, ...r3].filter(x => /novela|telenovela|drama|serie|tv|canal/i.test(x.name)));
       } else if (cat === "cartoons") {
-        const [r1, r2] = await Promise.all([fetch("https://iptv-org.github.io/iptv/categories/kids.m3u").catch(() => null), fetch("https://iptv-org.github.io/iptv/categories/animation.m3u").catch(() => null)]);
-        list = dedupe([...(r1 && r1.ok ? parseM3U(await r1.text(), "KIDS") : []), ...(r2 && r2.ok ? parseM3U(await r2.text(), "ANIME") : [])]);
+        const [r1, r2, r3] = await Promise.all([
+          fetchUrlList(["https://iptv-org.github.io/iptv/categories/kids.m3u"], "KIDS"),
+          fetchUrlList(["https://iptv-org.github.io/iptv/categories/animation.m3u"], "ANIME"),
+          fetchUrlList(["https://iptv-org.github.io/iptv/categories/family.m3u"], "FAM")
+        ]);
+        list = dedupe([...r1, ...r2, ...r3]);
       } else if (cat === "sports") {
-        const r = await fetch("https://iptv-org.github.io/iptv/categories/sports.m3u").catch(() => null);
-        list = r && r.ok ? dedupe(parseM3U(await r.text(), "DEP")) : [];
+        list = await fetchUrlList([
+          "https://iptv-org.github.io/iptv/categories/sports.m3u",
+          "https://cdn.jsdelivr.net/gh/iptv-org/iptv@master/categories/sports.m3u"
+        ], "DEP");
       }
 
       const countries = [...new Set(list.map(x => (x.country || "").toUpperCase()).filter(Boolean))].sort();
@@ -766,17 +918,29 @@
       });
     }
 
-    function play(item, i) {
+    function play(item, i, isAutoFallback = false) {
       if (!enforceRegistrationGate()) return;
       if (isLocked() && cat !== "ads") { document.getElementById("memberModal").classList.add("open"); return; }
+      if (!isAutoFallback) fallbackAttempts = 0;
       idx = i; currentItem = item; saveLastChannel(item);
       document.getElementById("nowTitle").textContent = item.name;
       if (hls) { hls.destroy(); hls = null; }
       streamStatus.textContent = "Conectando señal...";
+      const tryNextInternal = () => {
+        const items = filtered();
+        if (items.length > 1 && fallbackAttempts < 4) {
+          fallbackAttempts++;
+          const nextIdx = (idx + 1) % items.length;
+          streamStatus.textContent = `Señal caída, probando ${items[nextIdx].name}...`;
+          play(items[nextIdx], nextIdx, true);
+        } else {
+          streamStatus.textContent = "Señal no disponible en este momento. Probá Reintentar o Siguiente.";
+        }
+      };
       if (item.audio || cat === "radio") {
         formatBadge.className = "badge live"; formatBadge.textContent = "AUDIO";
         video.style.display = "none"; video.pause(); audio.style.display = "block"; audio.src = item.url;
-        audio.play().then(() => { streamStatus.textContent = "Reproduciendo audio."; }).catch(() => { streamStatus.textContent = "Señal de radio no disponible o bloqueada."; });
+        audio.play().then(() => { streamStatus.textContent = "Reproduciendo audio."; }).catch(tryNextInternal);
       } else {
         audio.style.display = "none"; audio.pause(); video.style.display = "block";
         const isHls = item.url.includes(".m3u8");
@@ -784,31 +948,33 @@
         if (isHls && window.Hls && Hls.isSupported()) {
           hls = new Hls(); hls.loadSource(item.url); hls.attachMedia(video);
           hls.on(Hls.Events.MANIFEST_PARSED, () => { video.play().catch(() => {}); streamStatus.textContent = "Reproduciendo transmisión."; });
-          hls.on(Hls.Events.ERROR, (_, data) => { if (data.fatal) streamStatus.textContent = "Canal caído o bloqueado por origen. Probá Reintentar o Siguiente."; });
+          hls.on(Hls.Events.ERROR, (_, data) => { if (data.fatal) tryNextInternal(); });
         } else {
           video.src = item.url;
-          video.play().then(() => { streamStatus.textContent = "Reproduciendo transmisión."; }).catch(() => { streamStatus.textContent = "Canal caído o no compatible en este navegador."; });
+          video.play().then(() => { streamStatus.textContent = "Reproduciendo transmisión."; }).catch(tryNextInternal);
         }
       }
       render();
     }
 
-    document.getElementById("localMovieInput").onchange = e => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const url = URL.createObjectURL(file);
-      play({ name: `Local — ${file.name}`, country: "LOCAL", url }, -1);
-    };
-
     function showGame(mode) {
       activeGame = mode; clearInterval(gameTimer);
-      document.getElementById("canvasBox").style.display = ["tetris","breakout","snake"].includes(mode) ? "block" : "none";
+      document.querySelectorAll("#arcadePanel .bar .btn").forEach(b => b.classList.remove("btn-primary"));
+      const activeBtn = { duck:"gDuck", kombat:"gKombat", war:"gWar", cars:"gCars", moto:"gMoto", pacman:"gPacman", invaders:"gInvaders", tetris:"gTetris", breakout:"gBreakout", snake:"gSnake", "2048":"g2048", chess:"gChess", checkers:"gCheckers", oca:"gOca", truco:"gTruco" }[mode];
+      if (activeBtn) document.getElementById(activeBtn).classList.add("btn-primary");
+      document.getElementById("canvasBox").style.display = ["duck","kombat","war","cars","moto","pacman","invaders","tetris","breakout","snake"].includes(mode) ? "block" : "none";
       document.getElementById("board2048Box").style.display = mode === "2048" ? "block" : "none";
       document.getElementById("board8Box").style.display = ["chess","checkers"].includes(mode) ? "block" : "none";
       document.getElementById("ocaBox").style.display = mode === "oca" ? "block" : "none";
       document.getElementById("trucoBox").style.display = mode === "truco" ? "block" : "none";
-      document.getElementById("rouletteBox").style.display = mode === "roulette" ? "block" : "none";
-      if (mode === "tetris") initTetris();
+      if (mode === "duck") initDuck();
+      else if (mode === "kombat") initKombat();
+      else if (mode === "war") initWar();
+      else if (mode === "cars") initCars();
+      else if (mode === "moto") initMoto();
+      else if (mode === "pacman") initPacman();
+      else if (mode === "invaders") initInvaders();
+      else if (mode === "tetris") initTetris();
       else if (mode === "breakout") initBreakout();
       else if (mode === "snake") initSnake();
       else if (mode === "2048") init2048();
@@ -816,9 +982,15 @@
       else if (mode === "checkers") initCheckers();
       else if (mode === "oca") initOca();
       else if (mode === "truco") dealTruco();
-      else if (mode === "roulette") document.getElementById("gameScore").textContent = "Ruleta — Elegí color y girá";
     }
 
+    document.getElementById("gDuck").onclick = () => showGame("duck");
+    document.getElementById("gKombat").onclick = () => showGame("kombat");
+    document.getElementById("gWar").onclick = () => showGame("war");
+    document.getElementById("gCars").onclick = () => showGame("cars");
+    document.getElementById("gMoto").onclick = () => showGame("moto");
+    document.getElementById("gPacman").onclick = () => showGame("pacman");
+    document.getElementById("gInvaders").onclick = () => showGame("invaders");
     document.getElementById("gTetris").onclick = () => showGame("tetris");
     document.getElementById("gBreakout").onclick = () => showGame("breakout");
     document.getElementById("gSnake").onclick = () => showGame("snake");
@@ -827,32 +999,47 @@
     document.getElementById("gCheckers").onclick = () => showGame("checkers");
     document.getElementById("gOca").onclick = () => showGame("oca");
     document.getElementById("gTruco").onclick = () => showGame("truco");
-    document.getElementById("gRoulette").onclick = () => showGame("roulette");
     document.getElementById("resetGameBtn").onclick = () => showGame(activeGame);
     document.getElementById("rollOcaBtn").onclick = rollOca;
     document.getElementById("dealTrucoBtn").onclick = dealTruco;
-    document.getElementById("envidoBtn").onclick = () => { beep(760, 0.12, "triangle"); document.getElementById("gameScore").textContent = "Truco — ¡Envido cantado!"; };
+    document.getElementById("envidoBtn").onclick = () => { const env = calcEnvido(currentHand); beep(760, 0.12, "triangle"); document.getElementById("gameScore").textContent = `Truco — ¡Envido cantado! (${env} pts)`; };
     document.getElementById("trucoBtn").onclick = () => { beep(920, 0.14, "square"); document.getElementById("gameScore").textContent = "Truco — ¡Quiero retruco!"; };
-    document.getElementById("spinBtn").onclick = spinRoulette;
     document.getElementById("gameSoundBtn").onclick = () => { gameSoundOn = !gameSoundOn; document.getElementById("gameSoundBtn").textContent = gameSoundOn ? "🔊 Audio ON" : "🔇 Mute"; };
 
     const handleGameInput = action => {
-      if (activeGame === "tetris") {
+      if (activeGame === "duck") {
+        if (action === "left") aim.x = Math.max(16, aim.x - 26); if (action === "right") aim.x = Math.min(364, aim.x + 26);
+        if (action === "up") aim.y = Math.max(16, aim.y - 24); if (action === "down") aim.y = Math.min(240, aim.y + 24);
+        if (action === "rotate") shootDuck(aim.x, aim.y); drawDuck();
+      } else if (activeGame === "kombat") {
+        if (action === "left") p1.x = Math.max(10, p1.x - 20); if (action === "right") p1.x = Math.min(p2.x - 42, p1.x + 20);
+        if (action === "rotate" || action === "up") kombatAttack();
+      } else if (activeGame === "war") {
+        if (action === "left") tankX = Math.max(8, tankX - 22); if (action === "right") tankX = Math.min(338, tankX + 22);
+        if (action === "rotate" || action === "up") { tankShots.push({ x: tankX + 17, y: 222 }); beep(660, 0.05); }
+      } else if (activeGame === "cars") {
+        if (action === "left") carLane = Math.max(0, carLane - 1); if (action === "right") carLane = Math.min(3, carLane + 1);
+      } else if (activeGame === "moto") {
+        if ((action === "rotate" || action === "up") && motoY >= 214) { motoVy = -14; beep(720, 0.08, "triangle"); }
+      } else if (activeGame === "pacman") {
+        if (action === "left") movePacman(-1, 0); if (action === "right") movePacman(1, 0); if (action === "up") movePacman(0, -1); if (action === "down") movePacman(0, 1);
+      } else if (activeGame === "invaders") {
+        if (action === "left") shipX = Math.max(8, shipX - 22); if (action === "right") shipX = Math.min(334, shipX + 22);
+        if ((action === "rotate" || action === "up") && !bullet) { bullet = { x: shipX + 19, y: 238 }; beep(640, 0.05); }
+      } else if (activeGame === "tetris") {
         if (action === "left" && !collide(piece.x - 1, piece.y, piece.shape)) { piece.x--; beep(320, 0.03); }
         if (action === "right" && !collide(piece.x + 1, piece.y, piece.shape)) { piece.x++; beep(320, 0.03); }
         if (action === "down" && !collide(piece.x, piece.y + 1, piece.shape)) piece.y++;
         if (action === "rotate" || action === "up") { const rot = rotateShape(piece.shape); if (!collide(piece.x, piece.y, rot)) { piece.shape = rot; beep(520, 0.05); } }
         drawTetris();
       } else if (activeGame === "breakout") {
-        if (action === "left") paddleX = Math.max(0, paddleX - 24);
-        if (action === "right") paddleX = Math.min(250, paddleX + 24);
-        if (action === "rotate" || action === "up") ball.dy = -Math.abs(ball.dy || 2.5);
+        if (action === "left") paddleX = Math.max(0, paddleX - 26); if (action === "right") paddleX = Math.min(304, paddleX + 26);
+        if (action === "rotate" || action === "up") ball.dy = -Math.abs(ball.dy || 2.8);
       } else if (activeGame === "snake") {
         const map = { up: [0,-1], down: [0,1], left: [-1,0], right: [1,0] }, m = map[action];
         if (m && !(dir.x === -m[0] && dir.y === -m[1])) dir = { x: m[0], y: m[1] };
       } else if (activeGame === "2048" && ["up","down","left","right"].includes(action)) move2048(action);
       else if (activeGame === "oca" && action === "rotate") rollOca();
-      else if (activeGame === "roulette" && action === "rotate") spinRoulette();
     };
     document.getElementById("padRotate").onclick = () => handleGameInput("rotate");
     document.getElementById("padUp").onclick = () => handleGameInput("up");
@@ -888,6 +1075,7 @@
       if (e.key === "ArrowRight") document.getElementById("nextBtn").click();
       if (e.key === "Escape") {
         if (document.fullscreenElement) document.exitFullscreen?.();
+        else if (document.webkitFullscreenElement) document.webkitExitFullscreen?.();
         appRoot.classList.remove("tv-fullscreen");
         fullscreenBtn.textContent = "Pantalla completa";
         if (appRoot.classList.contains("theater")) { appRoot.classList.remove("theater"); document.getElementById("theaterBtn").textContent = "Modo cine"; }
