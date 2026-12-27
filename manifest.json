@@ -1,9 +1,9 @@
 {
   "name": "Vixi TV",
   "short_name": "Vixi TV",
-  "description": "Canales de Argentina, Latam, el mundo, películas, dibujos y radios.",
-  "start_url": "/",
-  "scope": "/",
+  "id": "./",
+  "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#070d1a",
   "theme_color": "#070d1a",
@@ -18,7 +18,7 @@
       "src": "./logo.jpeg",
       "sizes": "512x512",
       "type": "image/jpeg",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }
