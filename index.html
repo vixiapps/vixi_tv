@@ -82,6 +82,49 @@
     .meta { font-size: 12px; color: #94a3b8; }
     .arcade-panel { display: none; background: #0a1224; border: 1px solid #1e293b; border-radius: 12px; padding: 14px; }
     .game-area { display: none; margin-top: 12px; }
+    .table-felt {
+      background: radial-gradient(circle at center, #14532d 0%, #052e16 100%);
+      border: 2px solid #22c55e;
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin: 10px 0;
+    }
+    .hand-zone { display: flex; flex-direction: column; gap: 6px; }
+    .hand-label { font-size: 12px; font-weight: 800; color: #bbf7d0; text-transform: uppercase; letter-spacing: 0.04em; }
+    .cards-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; min-height: 96px; }
+    .playing-card {
+      width: 68px;
+      height: 96px;
+      border-radius: 10px;
+      border: 2px solid #e2e8f0;
+      background: #f8fafc;
+      color: #0f172a;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 6px;
+      font-weight: 900;
+      cursor: pointer;
+      user-select: none;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.45);
+      transition: transform 0.14s ease;
+    }
+    .playing-card:hover { transform: translateY(-4px); }
+    .playing-card.red { color: #dc2626; }
+    .playing-card.back {
+      background: repeating-linear-gradient(45deg, #1d4ed8, #1d4ed8 6px, #1e3a8a 6px, #1e3a8a 12px);
+      border-color: #93c5fd;
+      color: #dbeafe;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+    }
+    .playing-card.selected { border-color: #f59e0b; outline: 3px solid #f59e0b; transform: translateY(-8px); }
+    .card-center { text-align: center; font-size: 1.45rem; line-height: 1; }
+    .card-mini { font-size: 0.72rem; line-height: 1.05; }
     .board { display: grid; grid-template-columns: repeat(8, minmax(36px, 54px)); width: fit-content; border: 2px solid #38bdf8; margin: 10px 0; }
     .board-9 { display: grid; grid-template-columns: repeat(9, 36px); width: fit-content; border: 2px solid #38bdf8; margin: 10px 0; }
     .cell { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; cursor: pointer; user-select: none; }
@@ -99,11 +142,8 @@
     .mem-card { height: 72px; border-radius: 10px; border: 1px solid #38bdf8; background: #0f172a; color: #f8fafc; font-size: 1.6rem; cursor: pointer; }
     .simon-grid { display: grid; grid-template-columns: repeat(2, 110px); gap: 10px; margin: 10px 0; width: fit-content; }
     .simon-btn { height: 110px; border-radius: 14px; border: 2px solid #fff; cursor: pointer; font-weight: 900; }
-    .sol-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
     .klondike-cols { display: grid; grid-template-columns: repeat(7, minmax(76px, 1fr)); gap: 8px; margin: 10px 0; }
     .kl-col { min-height: 110px; border: 1px dashed #334155; border-radius: 8px; padding: 6px; display: flex; flex-direction: column; gap: 5px; background: #070d1a; }
-    .card-ui { padding: 10px 14px; border-radius: 10px; border: 1px solid #38bdf8; background: #0f172a; color: #f8fafc; font-weight: 800; cursor: pointer; }
-    .card-ui.red { border-color: #f87171; color: #fecaca; }
     @media (max-width: 820px) { .app { grid-template-columns: 1fr; } aside { flex-direction: row; flex-wrap: wrap; } .tab { width: auto; flex: 1 1 135px; } .klondike-cols { grid-template-columns: repeat(2, 1fr); } }
   </style>
 </head>
@@ -133,7 +173,7 @@
       <button class="tab" data-cat="telenovelas" type="button">💃 Telenovelas</button>
       <button class="tab" data-cat="cartoons" type="button">🎨 Dibujos / Anime</button>
       <button class="tab" data-cat="docs" type="button">🌍 Documentales</button>
-      <button class="tab" data-cat="cams" type="button">🛠️ Talleres, Oficios y Cursos</button>
+      <button class="tab" data-cat="streaming" type="button">📡 Streaming</button>
       <button class="tab" data-cat="sports" type="button">⚽ Deportes</button>
       <button class="tab" data-cat="radio" type="button">📻 Radios</button>
       <button class="tab" data-cat="games" type="button">🎮 Juegos</button>
@@ -170,7 +210,7 @@
       <div id="streamStatus" class="meta"></div>
 
       <div class="bar filter-bar">
-        <input id="q" type="search" placeholder="Buscar canal, película, taller o país..." />
+        <input id="q" type="search" placeholder="Buscar canal, streaming o país..." />
         <select id="country"><option value="">Todos</option></select>
         <span id="count" class="meta">0</span>
       </div>
@@ -197,9 +237,23 @@
         </div>
         <div id="gameStatus" class="meta" style="margin-top:10px; font-size:0.95rem; color:#fde68a;">Elegí un juego.</div>
 
+        <!-- TRUCO ESPAÑOL CON 2 MANOS EN MESA -->
         <div id="trucoArea" class="game-area">
           <div class="meta" id="trucoScore">Vos: 0 | Máquina: 0</div>
-          <div class="sol-row" id="trucoHand"></div>
+          <div class="table-felt">
+            <div class="hand-zone">
+              <div class="hand-label">Mano de la PC (boca abajo)</div>
+              <div class="cards-row" id="trucoCpuCards"></div>
+            </div>
+            <div class="hand-zone">
+              <div class="hand-label">Baza en mesa</div>
+              <div class="cards-row" id="trucoTableCards"></div>
+            </div>
+            <div class="hand-zone">
+              <div class="hand-label">Tu mano (tocá para tirar)</div>
+              <div class="cards-row" id="trucoHand"></div>
+            </div>
+          </div>
           <div class="bar">
             <button class="btn" id="trucoEnvido" type="button">Envido</button>
             <button class="btn btn-primary" id="trucoTruco" type="button">¡Truco!</button>
@@ -207,6 +261,7 @@
           </div>
         </div>
 
+        <!-- SOLITARIO CLÁSICO -->
         <div id="solArea" class="game-area">
           <div class="bar">
             <button class="btn btn-primary" id="solDraw" type="button">Mazo / Robar</button>
@@ -217,9 +272,18 @@
           <div class="klondike-cols" id="solCols"></div>
         </div>
 
+        <!-- BLACKJACK USA CON CARTA TAPADA DEL CRUPIER -->
         <div id="bjArea" class="game-area">
-          <div class="meta" id="bjDealer">Crupier: -</div>
-          <div class="sol-row" id="bjPlayer"></div>
+          <div class="table-felt">
+            <div class="hand-zone">
+              <div class="hand-label" id="bjDealerLabel">Crupier</div>
+              <div class="cards-row" id="bjDealerCards"></div>
+            </div>
+            <div class="hand-zone">
+              <div class="hand-label" id="bjPlayerLabel">Tu mano</div>
+              <div class="cards-row" id="bjPlayerCards"></div>
+            </div>
+          </div>
           <div class="bar">
             <button class="btn btn-primary" id="bjHit" type="button">Pedir carta</button>
             <button class="btn" id="bjStand" type="button">Plantarse</button>
@@ -227,18 +291,40 @@
           </div>
         </div>
 
+        <!-- POKER 5 CARTAS VS PC -->
         <div id="pokerArea" class="game-area">
-          <div class="sol-row" id="pokerHand"></div>
+          <div class="table-felt">
+            <div class="hand-zone">
+              <div class="hand-label" id="pokerCpuLabel">Mano de la PC (oculta hasta ver)</div>
+              <div class="cards-row" id="pokerCpuCards"></div>
+            </div>
+            <div class="hand-zone">
+              <div class="hand-label">Tu mano (tocá para cambiar)</div>
+              <div class="cards-row" id="pokerHand"></div>
+            </div>
+          </div>
           <div class="bar">
-            <button class="btn btn-primary" id="pokerDraw" type="button">Cambiar marcadas</button>
+            <button class="btn btn-primary" id="pokerDraw" type="button">Cambiar y ver rival</button>
             <button class="btn btn-gold" id="resetPoker" type="button">Nueva mano</button>
           </div>
         </div>
 
+        <!-- ESCOBA DEL 15 -->
         <div id="escobaArea" class="game-area">
-          <div class="meta" id="escobaInfo">Mesa (sumá 15 con tu carta):</div>
-          <div class="sol-row" id="escobaTable"></div>
-          <div class="sol-row" id="escobaHand"></div>
+          <div class="table-felt">
+            <div class="hand-zone">
+              <div class="hand-label">Mano de la PC</div>
+              <div class="cards-row" id="escobaCpu"></div>
+            </div>
+            <div class="hand-zone">
+              <div class="hand-label">Mesa</div>
+              <div class="cards-row" id="escobaTable"></div>
+            </div>
+            <div class="hand-zone">
+              <div class="hand-label">Tu mano</div>
+              <div class="cards-row" id="escobaHand"></div>
+            </div>
+          </div>
           <button class="btn btn-gold" id="resetEscoba" type="button">Nueva mano</button>
         </div>
 
@@ -288,7 +374,18 @@
       telenovelas: [`${IPTV_BASE}/categories/series.m3u`, `${IPTV_BASE}/categories/drama.m3u`],
       cartoons: [`${IPTV_BASE}/categories/animation.m3u`, `${IPTV_BASE}/categories/kids.m3u`],
       docs: [`${IPTV_BASE}/categories/documentary.m3u`, `${IPTV_BASE}/categories/science.m3u`, `${IPTV_BASE}/categories/education.m3u`],
-      cams: [`${IPTV_BASE}/categories/education.m3u`, `${IPTV_BASE}/categories/science.m3u`, `${IPTV_BASE}/categories/lifestyle.m3u`, `${IPTV_BASE}/categories/outdoor.m3u`],
+      streaming: [
+        `${IPTV_BASE}/categories/general.m3u`,
+        `${IPTV_BASE}/categories/entertainment.m3u`,
+        `${IPTV_BASE}/categories/music.m3u`,
+        `${IPTV_BASE}/categories/culture.m3u`,
+        `${IPTV_BASE}/categories/travel.m3u`,
+        `${IPTV_BASE}/categories/lifestyle.m3u`,
+        `${IPTV_BASE}/categories/auto.m3u`,
+        `${IPTV_BASE}/categories/cooking.m3u`,
+        `${IPTV_BASE}/categories/relax.m3u`,
+        `${IPTV_BASE}/categories/shop.m3u`
+      ],
       sports: [`${IPTV_BASE}/categories/sports.m3u`]
     };
 
@@ -303,13 +400,6 @@
       { name: "Dibujos en Español — Sintel Animación", country: "CASTELLANO", url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4" },
       { name: "Dibujos — Big Buck Bunny", country: "CASTELLANO", url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" },
       { name: "Dibujos — Elephants Dream", country: "CASTELLANO", url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4" }
-    ];
-
-    const WORKSHOPS_COURSES = [
-      { name: "Herrería y Soldadura — Guía Práctica (ES/EN)", country: "HERRERÍA", url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4" },
-      { name: "Artesanías y Carpintería — Armado Paso a Paso", country: "ARTESANÍAS", url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4" },
-      { name: "Reparación y Mantenimiento — Curso Abierto", country: "REPARACIÓN", url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4" },
-      { name: "Electrónica y Montaje — Taller Técnico", country: "CURSOS", url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoy.mp4" }
     ];
 
     const video = document.getElementById("video"), embedFrame = document.getElementById("embedFrame"), camView = document.getElementById("camView"), audio = document.getElementById("audio");
@@ -357,7 +447,7 @@
       }
       clearInterval(loopTimer);
       grid.style.display = "grid"; arcadePanel.style.display = "none";
-      grid.innerHTML = "<div class='meta'>Cargando señales activas...</div>";
+      grid.innerHTML = "<div class='meta'>Cargando canales de streaming...</div>";
 
       if (cat === "movies") {
         const rem = await fetchList(SOURCES.movies, "CINE/SERIE");
@@ -365,9 +455,9 @@
       } else if (cat === "cartoons") {
         const rem = await fetchList(SOURCES.cartoons, "ANIME");
         items = dedupe([...HISPANIC_CARTOONS, ...rem.filter(x => !isNews(x.name))]);
-      } else if (cat === "cams") {
-        const rem = await fetchList(SOURCES.cams, "CURSOS");
-        items = dedupe([...WORKSHOPS_COURSES, ...rem]);
+      } else if (cat === "streaming") {
+        const rem = await fetchList(SOURCES.streaming, "STREAM");
+        items = dedupe(rem.filter(x => !isNews(x.name) && !isDeadAntena(x.name)));
       } else if (cat === "radio") {
         const r = await fetch("https://de1.api.radio-browser.info/json/stations/topvote/200").catch(() => null);
         const d = r && r.ok ? await r.json() : [];
@@ -397,7 +487,7 @@
 
     function render() {
       const list = filtered();
-      document.getElementById("count").textContent = `${list.length} títulos`;
+      document.getElementById("count").textContent = `${list.length} canales`;
       grid.innerHTML = list.map((it, i) => `<div class="card ${i === idx ? "active" : ""}" tabindex="0" onclick="playAt(${i})"><strong>${it.name.replace(/</g,"<")}</strong><span class="meta">${it.country}</span></div>`).join("");
     }
 
@@ -464,7 +554,21 @@
       tvCursor.style.left = cx + "px"; tvCursor.style.top = cy + "px";
     });
 
-    // --- JUEGOS (CARTAS ESPAÑOLAS, USA, SOLITARIO CLÁSICO Y MESA) ---
+    // --- HELPER VISUAL DE CARTAS ---
+    function makePlayingCardEl({ rank, suit, red = false, faceDown = false, selected = false, onClick = null }) {
+      const el = document.createElement("button");
+      el.type = "button";
+      el.className = "playing-card" + (faceDown ? " back" : (red ? " red" : "")) + (selected ? " selected" : "");
+      if (faceDown) {
+        el.textContent = "🂠";
+      } else {
+        el.innerHTML = `<span class="card-mini">${rank}${suit}</span><span class="card-center">${suit}</span><span class="card-mini" style="align-self:flex-end;">${rank}${suit}</span>`;
+      }
+      if (onClick) el.onclick = onClick;
+      return el;
+    }
+
+    // --- JUEGOS ---
     function openGame(id) {
       clearInterval(loopTimer);
       document.querySelectorAll(".game-area").forEach(a => a.style.display = "none");
@@ -489,48 +593,74 @@
     document.querySelectorAll("[data-game]").forEach(b => b.onclick = () => openGame(b.dataset.game));
 
     // Truco Español
-    let tScore=[0,0], tHand=[], tCpu=[];
-    const PALOS_ES = ["Espada","Basto","Oro","Copa"];
+    let tScore=[0,0], tHand=[], tCpu=[], tTable=[];
+    const PALOS_ES = [{n:"Espada",s:"⚔️"},{n:"Basto",s:"🪵"},{n:"Oro",s:"🪙"},{n:"Copa",s:"🏆"}];
     const VAL_ES = [
       {n:"1",v:1,p:14},{n:"7",v:7,p:12},{n:"3",v:3,p:10},{n:"2",v:2,p:9},
       {n:"12",v:0,p:7},{n:"11",v:0,p:6},{n:"10",v:0,p:5},{n:"6",v:6,p:4},{n:"5",v:5,p:3},{n:"4",v:4,p:2}
     ];
-    function randEs(){ const x=VAL_ES[Math.floor(Math.random()*VAL_ES.length)], pa=PALOS_ES[Math.floor(Math.random()*4)]; return {n:`${x.n} de ${pa}`,v:x.v,p:x.n==="1"&&pa==="Espada"?14:x.n==="1"&&pa==="Basto"?13:x.p}; }
-    function initTruco(){ tHand=[randEs(),randEs(),randEs()]; tCpu=[randEs(),randEs(),randEs()]; drawTruco(); gameStatus.textContent="Truco Español: jugá una carta"; }
+    function randEs(){
+      const x=VAL_ES[Math.floor(Math.random()*VAL_ES.length)];
+      const pa=PALOS_ES[Math.floor(Math.random()*4)];
+      const p = x.n==="1"&&pa.n==="Espada"?14:x.n==="1"&&pa.n==="Basto"?13:x.p;
+      return { rank:x.n, suit:pa.s, label:`${x.n} de ${pa.n}`, v:x.v, p, red:pa.n==="Oro"||pa.n==="Copa" };
+    }
+    function initTruco(){ tHand=[randEs(),randEs(),randEs()]; tCpu=[randEs(),randEs(),randEs()]; tTable=[]; drawTruco(); gameStatus.textContent="Truco Español: elegí una carta de tu mano"; }
     function drawTruco(){
       document.getElementById("trucoScore").textContent=`Vos: ${tScore[0]} | Máquina: ${tScore[1]}`;
-      const el=document.getElementById("trucoHand"); el.innerHTML="";
-      tHand.forEach((c,i)=>{const b=document.createElement("button");b.className="card-ui";b.textContent=c.n;b.onclick=()=>{const cpu=tCpu.pop()||randEs();tHand.splice(i,1);if(c.p>=cpu.p)tScore[0]++;else tScore[1]++;gameStatus.textContent=`${c.n} vs ${cpu.n}`;drawTruco();if(!tHand.length)initTruco();};el.appendChild(b);});
+      const cpuEl=document.getElementById("trucoCpuCards"); cpuEl.innerHTML="";
+      tCpu.forEach(()=>cpuEl.appendChild(makePlayingCardEl({ rank:"?", suit:"?", faceDown:true })));
+
+      const tblEl=document.getElementById("trucoTableCards"); tblEl.innerHTML="";
+      tTable.forEach(item=>{
+        const cardEl = makePlayingCardEl({ rank:item.card.rank, suit:item.card.suit, red:item.card.red });
+        tblEl.appendChild(cardEl);
+      });
+
+      const handEl=document.getElementById("trucoHand"); handEl.innerHTML="";
+      tHand.forEach((c,i)=>{
+        handEl.appendChild(makePlayingCardEl({
+          rank:c.rank, suit:c.suit, red:c.red,
+          onClick:()=>{
+            const cpuCard = tCpu.pop() || randEs();
+            tHand.splice(i,1);
+            tTable = [{ who:"pc", card:cpuCard }, { who:"vos", card:c }];
+            if (c.p >= cpuCard.p) { tScore[0]++; gameStatus.textContent=`Ganaste la baza (${c.label} vs ${cpuCard.label})`; }
+            else { tScore[1]++; gameStatus.textContent=`Perdiste la baza (${c.label} vs ${cpuCard.label})`; }
+            drawTruco();
+            if (!tHand.length) setTimeout(initTruco, 1400);
+          }
+        }));
+      });
     }
     document.getElementById("trucoEnvido").onclick=()=>{tScore[0]+=2;drawTruco();gameStatus.textContent="Envido ganado (+2)";};
-    document.getElementById("trucoTruco").onclick=()=>{tScore[0]+=2;drawTruco();gameStatus.textContent="¡Truco! Rival al mazo (+2)";};
+    document.getElementById("trucoTruco").onclick=()=>{tScore[0]+=2;drawTruco();gameStatus.textContent="¡Truco! La PC se fue al mazo (+2)";};
     document.getElementById("resetTruco").onclick=initTruco;
 
-    // Solitario Clásico (Klondike simplificado de 7 columnas + mazo)
+    // Solitario Clásico
     let solStock=[], solWaste=[], solCols=[], solFound=0;
     const SUITS_USA=["♠","♥","♦","♣"], RANKS_USA=["A","2","3","4","5","6","7","8","9","10","J","Q","K"];
-    function makeDeckUSA(){ const d=[]; for(const s of SUITS_USA)for(let i=0;i<13;i++)d.push({r:RANKS_USA[i],v:i+1,s,red:s==="♥"||s==="♦"}); return d.sort(()=>Math.random()-.5); }
+    function makeDeckUSA(){ const d=[]; for(const s of SUITS_USA)for(let i=0;i<13;i++)d.push({rank:RANKS_USA[i],v:i+1,suit:s,red:s==="♥"||s==="♦"}); return d.sort(()=>Math.random()-.5); }
     function initSol(){
       const d=makeDeckUSA(); solCols=[]; solFound=0; solWaste=[];
       for(let c=0;c<7;c++){ const col=[]; for(let r=0;r<=c;r++)col.push({...d.pop(),face:r===c}); solCols.push(col); }
       solStock=d; drawSol(); gameStatus.textContent="Solitario Clásico: tocá una carta para pasarla a bases o moverla";
     }
     function drawSol(){
-      document.getElementById("solWaste").textContent=`Mazo: ${solStock.length} | Descarte: ${solWaste.length?solWaste[solWaste.length-1].r+solWaste[solWaste.length-1].s:"-"}`;
+      document.getElementById("solWaste").textContent=`Mazo: ${solStock.length} | Descarte: ${solWaste.length?solWaste[solWaste.length-1].rank+solWaste[solWaste.length-1].suit:"-"}`;
       document.getElementById("solFound").textContent=`Bases: ${solFound}/52`;
       const el=document.getElementById("solCols"); el.innerHTML="";
       solCols.forEach((col,ci)=>{
         const box=document.createElement("div"); box.className="kl-col";
         col.forEach((card,ri)=>{
-          const b=document.createElement("button");
-          b.className="card-ui"+(card.face&&card.red?" red":"");
-          b.textContent=card.face?`${card.r}${card.s}`:"🂠";
-          b.onclick=()=>{
-            if(!card.face){ card.face=true; drawSol(); return; }
-            if(ri===col.length-1 && card.v===solFound%13+1){ solFound++; col.pop(); if(col.length)col[col.length-1].face=true; drawSol(); return; }
-            const dest=(ci+1)%7; solCols[dest].push(card); col.splice(ri,1); if(col.length)col[col.length-1].face=true; drawSol();
-          };
-          box.appendChild(b);
+          box.appendChild(makePlayingCardEl({
+            rank:card.rank, suit:card.suit, red:card.red, faceDown:!card.face,
+            onClick:()=>{
+              if(!card.face){ card.face=true; drawSol(); return; }
+              if(ri===col.length-1 && card.v===solFound%13+1){ solFound++; col.pop(); if(col.length)col[col.length-1].face=true; drawSol(); return; }
+              const dest=(ci+1)%7; solCols[dest].push(card); col.splice(ri,1); if(col.length)col[col.length-1].face=true; drawSol();
+            }
+          }));
         });
         el.appendChild(box);
       });
@@ -543,34 +673,83 @@
     document.getElementById("resetSol").onclick=initSol;
 
     // Blackjack USA
-    let bjDeck=[], bjP=[], bjD=[];
+    let bjDeck=[], bjP=[], bjD=[], bjStandDone=false;
     const bjVal=h=>{let s=0,a=0;for(const c of h){if(c.v===1){s+=11;a++;}else s+=Math.min(10,c.v);}while(s>21&&a){s-=10;a--;}return s;};
-    function initBj(){ bjDeck=makeDeckUSA(); bjP=[bjDeck.pop(),bjDeck.pop()]; bjD=[bjDeck.pop(),bjDeck.pop()]; drawBj(); gameStatus.textContent="Blackjack USA: pedí o plantate"; }
+    function initBj(){ bjDeck=makeDeckUSA(); bjP=[bjDeck.pop(),bjDeck.pop()]; bjD=[bjDeck.pop(),bjDeck.pop()]; bjStandDone=false; drawBj(); gameStatus.textContent="Blackjack USA: carta tapada de la PC — pedí o plantate"; }
     function drawBj(){
-      document.getElementById("bjDealer").textContent=`Crupier: ${bjD.map(c=>c.r+c.s).join(" ")} (${bjVal(bjD)})`;
-      const el=document.getElementById("bjPlayer"); el.innerHTML=bjP.map(c=>`<div class="card-ui${c.red?" red":""}">${c.r}${c.s}</div>`).join("")+`<div class="meta">Total: ${bjVal(bjP)}</div>`;
+      const dEl=document.getElementById("bjDealerCards"); dEl.innerHTML="";
+      bjD.forEach((c,i)=>{
+        const hide = !bjStandDone && i === 1;
+        dEl.appendChild(makePlayingCardEl({ rank:c.rank, suit:c.suit, red:c.red, faceDown:hide }));
+      });
+      document.getElementById("bjDealerLabel").textContent = bjStandDone ? `Crupier (${bjVal(bjD)})` : "Crupier (1 carta tapada)";
+
+      const pEl=document.getElementById("bjPlayerCards"); pEl.innerHTML="";
+      bjP.forEach(c=>pEl.appendChild(makePlayingCardEl({ rank:c.rank, suit:c.suit, red:c.red })));
+      document.getElementById("bjPlayerLabel").textContent = `Tu mano (${bjVal(bjP)})`;
     }
-    document.getElementById("bjHit").onclick=()=>{ bjP.push(bjDeck.pop()); drawBj(); if(bjVal(bjP)>21)gameStatus.textContent="Te pasaste de 21"; };
-    document.getElementById("bjStand").onclick=()=>{ while(bjVal(bjD)<17)bjD.push(bjDeck.pop()); drawBj(); const p=bjVal(bjP),d=bjVal(bjD); gameStatus.textContent=d>21||p>d?"¡Ganaste en Blackjack!":p===d?"Empate":"Gana el crupier"; };
+    document.getElementById("bjHit").onclick=()=>{
+      if(bjStandDone)return;
+      bjP.push(bjDeck.pop()); drawBj();
+      if(bjVal(bjP)>21){ bjStandDone=true; drawBj(); gameStatus.textContent="Te pasaste de 21"; }
+    };
+    document.getElementById("bjStand").onclick=()=>{
+      bjStandDone=true;
+      while(bjVal(bjD)<17)bjD.push(bjDeck.pop());
+      drawBj();
+      const p=bjVal(bjP),d=bjVal(bjD);
+      gameStatus.textContent=d>21||p>d?`¡Ganaste! (${p} vs ${d})`:p===d?`Empate (${p})`:`Gana el crupier (${d} vs ${p})`;
+    };
     document.getElementById("resetBj").onclick=initBj;
 
     // Poker 5 Cartas
-    let pkDeck=[], pkHand=[], pkHold=[];
-    function initPoker(){ pkDeck=makeDeckUSA(); pkHand=[0,1,2,3,4].map(()=>pkDeck.pop()); pkHold=Array(5).fill(false); drawPoker(); gameStatus.textContent="Poker: marcá cartas para cambiar"; }
+    let pkDeck=[], pkHand=[], pkCpu=[], pkHold=[], pkRevealed=false;
+    function initPoker(){ pkDeck=makeDeckUSA(); pkHand=[0,1,2,3,4].map(()=>pkDeck.pop()); pkCpu=[0,1,2,3,4].map(()=>pkDeck.pop()); pkHold=Array(5).fill(false); pkRevealed=false; drawPoker(); gameStatus.textContent="Poker: marcá cartas para cambiar y tocá Cambiar y ver rival"; }
+    function handScore(h){ return h.reduce((a,c)=>a+c.v*10,0) + new Set(h.map(c=>c.suit)).size*-5; }
     function drawPoker(){
-      const el=document.getElementById("pokerHand"); el.innerHTML="";
-      pkHand.forEach((c,i)=>{const b=document.createElement("button");b.className="card-ui"+(c.red?" red":"")+(pkHold[i]?" sel":"");b.textContent=`${c.r}${c.s}`;b.onclick=()=>{pkHold[i]=!pkHold[i];drawPoker();};el.appendChild(b);});
+      const cEl=document.getElementById("pokerCpuCards"); cEl.innerHTML="";
+      pkCpu.forEach(c=>cEl.appendChild(makePlayingCardEl({ rank:c.rank, suit:c.suit, red:c.red, faceDown:!pkRevealed })));
+      document.getElementById("pokerCpuLabel").textContent = pkRevealed ? `Mano de la PC (${handScore(pkCpu)} pts)` : "Mano de la PC (boca abajo)";
+
+      const pEl=document.getElementById("pokerHand"); pEl.innerHTML="";
+      pkHand.forEach((c,i)=>pEl.appendChild(makePlayingCardEl({
+        rank:c.rank, suit:c.suit, red:c.red, selected:pkHold[i],
+        onClick:()=>{ if(!pkRevealed){ pkHold[i]=!pkHold[i]; drawPoker(); } }
+      })));
     }
-    document.getElementById("pokerDraw").onclick=()=>{ for(let i=0;i<5;i++)if(pkHold[i])pkHand[i]=pkDeck.pop(); pkHold=Array(5).fill(false); drawPoker(); gameStatus.textContent="Mano actualizada"; };
+    document.getElementById("pokerDraw").onclick=()=>{
+      for(let i=0;i<5;i++)if(pkHold[i])pkHand[i]=pkDeck.pop();
+      pkHold=Array(5).fill(false); pkRevealed=true; drawPoker();
+      const p=handScore(pkHand), d=handScore(pkCpu);
+      gameStatus.textContent = p>=d ? `¡Ganaste la mano! (${p} vs ${d})` : `Ganó la PC (${d} vs ${p})`;
+    };
     document.getElementById("resetPoker").onclick=initPoker;
 
     // Escoba del 15
-    let esTable=[], esHand=[];
-    function initEscoba(){ esTable=[{n:5,t:"5 Oro"},{n:4,t:"4 Copa"},{n:6,t:"6 Basto"}]; esHand=[{n:6,t:"6 Oro"},{n:7,t:"7 Espada"},{n:3,t:"3 Copa"}]; drawEscoba(); gameStatus.textContent="Escoba del 15: tocá una carta tuya"; }
+    let esTable=[], esHand=[], esCpu=[];
+    function initEscoba(){
+      esTable=[{rank:"5",suit:"🪙",v:5,red:true},{rank:"4",suit:"🏆",v:4,red:true},{rank:"6",suit:"🪵",v:6,red:false}];
+      esHand=[{rank:"6",suit:"🪙",v:6,red:true},{rank:"7",suit:"⚔️",v:7,red:false},{rank:"3",suit:"🏆",v:3,red:true}];
+      esCpu=[{rank:"5",suit:"⚔️",v:5,red:false},{rank:"4",suit:"🪙",v:4,red:true},{rank:"2",suit:"🏆",v:2,red:true}];
+      drawEscoba(); gameStatus.textContent="Escoba del 15: tocá una carta tuya";
+    }
     function drawEscoba(){
-      document.getElementById("escobaTable").innerHTML=esTable.map(x=>`<div class="card-ui">${x.t}</div>`).join("");
-      const el=document.getElementById("escobaHand"); el.innerHTML="";
-      esHand.forEach((c,i)=>{const b=document.createElement("button");b.className="card-ui";b.textContent=c.t;b.onclick=()=>{const sum=esTable.reduce((a,b)=>a+b.n,0)+c.n;esHand.splice(i,1);gameStatus.textContent=sum===15?"¡Escoba del 15!":"Jugaste "+c.t;if(!esHand.length)initEscoba();else drawEscoba();};el.appendChild(b);});
+      const cEl=document.getElementById("escobaCpu"); cEl.innerHTML="";
+      esCpu.forEach(()=>cEl.appendChild(makePlayingCardEl({ rank:"?", suit:"?", faceDown:true })));
+
+      const tEl=document.getElementById("escobaTable"); tEl.innerHTML="";
+      esTable.forEach(c=>tEl.appendChild(makePlayingCardEl({ rank:c.rank, suit:c.suit, red:c.red })));
+
+      const hEl=document.getElementById("escobaHand"); hEl.innerHTML="";
+      esHand.forEach((c,i)=>hEl.appendChild(makePlayingCardEl({
+        rank:c.rank, suit:c.suit, red:c.red,
+        onClick:()=>{
+          const sum=esTable.reduce((a,b)=>a+b.v,0)+c.v;
+          esHand.splice(i,1); esCpu.pop();
+          gameStatus.textContent = sum===15 ? "¡Escoba del 15!" : `Jugaste ${c.rank}${c.suit} (mesa + carta = ${sum})`;
+          if(!esHand.length) initEscoba(); else drawEscoba();
+        }
+      })));
     }
     document.getElementById("resetEscoba").onclick=initEscoba;
 
@@ -584,7 +763,7 @@
     }
     document.getElementById("resetSudoku").onclick=initSudoku;
 
-    // Juegos existentes
+    // Juegos de tablero / arcade
     let chess = typeof Chess !== "undefined" ? new Chess() : null, chessSel = null;
     const GLYPHS = { p:"♟", r:"♜", n:"♞", b:"♝", q:"♛", k:"♚", P:"♙", R:"♖", N:"♘", B:"♗", Q:"♕", K:"♔" };
     function drawChess() {
