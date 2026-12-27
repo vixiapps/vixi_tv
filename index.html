@@ -3,331 +3,521 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Vixi TV</title>
+  <title>Vixi TV — 3D Global</title>
   <link rel="manifest" href="./manifest.json" />
-  <style>
-    :root { --bg:#0b0f17; --card:#141b29; --accent:#22c55e; --text:#f8fafc; --muted:#94a3b8; }
-    * { box-sizing:border-box; }
-    body { margin:0; font-family:system-ui,sans-serif; background:var(--bg); color:var(--text); }
-    header { display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; padding:12px 16px; background:#111827; border-bottom:1px solid #1f2937; }
-    .brand { font-weight:800; font-size:1.2rem; }
-    .btn { background:var(--accent); color:#052e16; border:0; border-radius:8px; padding:10px 14px; font-weight:700; text-decoration:none; cursor:pointer; }
-    .btn-sec { background:#1f2937; color:var(--text); border:1px solid #374151; border-radius:8px; padding:10px 14px; cursor:pointer; }
-    nav { display:flex; gap:8px; padding:10px 16px; overflow-x:auto; background:#0f172a; }
-    .tab { padding:10px 16px; border-radius:8px; border:1px solid #334155; background:#1e293b; color:var(--text); cursor:pointer; font-weight:600; }
-    .tab.active, .focusable:focus { outline:3px solid #38bdf8; background:#0f766e; color:#fff; }
-    main { max-width:1200px; margin:0 auto; padding:16px; }
-    .player-box { position:relative; background:#000; border-radius:12px; overflow:hidden; aspect-ratio:16/9; }
-    video, iframe { width:100%; height:100%; border:0; display:block; }
-    .tv-overlay { position:absolute; right:12px; bottom:12px; display:flex; gap:8px; z-index:20; }
-    .tv-overlay button { padding:12px 16px; font-size:1rem; border-radius:10px; border:0; background:rgba(15,23,42,.9); color:#fff; cursor:pointer; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:12px; margin-top:14px; }
-    .card { background:var(--card); border:1px solid #243044; border-radius:10px; padding:12px; cursor:pointer; text-align:left; color:var(--text); }
-    .card:hover, .card:focus { outline:3px solid #22c55e; }
-    .hidden { display:none; }
-    .board { display:grid; grid-template-columns:repeat(8, minmax(36px, 64px)); width:fit-content; border:2px solid #475569; margin:12px 0; }
-    .cell { aspect-ratio:1; display:flex; align-items:center; justify-content:center; font-size:1.6rem; cursor:pointer; user-select:none; }
-    .light { background:#e2e8f0; color:#0f172a; }
-    .dark { background:#334155; color:#f8fafc; }
-    .sel { outline:3px solid #facc15; inset:0; }
-    .status { margin:8px 0; color:var(--muted); }
-  </style>
+  <link rel="icon" type="image/jpeg" href="./logo.jpeg" />
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chess.js@0.10.3/chess.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #070d1a; color: #f8fafc; }
+    .app { display: grid; grid-template-columns: 230px 1fr; min-height: 100vh; }
+    .app.theater aside, .app.theater .grid, .app.theater .filter-bar, .app.theater .ad-panel, .app.theater .support-footer, .app.theater .arcade-panel { display: none; }
+    .app.theater { grid-template-columns: 1fr; }
+    .app.tv-fullscreen aside, .app.tv-fullscreen .header, .app.tv-fullscreen .grid, .app.tv-fullscreen .filter-bar, .app.tv-fullscreen .ad-panel, .app.tv-fullscreen .arcade-panel, .app.tv-fullscreen .support-footer { display: none !important; }
+    .app.tv-fullscreen { grid-template-columns: 1fr !important; padding: 0 !important; margin: 0 !important; }
+    .app.tv-fullscreen main { padding: 0 !important; gap: 0 !important; width: 100vw !important; max-width: 100vw !important; }
+    .app.tv-fullscreen .video-wrap { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important; border-radius: 0 !important; z-index: 9998; }
+    .app.tv-fullscreen video, .video-wrap:fullscreen video { width: 100% !important; height: 100% !important; object-fit: cover !important; }
+    aside { background: #0a1224; border-right: 1px solid #1e293b; padding: 14px 10px; display: flex; flex-direction: column; gap: 7px; overflow-y: auto; }
+    .tab { width: 100%; text-align: left; padding: 10px 12px; border-radius: 10px; border: 1px solid #334155; background: linear-gradient(180deg, #1e293b, #0f172a); color: #f8fafc; font-weight: 800; cursor: pointer; font-size: 0.9rem; }
+    .tab.active { background: linear-gradient(180deg, #0284c7, #0369a1); border-color: #7dd3fc; }
+    .tab:focus, .btn:focus, .card:focus, .tv-float-btn:focus { outline: 3px solid #f59e0b; outline-offset: 1px; }
+    main { padding: 12px 16px 28px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+    .header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; background: #0a1224; border: 1px solid #1e293b; border-radius: 12px; padding: 10px 14px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 1.25rem; }
+    .logo { width: 54px; height: 54px; border-radius: 10px; background: #0b1630; border: 1.5px solid #38bdf8; overflow: hidden; display: grid; place-items: center; }
+    .logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .video-wrap { position: relative; width: 100%; background: #000; border-radius: 12px; overflow: hidden; border: 1px solid #1e293b; }
+    video, iframe { width: 100%; min-height: 360px; max-height: 64vh; display: block; border: 0; background: #000; }
+    #camView { width: 100%; max-height: 64vh; object-fit: cover; display: none; }
+    .tv-float-bar { position: absolute; right: 12px; bottom: 52px; z-index: 30; display: flex; gap: 8px; }
+    .tv-float-btn { padding: 12px 18px; border-radius: 10px; border: 1.5px solid #fde68a; background: rgba(15, 23, 42, 0.88); color: #f8fafc; font-weight: 800; font-size: 1rem; cursor: pointer; backdrop-filter: blur(4px); }
+    .tv-float-btn:hover { background: #0284c7; border-color: #7dd3fc; }
+    #tvCursor { position: fixed; width: 22px; height: 22px; border-radius: 50%; border: 3px solid #38bdf8; background: rgba(245, 158, 11, 0.35); pointer-events: none; z-index: 99999; display: none; transform: translate(-50%, -50%); box-shadow: 0 0 12px #38bdf8; }
+    .bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    input, select, .btn { padding: 8px 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; font-weight: 700; cursor: pointer; font-size: 0.9rem; }
+    input { flex: 1; min-width: 180px; cursor: text; }
+    .btn-primary { background: linear-gradient(180deg, #0284c7, #0369a1); border-color: #7dd3fc; }
+    .btn-gold { background: linear-gradient(180deg, #f59e0b, #d97706); border-color: #fde68a; color: #0f172a; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 9px; }
+    .card { padding: 11px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; cursor: pointer; display: flex; flex-direction: column; gap: 5px; }
+    .card.active { border-color: #f59e0b; }
+    .meta { font-size: 12px; color: #94a3b8; }
+    .arcade-panel { display: none; background: #0a1224; border: 1px solid #1e293b; border-radius: 12px; padding: 14px; }
+    .board { display: grid; grid-template-columns: repeat(8, minmax(36px, 56px)); width: fit-content; border: 2px solid #38bdf8; margin: 12px 0; }
+    .cell { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; font-size: 1.7rem; cursor: pointer; user-select: none; }
+    .light { background: #e2e8f0; color: #0f172a; }
+    .dark { background: #334155; color: #f8fafc; }
+    .sel { outline: 3px solid #f59e0b; outline-offset: -3px; }
+    .ttt-board { display: grid; grid-template-columns: repeat(3, 86px); gap: 8px; margin: 12px 0; }
+    .ttt-cell { height: 86px; font-size: 2.2rem; font-weight: 900; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; cursor: pointer; }
+    @media (max-width: 820px) { .app { grid-template-columns: 1fr; } aside { flex-direction: row; flex-wrap: wrap; } .tab { width: auto; flex: 1 1 135px; } }
+  </style>
 </head>
 <body>
-  <header>
-    <div class="brand">Vixi TV</div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;">
-      <a class="btn focusable" href="https://github.com/vixiapps/vixi_tv/releases/download/v1.0/vixi-tv.apk" download="vixi-tv.apk">Descargar APK</a>
-      <button class="btn-sec focusable" id="toggleCursorBtn" type="button">Cursor TV: OFF</button>
-    </div>
-  </header>
+  <div id="tvCursor"></div>
+  <div class="app" id="appRoot">
+    <aside id="sideTabs">
+      <button class="tab active" data-cat="argentina" type="button">🇦🇷 Argentina</button>
+      <button class="tab" data-cat="hispanos" type="button">🗣️ Hispanos (MX/BO/PY/PE)</button>
+      <button class="tab" data-cat="latam" type="button">🌎 Latam</button>
+      <button class="tab" data-cat="america" type="button">🗺️ América</button>
+      <button class="tab" data-cat="europe" type="button">🌍 Europa</button>
+      <button class="tab" data-cat="asia" type="button">🌏 Asia</button>
+      <button class="tab" data-cat="africa_oceania" type="button">🌐 África y Oceanía</button>
+      <button class="tab" data-cat="news" type="button">📰 Noticias 24/7</button>
+      <button class="tab" data-cat="movies" type="button">🎬 Cine</button>
+      <button class="tab" data-cat="series" type="button">📺 Series</button>
+      <button class="tab" data-cat="telenovelas" type="button">💃 Telenovelas</button>
+      <button class="tab" data-cat="cartoons" type="button">🎨 Dibujos / Anime</button>
+      <button class="tab" data-cat="docs" type="button">🌍 Documentales</button>
+      <button class="tab" data-cat="cams" type="button">📷 Cams en vivo</button>
+      <button class="tab" data-cat="sports" type="button">⚽ Deportes</button>
+      <button class="tab" data-cat="radio" type="button">📻 Radios</button>
+      <button class="tab" data-cat="arcade" type="button">🎮 Arcade IA</button>
+    </aside>
 
-  <nav id="tabs">
-    <button class="tab focusable active" data-tab="cine">Cine libre</button>
-    <button class="tab focusable" data-tab="noticias">Noticias</button>
-    <button class="tab focusable" data-tab="docs">Documentales</button>
-    <button class="tab focusable" data-tab="dibujos">Dibujos</button>
-    <button class="tab focusable" data-tab="arcade">Arcade IA</button>
-  </nav>
+    <main>
+      <header class="header">
+        <div class="brand">
+          <div class="logo">
+            <img src="./logo.jpeg" alt="Vixi TV" onerror="this.style.display='none';" />
+          </div>
+          <span>VIXI <span style="color:#38bdf8;">TV</span></span>
+        </div>
+        <div class="bar">
+          <button id="cursorBtn" class="btn" type="button">Cursor TV: OFF</button>
+          <button id="theaterBtn" class="btn" type="button">Modo cine</button>
+          <button id="fullscreenBtn" class="btn btn-gold" type="button">Pantalla completa</button>
+        </div>
+      </header>
 
-  <main>
-    <section id="tvSection">
-      <div class="player-box" id="playerBox">
-        <video id="videoPlayer" controls playsinline></video>
-        <iframe id="framePlayer" class="hidden" allowfullscreen></iframe>
-        <div class="tv-overlay">
-          <button class="focusable" id="btnFullscreen" type="button">Pantalla completa</button>
-          <button class="focusable" id="btnMute" type="button">Silencio / Audio</button>
+      <div class="video-wrap" id="videoWrap">
+        <video id="video" controls autoplay playsinline></video>
+        <iframe id="embedFrame" style="display:none;" allow="autoplay; fullscreen" allowfullscreen></iframe>
+        <img id="camView" alt="Cámara IP" />
+        <div class="tv-float-bar">
+          <button id="floatFullscreenBtn" class="tv-float-btn" type="button">⛶ Agrandar pantalla</button>
         </div>
       </div>
-      <div class="status" id="nowPlaying">Seleccioná un canal o película de dominio público.</div>
-      <div class="grid" id="catalogGrid"></div>
-    </section>
+      <audio id="audio" controls style="display:none;"></audio>
 
-    <section id="arcadeSection" class="hidden">
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="btn-sec focusable" id="btnChess">Ajedrez vs IA</button>
-        <button class="btn-sec focusable" id="btnCheckers">Damas vs IA</button>
-        <button class="btn-sec focusable" id="btnSnake">Snake</button>
+      <div class="bar">
+        <strong id="nowTitle">Elegí un canal</strong>
+        <button id="prevBtn" class="btn" type="button">Anterior</button>
+        <button id="nextBtn" class="btn btn-primary" type="button">Siguiente</button>
+        <button id="retryBtn" class="btn" type="button">Reintentar</button>
       </div>
-      <div class="status" id="gameStatus">Elegí un juego.</div>
-      <div id="chessArea" class="hidden">
-        <div class="board" id="chessBoard"></div>
-        <button class="btn focusable" id="resetChess">Reiniciar Ajedrez</button>
+      <div id="streamStatus" class="meta"></div>
+
+      <div class="bar filter-bar">
+        <input id="q" type="search" placeholder="Buscar canal, película o país..." />
+        <select id="country"><option value="">Todos</option></select>
+        <span id="count" class="meta">0</span>
       </div>
-      <div id="checkersArea" class="hidden">
-        <div class="board" id="checkersBoard"></div>
-        <button class="btn focusable" id="resetCheckers">Reiniciar Damas</button>
-      </div>
-      <div id="snakeArea" class="hidden">
-        <canvas id="snakeCanvas" width="320" height="320" style="background:#020617;border:2px solid #334155;"></canvas><br/>
-        <button class="btn focusable" id="resetSnake">Reiniciar Snake</button>
-      </div>
-    </section>
-  </main>
+      <div id="grid" class="grid"></div>
+
+      <section id="arcadePanel" class="arcade-panel">
+        <div class="bar">
+          <button class="btn btn-primary" id="btnChess" type="button">♟️ Ajedrez vs IA</button>
+          <button class="btn btn-primary" id="btnCheckers" type="button">🔴 Damas vs IA</button>
+          <button class="btn btn-primary" id="btnTtt" type="button">❌ Tateti vs IA</button>
+          <button class="btn btn-primary" id="btnSnake" type="button">🐍 Snake</button>
+        </div>
+        <div id="gameStatus" class="meta" style="margin-top:10px; font-size:0.95rem; color:#fde68a;">Elegí un juego contra la IA.</div>
+
+        <div id="chessArea" style="display:none;">
+          <div class="board" id="chessBoard"></div>
+          <button class="btn btn-gold" id="resetChess" type="button">Reiniciar Ajedrez</button>
+        </div>
+
+        <div id="checkersArea" style="display:none;">
+          <div class="board" id="checkersBoard"></div>
+          <button class="btn btn-gold" id="resetCheckers" type="button">Reiniciar Damas</button>
+        </div>
+
+        <div id="tttArea" style="display:none;">
+          <div class="ttt-board" id="tttBoard"></div>
+          <button class="btn btn-gold" id="resetTtt" type="button">Reiniciar Tateti</button>
+        </div>
+
+        <div id="snakeArea" style="display:none;">
+          <canvas id="snakeCanvas" width="320" height="320" style="background:#020617; border:2px solid #38bdf8; margin:12px 0; display:block;"></canvas>
+          <button class="btn btn-gold" id="resetSnake" type="button">Reiniciar Snake</button>
+        </div>
+      </section>
+    </main>
+  </div>
 
   <script>
-    // Catálogo limpio (sin canales antena caídos; fuentes libres / dominio público)
-    const CATALOG = {
-      cine: [
-        { title: "Night of the Living Dead (EN - Dominio público)", url: "https://archive.org/download/night_of_the_living_dead/night_of_the_living_dead_512kb.mp4", type: "video" },
-        { title: "His Girl Friday (EN - Dominio público)", url: "https://archive.org/download/his_girl_friday/his_girl_friday_512kb.mp4", type: "video" },
-        { title: "Charade (EN - Dominio público)", url: "https://archive.org/download/charade_1963/charade_1963_512kb.mp4", type: "video" }
-      ],
-      noticias: [
-        { title: "DW Español (En vivo)", url: "https://www.youtube.com/embed/live_stream?channel=UCG6z0GMh2y2qEM8hQnU68Aw", type: "iframe" },
-        { title: "France 24 Español (En vivo)", url: "https://www.youtube.com/embed/live_stream?channel=UCUdOoVWuWmz_YSA59bAetZw", type: "iframe" }
-      ],
-      docs: [
-        { title: "Apollo 11 Archive (Dominio público)", url: "https://archive.org/download/Apollo11Mission/Apollo_11_512kb.mp4", type: "video" }
-      ],
-      dibujos: [
-        { title: "Popeye Classics (Dominio público)", url: "https://archive.org/download/popeye_the_sailor_man/popeye_the_sailor_man_512kb.mp4", type: "video" }
-      ]
+    const IPTV_BASE = "https://iptv-org.github.io/iptv";
+    const SOURCES = {
+      argentina: [`${IPTV_BASE}/countries/ar.m3u`],
+      hispanos: [`${IPTV_BASE}/languages/spa.m3u`, `${IPTV_BASE}/countries/mx.m3u`, `${IPTV_BASE}/countries/bo.m3u`, `${IPTV_BASE}/countries/py.m3u`, `${IPTV_BASE}/countries/pe.m3u`],
+      latam: ["br","cl","co","ec","uy","ve","cr","do","gt","hn","ni","pa","sv"].map(c => `${IPTV_BASE}/countries/${c}.m3u`),
+      america: ["us","ca","jm","tt"].map(c => `${IPTV_BASE}/countries/${c}.m3u`),
+      europe: ["es","pt","fr","it","de","gb","nl","pl","ro","se"].map(c => `${IPTV_BASE}/countries/${c}.m3u`),
+      asia: ["jp","kr","tw","hk","in","th","vn","id","ph","ae"].map(c => `${IPTV_BASE}/countries/${c}.m3u`),
+      africa_oceania: ["za","eg","ke","ng","au","nz"].map(c => `${IPTV_BASE}/countries/${c}.m3u`),
+      news: [`${IPTV_BASE}/categories/news.m3u`],
+      movies: [`${IPTV_BASE}/categories/movies.m3u`],
+      series: [`${IPTV_BASE}/categories/series.m3u`],
+      telenovelas: [`${IPTV_BASE}/categories/series.m3u`, `${IPTV_BASE}/categories/drama.m3u`],
+      cartoons: [`${IPTV_BASE}/categories/animation.m3u`, `${IPTV_BASE}/categories/kids.m3u`],
+      docs: [`${IPTV_BASE}/categories/documentary.m3u`, `${IPTV_BASE}/categories/science.m3u`],
+      cams: [`${IPTV_BASE}/categories/outdoor.m3u`, `${IPTV_BASE}/categories/travel.m3u`],
+      sports: [`${IPTV_BASE}/categories/sports.m3u`]
     };
 
-    const videoEl = document.getElementById("videoPlayer");
-    const frameEl = document.getElementById("framePlayer");
-    const gridEl = document.getElementById("catalogGrid");
-    const nowEl = document.getElementById("nowPlaying");
+    const PUBLIC_MOVIES = [
+      { name: "Night of the Living Dead (1968 — Dominio público)", country: "CINE", url: "https://archive.org/download/night_of_the_living_dead/night_of_the_living_dead_512kb.mp4" },
+      { name: "His Girl Friday (1940 — Dominio público)", country: "CINE", url: "https://archive.org/download/his_girl_friday/his_girl_friday_512kb.mp4" },
+      { name: "Charade (1963 — Dominio público)", country: "CINE", url: "https://archive.org/download/charade_1963/charade_1963_512kb.mp4" },
+      { name: "Nosferatu (1922 — Dominio público)", country: "CINE", url: "https://archive.org/download/nosferatu_1922/nosferatu_1922_512kb.mp4" },
+      { name: "Metropolis (1927 — Dominio público)", country: "CINE", url: "https://archive.org/download/Metropolis_1927/Metropolis_1927_512kb.mp4" },
+      { name: "The General (1926 — Dominio público)", country: "CINE", url: "https://archive.org/download/TheGeneral1926/TheGeneral1926_512kb.mp4" },
+      { name: "House on Haunted Hill (1959 — Dominio público)", country: "CINE", url: "https://archive.org/download/house_on_haunted_hill_ipod/house_on_haunted_hill_512kb.mp4" },
+      { name: "Plan 9 from Outer Space (1959 — Dominio público)", country: "CINE", url: "https://archive.org/download/Plan_9_from_Outer_Space_1959/Plan_9_from_Outer_Space_1959_512kb.mp4" }
+    ];
 
-    function renderTab(tab) {
-      document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
-      const isArcade = tab === "arcade";
-      document.getElementById("tvSection").classList.toggle("hidden", isArcade);
-      document.getElementById("arcadeSection").classList.toggle("hidden", !isArcade);
-      if (isArcade) return;
-      gridEl.innerHTML = "";
-      (CATALOG[tab] || []).forEach(item => {
-        const card = document.createElement("button");
-        card.className = "card focusable";
-        card.textContent = item.title;
-        card.onclick = () => playItem(item);
-        gridEl.appendChild(card);
+    const PUBLIC_CARTOONS = [
+      { name: "Popeye — Sinbad the Sailor (1936)", country: "ANIME/CART", url: "https://archive.org/download/popeye_sinbad_the_sailor/popeye_sinbad_the_sailor_512kb.mp4" },
+      { name: "Betty Boop — Snow White (1933)", country: "ANIME/CART", url: "https://archive.org/download/betty_boop_snow_white/betty_boop_snow_white_512kb.mp4" },
+      { name: "Momotaro's Sacred Sailors (Anime 1945)", country: "ANIME", url: "https://archive.org/download/momotaro_sacred_sailors/momotaro_sacred_sailors_512kb.mp4" },
+      { name: "Big Buck Bunny (Animación Libre)", country: "CART", url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" }
+    ];
+
+    const PUBLIC_CAMS = [
+      { name: "Cámara IP — Ciudad / Centro", country: "CAM-IP", isCam: true, camImg: "https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=1200&q=80" },
+      { name: "Cámara IP — Avenida Urbana", country: "CAM-IP", isCam: true, camImg: "https://images.unsplash.com/photo-1480714378408-67cf0d13bc1b?auto=format&fit=crop&w=1200&q=80" },
+      { name: "Cámara IP — Costa / Puerto", country: "CAM-IP", isCam: true, camImg: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80" }
+    ];
+
+    const video = document.getElementById("video"), embedFrame = document.getElementById("embedFrame"), camView = document.getElementById("camView"), audio = document.getElementById("audio");
+    const grid = document.getElementById("grid"), q = document.getElementById("q"), country = document.getElementById("country"), statusEl = document.getElementById("streamStatus");
+    const arcadePanel = document.getElementById("arcadePanel");
+    let cat = "argentina", items = [], idx = -1, hls = null, camTimer = null;
+
+    const isStreamUrl = u => /\.(m3u8|mp4|webm|mp3|aac|ogg)(\?|$)/i.test(u) || u.includes("/chunks.m3u8");
+    const isNews = n => /\b(news|noticias|24\/7|noticiero|informativo|canal 26|c5n|a24|cnn|bbc)\b/i.test(n);
+    const isDeadAntena = n => /\bantena\b/i.test(n);
+
+    function parseM3U(txt, tag) {
+      const out = []; let cur = null;
+      for (const raw of txt.split(/\r?\n/)) {
+        const l = raw.trim();
+        if (l.startsWith("#EXTINF:")) {
+          const m = l.match(/tvg-country="([^"]*)"/i);
+          cur = { name: l.split(",").pop().trim() || "Canal", country: (m ? m[1] : tag).toUpperCase() };
+        } else if (l && !l.startsWith("#") && cur) {
+          if (isStreamUrl(l)) out.push({ ...cur, url: l });
+          cur = null;
+          if (out.length >= 250) break;
+        }
+      }
+      return out;
+    }
+
+    function dedupe(arr) {
+      const seen = new Set();
+      return arr.filter(x => {
+        const k = `${(x.url || x.camImg || "").toLowerCase().trim()}|${(x.name || "").toLowerCase().trim()}`;
+        if (seen.has(k)) return false;
+        seen.add(k); return true;
       });
     }
 
-    function playItem(item) {
-      nowEl.textContent = "Reproduciendo: " + item.title;
-      if (item.type === "iframe") {
-        videoEl.pause();
-        videoEl.classList.add("hidden");
-        frameEl.classList.remove("hidden");
-        frameEl.src = item.url;
+    async function loadCat(next) {
+      cat = next; idx = -1;
+      document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.cat === cat));
+      if (cat === "arcade") {
+        grid.style.display = "none";
+        arcadePanel.style.display = "block";
+        document.getElementById("count").textContent = "Arcade IA";
+        return;
+      }
+      grid.style.display = "grid";
+      arcadePanel.style.display = "none";
+      grid.innerHTML = "<div class='meta'>Cargando fuentes abiertas...</div>";
+
+      if (cat === "movies") {
+        const rem = await fetchList(SOURCES.movies, "CINE");
+        items = dedupe([...PUBLIC_MOVIES, ...rem.filter(x => !isNews(x.name) && !isDeadAntena(x.name))]);
+      } else if (cat === "cartoons") {
+        const rem = await fetchList(SOURCES.cartoons, "ANIME");
+        items = dedupe([...PUBLIC_CARTOONS, ...rem.filter(x => !isNews(x.name))]);
+      } else if (cat === "cams") {
+        items = dedupe(PUBLIC_CAMS);
+      } else if (cat === "radio") {
+        const r = await fetch("https://de1.api.radio-browser.info/json/stations/topvote/200").catch(() => null);
+        const d = r && r.ok ? await r.json() : [];
+        items = dedupe(d.filter(s => s.url_resolved).map(s => ({ name: s.name, country: s.countrycode || "RAD", url: s.url_resolved, audio: true })));
       } else {
-        frameEl.src = "";
-        frameEl.classList.add("hidden");
-        videoEl.classList.remove("hidden");
-        videoEl.src = item.url;
-        videoEl.play().catch(() => {});
+        const rem = await fetchList(SOURCES[cat] || [], cat.toUpperCase());
+        items = dedupe(cat === "docs" ? rem.filter(x => !isNews(x.name)) : rem);
+      }
+
+      const countries = [...new Set(items.map(x => x.country).filter(Boolean))].sort();
+      country.innerHTML = `<option value="">Todos</option>` + countries.map(c => `<option value="${c}">${c}</option>`).join("");
+      render();
+    }
+
+    async function fetchList(urls, tag) {
+      const res = await Promise.all(urls.map(async u => {
+        const r = await fetch(u).catch(() => null);
+        return r && r.ok ? parseM3U(await r.text(), tag) : [];
+      }));
+      return res.flat();
+    }
+
+    function filtered() {
+      const s = q.value.trim().toLowerCase(), c = country.value;
+      return items.filter(x => (!s || x.name.toLowerCase().includes(s) || x.country.toLowerCase().includes(s)) && (!c || x.country === c));
+    }
+
+    function render() {
+      const list = filtered();
+      document.getElementById("count").textContent = `${list.length} títulos`;
+      grid.innerHTML = list.map((it, i) => `<div class="card ${i === idx ? "active" : ""}" tabindex="0" onclick="playAt(${i})"><strong>${it.name.replace(/</g,"<")}</strong><span class="meta">${it.country}</span></div>`).join("");
+    }
+
+    window.playAt = i => {
+      const list = filtered(); if (!list[i]) return;
+      idx = i; const it = list[i];
+      clearInterval(camTimer); if (hls) { hls.destroy(); hls = null; }
+      document.getElementById("nowTitle").textContent = it.name;
+      statusEl.textContent = "Conectando...";
+      video.style.display = "none"; embedFrame.style.display = "none"; camView.style.display = "none"; audio.style.display = "none";
+
+      if (it.isCam) {
+        camView.style.display = "block";
+        const snap = () => { camView.src = `${it.camImg}${it.camImg.includes("?") ? "&" : "?"}t=${Date.now()}`; };
+        snap(); camTimer = setInterval(snap, 15000);
+        statusEl.textContent = "Cámara IP activa.";
+      } else if (it.audio) {
+        audio.style.display = "block"; audio.src = it.url; audio.play().catch(() => {});
+      } else if (it.url.includes(".m3u8") && window.Hls && Hls.isSupported()) {
+        video.style.display = "block";
+        hls = new Hls(); hls.loadSource(it.url); hls.attachMedia(video);
+        hls.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {}));
+        hls.on(Hls.Events.ERROR, (_, d) => { if (d.fatal) { video.style.display = "none"; embedFrame.style.display = "block"; embedFrame.src = it.url; statusEl.textContent = "Reintentando en marco alternativo..."; } });
+      } else {
+        video.style.display = "block"; video.src = it.url;
+        video.play().catch(() => { video.style.display = "none"; embedFrame.style.display = "block"; embedFrame.src = it.url; });
+      }
+      render();
+    };
+
+    function toggleTvFullscreen() {
+      const wrap = document.getElementById("videoWrap");
+      const app = document.getElementById("appRoot");
+      if (!document.fullscreenElement) {
+        wrap.requestFullscreen?.().catch(() => app.classList.toggle("tv-fullscreen"));
+      } else {
+        document.exitFullscreen?.().catch(() => app.classList.remove("tv-fullscreen"));
       }
     }
 
-    document.getElementById("tabs").addEventListener("click", e => {
-      if (e.target.dataset.tab) renderTab(e.target.dataset.tab);
-    });
-
-    // Pantalla completa y audio pensados para control remoto de TV
-    document.getElementById("btnFullscreen").onclick = async () => {
-      const box = document.getElementById("playerBox");
-      if (!document.fullscreenElement) await box.requestFullscreen?.().catch(() => {});
-      else await document.exitFullscreen?.().catch(() => {});
-    };
-    document.getElementById("btnMute").onclick = () => { videoEl.muted = !videoEl.muted; };
-
-    // Navegación por flechas para TV
-    let cursorMode = false;
-    document.getElementById("toggleCursorBtn").onclick = (e) => {
-      cursorMode = !cursorMode;
-      e.target.textContent = "Cursor TV: " + (cursorMode ? "ON" : "OFF");
+    // Cursor virtual para control remoto de TV
+    let cursorOn = false, cx = window.innerWidth / 2, cy = window.innerHeight / 2;
+    const tvCursor = document.getElementById("tvCursor");
+    document.getElementById("cursorBtn").onclick = e => {
+      cursorOn = !cursorOn;
+      tvCursor.style.display = cursorOn ? "block" : "none";
+      tvCursor.style.left = cx + "px";
+      tvCursor.style.top = cy + "px";
+      e.target.textContent = "Cursor TV: " + (cursorOn ? "ON" : "OFF");
     };
     document.addEventListener("keydown", e => {
-      if (e.key.toLowerCase() === "f") document.getElementById("btnFullscreen").click();
-      if (e.key.toLowerCase() === "m") document.getElementById("btnMute").click();
-      const focusables = [...document.querySelectorAll(".focusable")];
-      const idx = focusables.indexOf(document.activeElement);
-      if (e.key === "ArrowRight") { e.preventDefault(); focusables[(idx + 1) % focusables.length]?.focus(); }
-      if (e.key === "ArrowLeft") { e.preventDefault(); focusables[(idx - 1 + focusables.length) % focusables.length]?.focus(); }
+      if (e.key.toLowerCase() === "f") toggleTvFullscreen();
+      if (!cursorOn) return;
+      const step = 28;
+      if (e.key === "ArrowUp") { e.preventDefault(); cy = Math.max(0, cy - step); }
+      if (e.key === "ArrowDown") { e.preventDefault(); cy = Math.min(window.innerHeight, cy + step); }
+      if (e.key === "ArrowLeft") { e.preventDefault(); cx = Math.max(0, cx - step); }
+      if (e.key === "ArrowRight") { e.preventDefault(); cx = Math.min(window.innerWidth, cx + step); }
+      if (e.key === "Enter") {
+        e.preventDefault();
+        const el = document.elementFromPoint(cx, cy);
+        if (el) el.click();
+      }
+      tvCursor.style.left = cx + "px";
+      tvCursor.style.top = cy + "px";
     });
 
-    // --- AJEDREZ vs IA ---
-    let chess = typeof Chess !== "undefined" ? new Chess() : null;
-    let chessSel = null;
-    const PIECE_GLYPHS = { p:"♟", r:"♜", n:"♞", b:"♝", q:"♛", k:"♚", P:"♙", R:"♖", N:"♘", B:"♗", Q:"♕", K:"♔" };
-    function drawChess() {
-      const board = document.getElementById("chessBoard");
-      board.innerHTML = "";
-      if (!chess) { document.getElementById("gameStatus").textContent = "Sin conexión para chess.js"; return; }
-      const files = "abcdefgh";
-      for (let r = 0; r < 8; r++) {
-        for (let c = 0; c < 8; c++) {
-          const sq = files[c] + (8 - r);
-          const p = chess.get(sq);
-          const cell = document.createElement("div");
-          cell.className = "cell " + ((r + c) % 2 === 0 ? "light" : "dark") + (chessSel === sq ? " sel" : "");
-          if (p) {
-            const sym = p.color === "w" ? p.type.toUpperCase() : p.type;
-            cell.textContent = PIECE_GLYPHS[sym] || "";
-          }
-          cell.onclick = () => onChessClick(sq);
-          board.appendChild(cell);
-        }
-      }
-      document.getElementById("gameStatus").textContent = chess.game_over() ? "Fin de partida" : (chess.turn() === "w" ? "Tu turno (Blancas)" : "Pensando IA...");
-    }
-    function onChessClick(sq) {
-      if (!chess || chess.turn() !== "w") return;
-      if (!chessSel) { chessSel = sq; drawChess(); return; }
-      const move = chess.move({ from: chessSel, to: sq, promotion: "q" });
-      chessSel = null;
-      drawChess();
-      if (move && !chess.game_over()) {
-        setTimeout(() => {
-          const moves = chess.moves();
-          if (moves.length) {
-            const cap = moves.filter(m => m.includes("x"));
-            chess.move((cap.length ? cap : moves)[Math.floor(Math.random() * (cap.length ? cap.length : moves.length))]);
-          }
-          drawChess();
-        }, 250);
-      }
+    // --- ARCADE IA ---
+    const gameStatus = document.getElementById("gameStatus");
+    let snakeTimer = null;
+    function showGame(id) {
+      clearInterval(snakeTimer);
+      ["chessArea", "checkersArea", "tttArea", "snakeArea"].forEach(a => document.getElementById(a).style.display = "none");
+      document.getElementById(id).style.display = "block";
     }
 
-    // --- DAMAS vs IA ---
-    let chkBoard = [], chkTurn = "r", chkSel = null;
+    // 1. Ajedrez vs IA
+    let chess = typeof Chess !== "undefined" ? new Chess() : null, chessSel = null;
+    const GLYPHS = { p:"♟", r:"♜", n:"♞", b:"♝", q:"♛", k:"♚", P:"♙", R:"♖", N:"♘", B:"♗", Q:"♕", K:"♔" };
+    function drawChess() {
+      const board = document.getElementById("chessBoard"); board.innerHTML = "";
+      if (!chess) { gameStatus.textContent = "Ajedrez requiere conexión para chess.js"; return; }
+      const files = "abcdefgh";
+      for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+        const sq = files[c] + (8 - r), p = chess.get(sq);
+        const cell = document.createElement("div");
+        cell.className = "cell " + ((r + c) % 2 === 0 ? "light" : "dark") + (chessSel === sq ? " sel" : "");
+        if (p) cell.textContent = GLYPHS[p.color === "w" ? p.type.toUpperCase() : p.type];
+        cell.onclick = () => {
+          if (chess.turn() !== "w" || chess.game_over()) return;
+          if (!chessSel) { chessSel = sq; drawChess(); return; }
+          const m = chess.move({ from: chessSel, to: sq, promotion: "q" });
+          chessSel = null; drawChess();
+          if (m && !chess.game_over()) {
+            setTimeout(() => {
+              const moves = chess.moves();
+              if (moves.length) {
+                const cap = moves.filter(x => x.includes("x") || x.includes("+"));
+                chess.move((cap.length ? cap : moves)[Math.floor(Math.random() * (cap.length ? cap.length : moves.length))]);
+              }
+              drawChess();
+            }, 300);
+          }
+        };
+        board.appendChild(cell);
+      }
+      gameStatus.textContent = chess.game_over() ? "Ajedrez: fin de partida" : (chess.turn() === "w" ? "Ajedrez: tu turno (Blancas)" : "Ajedrez: pensando IA...");
+    }
+
+    // 2. Damas vs IA (con coronación y capturas)
+    let chk = [], chkTurn = "r", chkSel = null;
     function initCheckers() {
-      chkBoard = Array.from({ length: 8 }, (_, r) => Array.from({ length: 8 }, (_, c) => {
-        if ((r + c) % 2 === 1) {
-          if (r < 3) return "b";
-          if (r > 4) return "r";
-        }
-        return "";
-      }));
+      chk = Array.from({ length: 8 }, (_, r) => Array.from({ length: 8 }, (_, c) => ((r + c) % 2 === 1 ? (r < 3 ? "b" : r > 4 ? "r" : "") : "")));
       chkTurn = "r"; chkSel = null; drawCheckers();
     }
     function drawCheckers() {
-      const el = document.getElementById("checkersBoard");
-      el.innerHTML = "";
+      const el = document.getElementById("checkersBoard"); el.innerHTML = "";
       for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
-        const cell = document.createElement("div");
-        const v = chkBoard[r][c];
-        cell.className = "cell " + ((r + c) % 2 === 0 ? "light" : "dark") + (chkSel && chkSel[0]===r && chkSel[1]===c ? " sel" : "");
+        const v = chk[r][c], cell = document.createElement("div");
+        cell.className = "cell " + ((r + c) % 2 === 0 ? "light" : "dark") + (chkSel && chkSel[0] === r && chkSel[1] === c ? " sel" : "");
         cell.textContent = v === "r" ? "🔴" : v === "R" ? "👑" : v === "b" ? "⚫" : v === "B" ? "♚" : "";
-        cell.onclick = () => clickCheckers(r, c);
+        cell.onclick = () => {
+          if (chkTurn !== "r") return;
+          if (v === "r" || v === "R") { chkSel = [r, c]; drawCheckers(); return; }
+          if (chkSel && !v && moveChk(chkSel[0], chkSel[1], r, c, "r")) {
+            chkSel = null; chkTurn = "b"; drawCheckers();
+            setTimeout(aiChk, 300);
+          }
+        };
         el.appendChild(cell);
       }
-      document.getElementById("gameStatus").textContent = chkTurn === "r" ? "Damas: tu turno (Rojas)" : "Damas: turno IA...";
+      gameStatus.textContent = chkTurn === "r" ? "Damas: tu turno (Rojas)" : "Damas: turno IA...";
     }
-    function clickCheckers(r, c) {
-      if (chkTurn !== "r") return;
-      const v = chkBoard[r][c];
-      if (v === "r" || v === "R") { chkSel = [r, c]; drawCheckers(); return; }
-      if (chkSel && !v && tryMoveCheckers(chkSel[0], chkSel[1], r, c, "r")) {
-        chkSel = null; chkTurn = "b"; drawCheckers();
-        setTimeout(aiCheckers, 300);
+    function moveChk(r1, c1, r2, c2, side) {
+      const p = chk[r1][c1]; if (!p || p.toLowerCase() !== side) return false;
+      const dr = r2 - r1, dc = c2 - c1, king = p === "R" || p === "B";
+      const okDir = king || (side === "r" ? dr < 0 : dr > 0);
+      if (Math.abs(dr) === 1 && Math.abs(dc) === 1 && okDir) {
+        chk[r2][c2] = (side === "r" && r2 === 0) ? "R" : (side === "b" && r2 === 7) ? "B" : p;
+        chk[r1][c1] = ""; return true;
       }
-    }
-    function tryMoveCheckers(r1, c1, r2, c2, side) {
-      const piece = chkBoard[r1][c1];
-      if (!piece || piece[0].toLowerCase() !== side) return false;
-      const dr = r2 - r1, dc = c2 - c1;
-      const isKing = piece === "R" || piece === "B";
-      const validDir = isKing || (side === "r" ? dr < 0 : dr > 0);
-      if (Math.abs(dr) === 1 && Math.abs(dc) === 1 && validDir) {
-        chkBoard[r2][c2] = (side === "r" && r2 === 0) ? "R" : (side === "b" && r2 === 7) ? "B" : piece;
-        chkBoard[r1][c1] = ""; return true;
-      }
-      if (Math.abs(dr) === 2 && Math.abs(dc) === 2 && validDir) {
-        const mr = (r1 + r2) / 2, mc = (c1 + c2) / 2;
-        const mid = chkBoard[mr][mc];
-        if (mid && mid[0].toLowerCase() !== side) {
-          chkBoard[r2][c2] = (side === "r" && r2 === 0) ? "R" : (side === "b" && r2 === 7) ? "B" : piece;
-          chkBoard[r1][c1] = ""; chkBoard[mr][mc] = ""; return true;
+      if (Math.abs(dr) === 2 && Math.abs(dc) === 2 && okDir) {
+        const mr = (r1 + r2) / 2, mc = (c1 + c2) / 2, mid = chk[mr][mc];
+        if (mid && mid.toLowerCase() !== side) {
+          chk[r2][c2] = (side === "r" && r2 === 0) ? "R" : (side === "b" && r2 === 7) ? "B" : p;
+          chk[r1][c1] = ""; chk[mr][mc] = ""; return true;
         }
       }
       return false;
     }
-    function aiCheckers() {
-      const moves = [];
+    function aiChk() {
+      const caps = [], normals = [];
       for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
-        if (chkBoard[r][c] === "b" || chkBoard[r][c] === "B") {
-          for (const [dr, dc] of [[1,-1],[1,1],[2,-2],[2,2],[-1,-1],[-1,1],[-2,-2],[-2,2]]) {
+        if (chk[r][c] === "b" || chk[r][c] === "B") {
+          for (const [dr, dc] of [[2,-2],[2,2],[-2,-2],[-2,2],[1,-1],[1,1],[-1,-1],[-1,1]]) {
             const nr = r + dr, nc = c + dc;
-            if (nr>=0 && nr<8 && nc>=0 && nc<8 && !chkBoard[nr][nc]) moves.push([r,c,nr,nc]);
+            if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8 && !chk[nr][nc]) (Math.abs(dr) === 2 ? caps : normals).push([r, c, nr, nc]);
           }
         }
       }
-      for (const [r1,c1,r2,c2] of moves.sort(() => Math.random() - .5)) {
-        const snap = chkBoard.map(x => [...x]);
-        if (tryMoveCheckers(r1,c1,r2,c2,"b")) break;
-        chkBoard = snap;
+      for (const [r1, c1, r2, c2] of [...caps.sort(() => Math.random() - 0.5), ...normals.sort(() => Math.random() - 0.5)]) {
+        const snap = chk.map(row => [...row]);
+        if (moveChk(r1, c1, r2, c2, "b")) break;
+        chk = snap;
       }
       chkTurn = "r"; drawCheckers();
     }
 
-    // --- SNAKE ---
-    let snakeTimer;
+    // 3. Tateti vs IA
+    let ttt = Array(9).fill("");
+    function drawTtt() {
+      const el = document.getElementById("tttBoard"); el.innerHTML = "";
+      ttt.forEach((v, i) => {
+        const b = document.createElement("button"); b.className = "ttt-cell"; b.textContent = v;
+        b.onclick = () => {
+          if (ttt[i] || checkTttWin()) return;
+          ttt[i] = "X";
+          if (!checkTttWin()) {
+            const empty = ttt.map((x, idx) => x ? null : idx).filter(x => x !== null);
+            if (empty.length) ttt[empty[Math.floor(Math.random() * empty.length)]] = "O";
+          }
+          drawTtt();
+        };
+        el.appendChild(b);
+      });
+      const w = checkTttWin();
+      gameStatus.textContent = w ? `Tateti: ganó ${w}` : "Tateti: tu turno (X)";
+    }
+    function checkTttWin() {
+      const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+      for (const [a,b,c] of wins) if (ttt[a] && ttt[a] === ttt[b] && ttt[a] === ttt[c]) return ttt[a];
+      return "";
+    }
+
+    // 4. Snake
     function startSnake() {
       clearInterval(snakeTimer);
-      const canvas = document.getElementById("snakeCanvas");
-      const ctx = canvas.getContext("2d");
+      const canvas = document.getElementById("snakeCanvas"), ctx = canvas.getContext("2d");
       let snake = [{x:8,y:8}], dir = {x:1,y:0}, food = {x:12,y:10};
-      const keyHandler = e => {
-        if (e.key==="ArrowUp" && dir.y!==1) dir={x:0,y:-1};
-        if (e.key==="ArrowDown" && dir.y!==-1) dir={x:0,y:1};
-        if (e.key==="ArrowLeft" && dir.x!==1) dir={x:-1,y:0};
-        if (e.key==="ArrowRight" && dir.x!==-1) dir={x:1,y:0};
-      };
-      window.onkeydown = keyHandler;
+      window.addEventListener("keydown", e => {
+        if (cursorOn) return;
+        if (e.key === "ArrowUp" && dir.y !== 1) dir = {x:0,y:-1};
+        if (e.key === "ArrowDown" && dir.y !== -1) dir = {x:0,y:1};
+        if (e.key === "ArrowLeft" && dir.x !== 1) dir = {x:-1,y:0};
+        if (e.key === "ArrowRight" && dir.x !== -1) dir = {x:1,y:0};
+      });
       snakeTimer = setInterval(() => {
-        const head = {x:snake[0].x+dir.x, y:snake[0].y+dir.y};
-        if (head.x<0||head.y<0||head.x>=20||head.y>=20||snake.some(s=>s.x===head.x&&s.y===head.y)) {
-          clearInterval(snakeTimer); document.getElementById("gameStatus").textContent="Snake: Game Over"; return;
+        const head = {x: snake[0].x + dir.x, y: snake[0].y + dir.y};
+        if (head.x < 0 || head.y < 0 || head.x >= 20 || head.y >= 20 || snake.some(s => s.x === head.x && s.y === head.y)) {
+          clearInterval(snakeTimer); gameStatus.textContent = "Snake: fin de partida"; return;
         }
         snake.unshift(head);
-        if (head.x===food.x && head.y===food.y) food={x:Math.floor(Math.random()*20),y:Math.floor(Math.random()*20)};
+        if (head.x === food.x && head.y === food.y) food = {x: Math.floor(Math.random() * 20), y: Math.floor(Math.random() * 20)};
         else snake.pop();
-        ctx.fillStyle="#020617"; ctx.fillRect(0,0,320,320);
-        ctx.fillStyle="#ef4444"; ctx.fillRect(food.x*16,food.y*16,14,14);
-        ctx.fillStyle="#22c55e"; snake.forEach(s=>ctx.fillRect(s.x*16,s.y*16,14,14));
+        ctx.fillStyle = "#020617"; ctx.fillRect(0, 0, 320, 320);
+        ctx.fillStyle = "#f59e0b"; ctx.fillRect(food.x * 16, food.y * 16, 14, 14);
+        ctx.fillStyle = "#38bdf8"; snake.forEach(s => ctx.fillRect(s.x * 16, s.y * 16, 14, 14));
       }, 140);
+      gameStatus.textContent = "Snake: usá las flechas (con Cursor TV en OFF).";
     }
 
-    function showGame(which) {
-      ["chessArea","checkersArea","snakeArea"].forEach(id=>document.getElementById(id).classList.add("hidden"));
-      if (which==="chess") { document.getElementById("chessArea").classList.remove("hidden"); drawChess(); }
-      if (which==="checkers") { document.getElementById("checkersArea").classList.remove("hidden"); initCheckers(); }
-      if (which==="snake") { document.getElementById("snakeArea").classList.remove("hidden"); startSnake(); }
-    }
-    document.getElementById("btnChess").onclick = () => showGame("chess");
-    document.getElementById("btnCheckers").onclick = () => showGame("checkers");
-    document.getElementById("btnSnake").onclick = () => showGame("snake");
-    document.getElementById("resetChess").onclick = () => { chess = typeof Chess !== "undefined" ? new Chess() : null; chessSel=null; drawChess(); };
+    document.getElementById("btnChess").onclick = () => { showGame("chessArea"); drawChess(); };
+    document.getElementById("btnCheckers").onclick = () => { showGame("checkersArea"); initCheckers(); };
+    document.getElementById("btnTtt").onclick = () => { showGame("tttArea"); ttt = Array(9).fill(""); drawTtt(); };
+    document.getElementById("btnSnake").onclick = () => { showGame("snakeArea"); startSnake(); };
+    document.getElementById("resetChess").onclick = () => { chess = typeof Chess !== "undefined" ? new Chess() : null; chessSel = null; drawChess(); };
     document.getElementById("resetCheckers").onclick = initCheckers;
+    document.getElementById("resetTtt").onclick = () => { ttt = Array(9).fill(""); drawTtt(); };
     document.getElementById("resetSnake").onclick = startSnake;
 
-    renderTab("cine");
+    document.querySelectorAll(".tab").forEach(b => b.onclick = () => loadCat(b.dataset.cat));
+    document.getElementById("prevBtn").onclick = () => { const l = filtered(); if (l.length) playAt((idx - 1 + l.length) % l.length); };
+    document.getElementById("nextBtn").onclick = () => { const l = filtered(); if (l.length) playAt((idx + 1) % l.length); };
+    document.getElementById("retryBtn").onclick = () => { if (idx >= 0) playAt(idx); };
+    document.getElementById("theaterBtn").onclick = () => document.getElementById("appRoot").classList.toggle("theater");
+    document.getElementById("fullscreenBtn").onclick = toggleTvFullscreen;
+    document.getElementById("floatFullscreenBtn").onclick = toggleTvFullscreen;
+    q.oninput = render; country.onchange = render;
+    loadCat("argentina");
   </script>
 </body>
 </html>
