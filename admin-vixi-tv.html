@@ -25,6 +25,7 @@
     .tab.active { background: linear-gradient(180deg, #0284c7, #0369a1); border-color: #7dd3fc; }
     .panel { display: none; background: #0a1224; border: 1px solid #1e293b; border-radius: 12px; padding: 14px; flex-direction: column; gap: 12px; }
     .panel.show { display: flex; }
+    .split-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 12px; }
     .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     input, select, textarea, .btn { padding: 9px 11px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; font-size: 0.9rem; font-family: inherit; }
     input, textarea { flex: 1; min-width: 150px; }
@@ -146,27 +147,75 @@
     </section>
 
     <section class="panel" id="tab-catalog">
-      <div class="card">
-        <strong>Subir película (MP4) o música (MP3) a Vixi TV</strong>
-        <div class="bar">
-          <input id="catTitle" type="text" placeholder="Título (si dejás vacío, usa el nombre del archivo)" />
-          <select id="catType">
-            <option value="movie">Película (MP4)</option>
-            <option value="audio">Música (MP3)</option>
-          </select>
-          <select id="catFolder">
-            <option value="Acción">Acción</option>
-            <option value="Romance">Romance</option>
-            <option value="Terror">Terror</option>
-            <option value="Brasileros">Brasileros</option>
-            <option value="Cumbias">Cumbias</option>
-            <option value="Cuarteto">Cuarteto</option>
-            <option value="Guachaca">Guachaca</option>
-          </select>
-          <label class="btn btn-primary" style="margin:0;">📁 Elegir archivo(s) <input id="catFiles" type="file" accept="video/mp4,audio/*" multiple style="display:none;" /></label>
-          <button id="catUploadBtn" class="btn btn-ok" type="button">Subir a Supabase</button>
+      <div class="split-2">
+        <div class="card">
+          <strong>🎬 Películas (MP4) — Subida individual</strong>
+          <div class="bar">
+            <input id="movieTitle" type="text" placeholder="Título de la película (opcional)" />
+            <select id="movieFolder">
+              <option value="Acción">Acción</option>
+              <option value="Aventura">Aventura</option>
+              <option value="Ciencia ficción">Ciencia ficción</option>
+              <option value="Terror">Terror</option>
+              <option value="Suspenso">Suspenso</option>
+              <option value="Drama">Drama</option>
+              <option value="Comedia">Comedia</option>
+              <option value="Romance">Romance</option>
+              <option value="Bélico">Bélico</option>
+              <option value="Crimen / Policial">Crimen / Policial</option>
+              <option value="Misterio">Misterio</option>
+              <option value="Fantasía">Fantasía</option>
+              <option value="Animación">Animación</option>
+              <option value="Documental">Documental</option>
+              <option value="Familia">Familia</option>
+              <option value="Western">Western</option>
+            </select>
+          </div>
+          <div class="bar">
+            <label class="btn btn-primary" style="margin:0;">📁 Elegir MP4(s) <input id="movieFiles" type="file" accept="video/mp4,video/*" multiple style="display:none;" /></label>
+            <button id="movieUploadBtn" class="btn btn-ok" type="button">Subir película</button>
+          </div>
+          <div id="movieStatus" class="meta">Listo para subir películas.</div>
         </div>
-        <div id="catStatus" class="meta">Listo para subir.</div>
+
+        <div class="card">
+          <strong>🎵 Música (MP3) — Subida individual</strong>
+          <div class="bar">
+            <input id="audioTitle" type="text" placeholder="Título del tema (opcional)" />
+            <select id="audioFolder">
+              <option value="Folclore argentino">Folclore argentino</option>
+              <option value="Cuarteto">Cuarteto</option>
+              <option value="Cumbia argentina">Cumbia argentina</option>
+              <option value="Cumbia colombiana">Cumbia colombiana</option>
+              <option value="Bachata">Bachata</option>
+              <option value="Tango">Tango</option>
+              <option value="Rock nacional">Rock nacional</option>
+              <option value="Rock internacional">Rock internacional</option>
+              <option value="Pop">Pop</option>
+              <option value="Clásica">Clásica</option>
+              <option value="Jazz / Blues">Jazz / Blues</option>
+              <option value="Electrónica">Electrónica</option>
+              <option value="Reggaetón / Urbano">Reggaetón / Urbano</option>
+              <option value="Salsa">Salsa</option>
+              <option value="Brasileros">Brasileros</option>
+              <option value="Románticos">Románticos</option>
+            </select>
+          </div>
+          <div class="bar">
+            <label class="btn btn-primary" style="margin:0;">📁 Elegir MP3(s) <input id="audioFiles" type="file" accept="audio/*" multiple style="display:none;" /></label>
+            <button id="audioUploadBtn" class="btn btn-ok" type="button">Subir música</button>
+          </div>
+          <div id="audioStatus" class="meta">Listo para subir música.</div>
+        </div>
+      </div>
+
+      <div class="bar">
+        <select id="catTypeFilter">
+          <option value="all">Todo el catálogo</option>
+          <option value="movie">Solo películas (MP4)</option>
+          <option value="audio">Solo música (MP3)</option>
+        </select>
+        <input id="catSearch" type="search" placeholder="Filtrar por título o subcarpeta..." />
       </div>
       <div id="catalogList"></div>
     </section>
@@ -585,7 +634,12 @@
     }
 
     function renderCatalog() {
-      const rows = readJson(CATALOG_KEY, []);
+      const typeF = document.getElementById("catTypeFilter").value;
+      const q = document.getElementById("catSearch").value.trim().toLowerCase();
+      const rows = readJson(CATALOG_KEY, []).filter(r => {
+        if (typeF !== "all" && r.tipo !== typeF) return false;
+        return !q || `${r.titulo || ""} ${r.carpeta || ""} ${r.tipo || ""}`.toLowerCase().includes(q);
+      });
       document.getElementById("catalogList").innerHTML = rows.length ? rows.map(r => `
         <div class="card">
           <div class="card-head">
@@ -598,7 +652,7 @@
             <button class="btn btn-danger btn-sm" onclick="delCatalogItem('${r.id}')">Borrar</button>
           </div>
         </div>
-      `).join("") : `<div class="meta">Sin archivos subidos todavía.</div>`;
+      `).join("") : `<div class="meta">Sin archivos en este filtro.</div>`;
     }
 
     window.delCatalogItem = async id => {
@@ -608,33 +662,36 @@
       renderAll();
     };
 
-    document.getElementById("catUploadBtn").onclick = async () => {
-      const files = Array.from(document.getElementById("catFiles").files || []);
-      const customTitle = document.getElementById("catTitle").value.trim();
-      const tipo = document.getElementById("catType").value;
-      const carpeta = document.getElementById("catFolder").value;
-      const status = document.getElementById("catStatus");
-      if (!files.length) return alert("Elegí al menos un archivo MP4 o MP3.");
+    function sanitizePathPart(str) {
+      return String(str || "general")
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-zA-Z0-9_-]+/g, "_")
+        .replace(/^_+|_+$/g, "") || "general";
+    }
 
-      status.textContent = `Subiendo ${files.length} archivo(s)...`;
+    async function uploadCatalogBatch({ files, customTitle, tipo, carpeta, statusEl, inputEl, titleEl }) {
+      if (!files.length) return alert("Elegí al menos un archivo.");
+      statusEl.textContent = `Subiendo ${files.length} archivo(s)...`;
+      const folderSlug = sanitizePathPart(carpeta);
       for (let i = 0; i < files.length; i++) {
         const f = files[i];
-        const safeName = `${tipo}/${carpeta}/${Date.now()}_${i}_${f.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
-        const upRes = await fetch(`${SUPABASE_URL}/storage/v1/object/media/${encodeURI(safeName)}`, {
+        const safeFile = f.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+        const objectPath = `${tipo}/${folderSlug}/${Date.now()}_${i}_${safeFile}`;
+        const upRes = await fetch(`${SUPABASE_URL}/storage/v1/object/media/${encodeURI(objectPath)}`, {
           method: "POST",
           headers: {
             apikey: SUPABASE_ANON_KEY,
             Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-            "Content-Type": f.type || "application/octet-stream",
+            "Content-Type": f.type || (tipo === "audio" ? "audio/mpeg" : "video/mp4"),
             "x-upsert": "true"
           },
           body: f
         });
         if (!upRes.ok) {
-          status.textContent = `Error al subir ${f.name} (${upRes.status}). Revisá el bucket 'media' en Supabase.`;
+          statusEl.textContent = `Error al subir ${f.name} (${upRes.status}).`;
           return;
         }
-        const publicUrl = `${SUPABASE_URL}/storage/v1/object/public/media/${encodeURI(safeName)}`;
+        const publicUrl = `${SUPABASE_URL}/storage/v1/object/public/media/${encodeURI(objectPath)}`;
         const titulo = files.length === 1 && customTitle ? customTitle : f.name.replace(/\.[^.]+$/, "");
         await sbFetch("catalogo", {
           method: "POST",
@@ -642,13 +699,43 @@
           body: JSON.stringify({ titulo, tipo, carpeta, url: publicUrl })
         }, true);
       }
-
-      document.getElementById("catFiles").value = "";
-      document.getElementById("catTitle").value = "";
-      status.textContent = "Listo: subido y guardado en el catálogo.";
+      inputEl.value = "";
+      titleEl.value = "";
+      statusEl.textContent = `Listo: subido a ${carpeta}.`;
       await cloudLoadCatalog();
       renderAll();
+    }
+
+    document.getElementById("movieUploadBtn").onclick = () => {
+      const inputEl = document.getElementById("movieFiles");
+      const titleEl = document.getElementById("movieTitle");
+      uploadCatalogBatch({
+        files: Array.from(inputEl.files || []),
+        customTitle: titleEl.value.trim(),
+        tipo: "movie",
+        carpeta: document.getElementById("movieFolder").value,
+        statusEl: document.getElementById("movieStatus"),
+        inputEl,
+        titleEl
+      });
     };
+
+    document.getElementById("audioUploadBtn").onclick = () => {
+      const inputEl = document.getElementById("audioFiles");
+      const titleEl = document.getElementById("audioTitle");
+      uploadCatalogBatch({
+        files: Array.from(inputEl.files || []),
+        customTitle: titleEl.value.trim(),
+        tipo: "audio",
+        carpeta: document.getElementById("audioFolder").value,
+        statusEl: document.getElementById("audioStatus"),
+        inputEl,
+        titleEl
+      });
+    };
+
+    document.getElementById("catTypeFilter").onchange = renderCatalog;
+    document.getElementById("catSearch").oninput = renderCatalog;
 
     document.querySelectorAll(".tab").forEach(b => b.onclick = () => {
       document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
