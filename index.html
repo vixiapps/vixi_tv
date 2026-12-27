@@ -122,7 +122,6 @@
   </style>
 </head>
 <body>
-  <!-- BANNER / BLOQUEO INICIAL: REGISTRO CON PRUEBA DE 2 DÍAS Y VENCIMIENTO DÍA 10 -->
   <div id="lockScreen" class="gate-overlay">
     <div class="gate-card">
       <div class="brand" style="justify-content:space-between;">
@@ -176,7 +175,6 @@
         </div>
         <div class="bar">
           <a id="apkDownloadBtn" href="./vixi-tv.apk" download class="btn-link btn-apk">⬇️ Descargar APK</a>
-          <a href="./admin-vixi-tv.html" class="btn-link">🛡️ Panel Admin</a>
           <button id="cursorBtn" class="btn" type="button">Cursor TV: OFF</button>
           <button id="theaterBtn" class="btn" type="button">Modo cine</button>
           <button id="fullscreenBtn" class="btn btn-gold" type="button">Pantalla completa</button>
@@ -456,7 +454,7 @@
       }
       grid.innerHTML = list.map((it, i) => {
         const starred = isFav(it);
-        return `<div class="card ${i === idx ? "active" : ""}" tabindex="0" onclick="playAt(${i})"><div class="card-top"><strong>${it.name.replace(/</g,"&lt;")}</strong><button type="button" class="fav-btn ${starred ? "active" : ""}" title="Favorito" onclick="toggleFav(event, ${i})">${starred ? "★" : "☆"}</button></div><span class="meta">${it.country || "TV"}</span></div>`;
+        return `<div class="card ${i === idx ? "active" : ""}" tabindex="0" onclick="playAt(${i})"><div class="card-top"><strong>${it.name.replace(/</g,"<")}</strong><button type="button" class="fav-btn ${starred ? "active" : ""}" title="Favorito" onclick="toggleFav(event, ${i})">${starred ? "★" : "☆"}</button></div><span class="meta">${it.country || "TV"}</span></div>`;
       }).join("");
     }
 
@@ -610,7 +608,6 @@
     document.getElementById("fullscreenBtn").onclick = toggleTvFullscreen;
     q.oninput = render; country.onchange = render;
 
-    // --- ACCESO, PRUEBA 2 DÍAS, VENCIMIENTO DÍA 10 Y EXCEPCIÓN ADMIN ---
     const AUTH_API = "https://optiexpimacnbutxjyvc.supabase.co/functions/v1/session";
     const ADMIN_DNIS = new Set(["25003638"]);
     const TRIAL_MS = 2 * 24 * 60 * 60 * 1000;
