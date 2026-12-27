@@ -129,7 +129,7 @@
           <img src="./logo.jpeg" alt="Vixi TV" style="width:42px;height:42px;border-radius:8px;border:1px solid #38bdf8;" onerror="this.style.display='none';" />
           <span>VIXI TV — Acceso</span>
         </span>
-        <a href="https://vixitv.vercel.app/vixi-tv.apk" target="_blank" rel="noopener" class="btn-link btn-apk">⬇️ APK TV</a>
+        <a href="https://github.com/vixiapps/vixi_tv/releases/download/v1.0/vixi-tv.apk" download="vixi-tv.apk" class="btn-link btn-apk">⬇️ APK TV</a>
       </div>
       <div id="gateBanner" style="background:#0f172a;border:1px solid #f59e0b;border-radius:10px;padding:10px;font-size:13px;color:#fde68a;">
         Registrate con <strong>Nombre, Apellido y DNI</strong> para activar tu <strong>prueba gratis de 2 días</strong>. Vencida la prueba o pasado el <strong>día 10 de cada mes</strong>, requiere membresía por transferencia.
@@ -174,7 +174,7 @@
           <span>VIXI <span style="color:#38bdf8;">TV</span></span>
         </div>
         <div class="bar">
-          <a id="apkDownloadBtn" href="https://vixitv.vercel.app/vixi-tv.apk" target="_blank" rel="noopener" class="btn-link btn-apk">⬇️ Descargar APK</a>
+          <a id="apkDownloadBtn" href="https://github.com/vixiapps/vixi_tv/releases/download/v1.0/vixi-tv.apk" download="vixi-tv.apk" class="btn-link btn-apk">⬇️ Descargar APK</a>
           <button id="cursorBtn" class="btn" type="button">Cursor TV: OFF</button>
           <button id="theaterBtn" class="btn" type="button">Modo cine</button>
           <button id="fullscreenBtn" class="btn btn-gold" type="button">Pantalla completa</button>
@@ -312,7 +312,7 @@
   </div>
 
   <script>
-    const APK_URL = "https://vixitv.vercel.app/vixi-tv.apk";
+    const APK_URL = "https://github.com/vixiapps/vixi_tv/releases/download/v1.0/vixi-tv.apk";
     const IPTV_BASE = "https://iptv-org.github.io/iptv";
     const SOURCES = {
       argentina: [`${IPTV_BASE}/countries/ar.m3u`],
@@ -611,7 +611,7 @@
 
     document.querySelectorAll('a[href*="vixi-tv.apk"]').forEach(a => {
       a.href = APK_URL;
-      a.removeAttribute("download");
+      a.setAttribute("download", "vixi-tv.apk");
       a.target = "_blank";
       a.rel = "noopener";
     });
