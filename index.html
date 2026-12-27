@@ -72,69 +72,28 @@
     #camView { width: 100%; max-height: 64vh; object-fit: cover; display: none; }
     #tvCursor { position: fixed; width: 22px; height: 22px; border-radius: 50%; border: 3px solid #38bdf8; background: rgba(245, 158, 11, 0.35); pointer-events: none; z-index: 99999; display: none; transform: translate(-50%, -50%); box-shadow: 0 0 12px #38bdf8; }
     .bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    input, select, .btn { padding: 8px 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; font-weight: 700; cursor: pointer; font-size: 0.9rem; }
+    input, select, .btn, .btn-link { padding: 8px 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; font-weight: 700; cursor: pointer; font-size: 0.9rem; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
     input { flex: 1; min-width: 180px; cursor: text; }
     .btn-primary { background: linear-gradient(180deg, #0284c7, #0369a1); border-color: #7dd3fc; }
     .btn-gold { background: linear-gradient(180deg, #f59e0b, #d97706); border-color: #fde68a; color: #0f172a; }
+    .btn-apk { background: linear-gradient(180deg, #16a34a, #15803d); border-color: #86efac; color: #fff; }
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 9px; }
     .card { padding: 11px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; cursor: pointer; display: flex; flex-direction: column; gap: 5px; position: relative; }
     .card.active { border-color: #f59e0b; }
     .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
-    .fav-btn {
-      border: 1px solid #475569;
-      background: #1e293b;
-      color: #cbd5e1;
-      border-radius: 7px;
-      padding: 2px 7px;
-      font-size: 1rem;
-      line-height: 1.2;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
+    .fav-btn { border: 1px solid #475569; background: #1e293b; color: #cbd5e1; border-radius: 7px; padding: 2px 7px; font-size: 1rem; line-height: 1.2; cursor: pointer; flex-shrink: 0; }
     .fav-btn.active { border-color: #f59e0b; background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
     .meta { font-size: 12px; color: #94a3b8; }
     .arcade-panel { display: none; background: #0a1224; border: 1px solid #1e293b; border-radius: 12px; padding: 14px; }
     .game-area { display: none; margin-top: 12px; }
-    .table-felt {
-      background: radial-gradient(circle at center, #14532d 0%, #052e16 100%);
-      border: 2px solid #22c55e;
-      border-radius: 14px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      margin: 10px 0;
-    }
+    .table-felt { background: radial-gradient(circle at center, #14532d 0%, #052e16 100%); border: 2px solid #22c55e; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 12px; margin: 10px 0; }
     .hand-zone { display: flex; flex-direction: column; gap: 6px; }
     .hand-label { font-size: 12px; font-weight: 800; color: #bbf7d0; text-transform: uppercase; letter-spacing: 0.04em; }
     .cards-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; min-height: 96px; }
-    .playing-card {
-      width: 68px;
-      height: 96px;
-      border-radius: 10px;
-      border: 2px solid #e2e8f0;
-      background: #f8fafc;
-      color: #0f172a;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 6px;
-      font-weight: 900;
-      cursor: pointer;
-      user-select: none;
-      box-shadow: 0 6px 14px rgba(0,0,0,0.45);
-      transition: transform 0.14s ease;
-    }
+    .playing-card { width: 68px; height: 96px; border-radius: 10px; border: 2px solid #e2e8f0; background: #f8fafc; color: #0f172a; display: flex; flex-direction: column; justify-content: space-between; padding: 6px; font-weight: 900; cursor: pointer; user-select: none; box-shadow: 0 6px 14px rgba(0,0,0,0.45); transition: transform 0.14s ease; }
     .playing-card:hover { transform: translateY(-4px); }
     .playing-card.red { color: #dc2626; }
-    .playing-card.back {
-      background: repeating-linear-gradient(45deg, #1d4ed8, #1d4ed8 6px, #1e3a8a 6px, #1e3a8a 12px);
-      border-color: #93c5fd;
-      color: #dbeafe;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.5rem;
-    }
+    .playing-card.back { background: repeating-linear-gradient(45deg, #1d4ed8, #1d4ed8 6px, #1e3a8a 6px, #1e3a8a 12px); border-color: #93c5fd; color: #dbeafe; align-items: center; justify-content: center; font-size: 1.5rem; }
     .playing-card.selected { border-color: #f59e0b; outline: 3px solid #f59e0b; transform: translateY(-8px); }
     .card-center { text-align: center; font-size: 1.45rem; line-height: 1; }
     .card-mini { font-size: 0.72rem; line-height: 1.05; }
@@ -157,16 +116,30 @@
     .simon-btn { height: 110px; border-radius: 14px; border: 2px solid #fff; cursor: pointer; font-weight: 900; }
     .klondike-cols { display: grid; grid-template-columns: repeat(7, minmax(76px, 1fr)); gap: 8px; margin: 10px 0; }
     .kl-col { min-height: 110px; border: 1px dashed #334155; border-radius: 8px; padding: 6px; display: flex; flex-direction: column; gap: 5px; background: #070d1a; }
+    .gate-overlay { display: flex; position: fixed; inset: 0; z-index: 999999; background: rgba(4, 9, 20, 0.96); backdrop-filter: blur(8px); color: #f8fafc; align-items: center; justify-content: center; padding: 20px; }
+    .gate-card { max-width: 460px; width: 100%; background: #0a1224; border: 2px solid #38bdf8; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 20px 50px rgba(0,0,0,0.7); }
     @media (max-width: 820px) { .app { grid-template-columns: 1fr; } aside { flex-direction: row; flex-wrap: wrap; } .tab { width: auto; flex: 1 1 135px; } .klondike-cols { grid-template-columns: repeat(2, 1fr); } }
   </style>
 </head>
 <body>
-  <div id="lockScreen" style="display:none;position:fixed;inset:0;z-index:999999;background:#070d1a;color:#f8fafc;align-items:center;justify-content:center;padding:24px;">
-    <div style="max-width:420px;width:100%;background:#0a1224;border:1px solid #38bdf8;border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:12px;">
-      <h2 style="margin:0;">Vixi TV — 1 dispositivo por cuenta</h2>
-      <input id="dniInput" type="text" inputmode="numeric" placeholder="Ingresá tu DNI" style="padding:10px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#fff;" />
-      <button id="dniEnterBtn" type="button" style="padding:10px;border-radius:8px;border:0;background:#0284c7;color:#fff;font-weight:800;cursor:pointer;">Activar este dispositivo</button>
-      <div id="lockMsg" style="font-size:13px;color:#fbbf24;"></div>
+  <!-- BANNER / BLOQUEO INICIAL: REGISTRO CON PRUEBA DE 2 DÍAS Y VENCIMIENTO DÍA 10 -->
+  <div id="lockScreen" class="gate-overlay">
+    <div class="gate-card">
+      <div class="brand" style="justify-content:space-between;">
+        <span style="display:flex;align-items:center;gap:10px;">
+          <img src="./logo.jpeg" alt="Vixi TV" style="width:42px;height:42px;border-radius:8px;border:1px solid #38bdf8;" onerror="this.style.display='none';" />
+          <span>VIXI TV — Acceso</span>
+        </span>
+        <a href="./vixi-tv.apk" download class="btn-link btn-apk">⬇️ APK TV</a>
+      </div>
+      <div id="gateBanner" style="background:#0f172a;border:1px solid #f59e0b;border-radius:10px;padding:10px;font-size:13px;color:#fde68a;">
+        Registrate con <strong>Nombre, Apellido y DNI</strong> para activar tu <strong>prueba gratis de 2 días</strong>. Vencida la prueba o pasado el <strong>día 10 de cada mes</strong>, requiere membresía por transferencia.
+      </div>
+      <input id="nombreInput" type="text" placeholder="Nombre" style="padding:10px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#fff;" />
+      <input id="apellidoInput" type="text" placeholder="Apellido" style="padding:10px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#fff;" />
+      <input id="dniInput" type="text" inputmode="numeric" placeholder="DNI / Documento" style="padding:10px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#fff;" />
+      <button id="dniEnterBtn" type="button" class="btn btn-primary" style="padding:11px;">OK — Registrar y activar 2 días</button>
+      <div id="lockMsg" style="font-size:13px;color:#fbbf24;min-height:18px;"></div>
     </div>
   </div>
 
@@ -202,6 +175,8 @@
           <span>VIXI <span style="color:#38bdf8;">TV</span></span>
         </div>
         <div class="bar">
+          <a id="apkDownloadBtn" href="./vixi-tv.apk" download class="btn-link btn-apk">⬇️ Descargar APK</a>
+          <a href="./admin-vixi-tv.html" class="btn-link">🛡️ Panel Admin</a>
           <button id="cursorBtn" class="btn" type="button">Cursor TV: OFF</button>
           <button id="theaterBtn" class="btn" type="button">Modo cine</button>
           <button id="fullscreenBtn" class="btn btn-gold" type="button">Pantalla completa</button>
@@ -220,6 +195,7 @@
         <button id="prevBtn" class="btn" type="button">Anterior</button>
         <button id="nextBtn" class="btn btn-primary" type="button">Siguiente</button>
         <button id="retryBtn" class="btn" type="button">Reintentar</button>
+        <span id="membershipBadge" class="meta"></span>
       </div>
       <div id="streamStatus" class="meta"></div>
 
@@ -251,22 +227,12 @@
         </div>
         <div id="gameStatus" class="meta" style="margin-top:10px; font-size:0.95rem; color:#fde68a;">Elegí un juego.</div>
 
-        <!-- TRUCO ESPAÑOL CON 2 MANOS EN MESA -->
         <div id="trucoArea" class="game-area">
           <div class="meta" id="trucoScore">Vos: 0 | Máquina: 0</div>
           <div class="table-felt">
-            <div class="hand-zone">
-              <div class="hand-label">Mano de la PC (boca abajo)</div>
-              <div class="cards-row" id="trucoCpuCards"></div>
-            </div>
-            <div class="hand-zone">
-              <div class="hand-label">Baza en mesa</div>
-              <div class="cards-row" id="trucoTableCards"></div>
-            </div>
-            <div class="hand-zone">
-              <div class="hand-label">Tu mano (tocá para tirar)</div>
-              <div class="cards-row" id="trucoHand"></div>
-            </div>
+            <div class="hand-zone"><div class="hand-label">Mano de la PC (boca abajo)</div><div class="cards-row" id="trucoCpuCards"></div></div>
+            <div class="hand-zone"><div class="hand-label">Baza en mesa</div><div class="cards-row" id="trucoTableCards"></div></div>
+            <div class="hand-zone"><div class="hand-label">Tu mano (tocá para tirar)</div><div class="cards-row" id="trucoHand"></div></div>
           </div>
           <div class="bar">
             <button class="btn" id="trucoEnvido" type="button">Envido</button>
@@ -275,7 +241,6 @@
           </div>
         </div>
 
-        <!-- SOLITARIO CLÁSICO -->
         <div id="solArea" class="game-area">
           <div class="bar">
             <button class="btn btn-primary" id="solDraw" type="button">Mazo / Robar</button>
@@ -286,17 +251,10 @@
           <div class="klondike-cols" id="solCols"></div>
         </div>
 
-        <!-- BLACKJACK USA CON CARTA TAPADA DEL CRUPIER -->
         <div id="bjArea" class="game-area">
           <div class="table-felt">
-            <div class="hand-zone">
-              <div class="hand-label" id="bjDealerLabel">Crupier</div>
-              <div class="cards-row" id="bjDealerCards"></div>
-            </div>
-            <div class="hand-zone">
-              <div class="hand-label" id="bjPlayerLabel">Tu mano</div>
-              <div class="cards-row" id="bjPlayerCards"></div>
-            </div>
+            <div class="hand-zone"><div class="hand-label" id="bjDealerLabel">Crupier</div><div class="cards-row" id="bjDealerCards"></div></div>
+            <div class="hand-zone"><div class="hand-label" id="bjPlayerLabel">Tu mano</div><div class="cards-row" id="bjPlayerCards"></div></div>
           </div>
           <div class="bar">
             <button class="btn btn-primary" id="bjHit" type="button">Pedir carta</button>
@@ -305,17 +263,10 @@
           </div>
         </div>
 
-        <!-- POKER 5 CARTAS VS PC -->
         <div id="pokerArea" class="game-area">
           <div class="table-felt">
-            <div class="hand-zone">
-              <div class="hand-label" id="pokerCpuLabel">Mano de la PC (oculta hasta ver)</div>
-              <div class="cards-row" id="pokerCpuCards"></div>
-            </div>
-            <div class="hand-zone">
-              <div class="hand-label">Tu mano (tocá para cambiar)</div>
-              <div class="cards-row" id="pokerHand"></div>
-            </div>
+            <div class="hand-zone"><div class="hand-label" id="pokerCpuLabel">Mano de la PC</div><div class="cards-row" id="pokerCpuCards"></div></div>
+            <div class="hand-zone"><div class="hand-label">Tu mano (tocá para cambiar)</div><div class="cards-row" id="pokerHand"></div></div>
           </div>
           <div class="bar">
             <button class="btn btn-primary" id="pokerDraw" type="button">Cambiar y ver rival</button>
@@ -323,21 +274,11 @@
           </div>
         </div>
 
-        <!-- ESCOBA DEL 15 -->
         <div id="escobaArea" class="game-area">
           <div class="table-felt">
-            <div class="hand-zone">
-              <div class="hand-label">Mano de la PC</div>
-              <div class="cards-row" id="escobaCpu"></div>
-            </div>
-            <div class="hand-zone">
-              <div class="hand-label">Mesa</div>
-              <div class="cards-row" id="escobaTable"></div>
-            </div>
-            <div class="hand-zone">
-              <div class="hand-label">Tu mano</div>
-              <div class="cards-row" id="escobaHand"></div>
-            </div>
+            <div class="hand-zone"><div class="hand-label">Mano de la PC</div><div class="cards-row" id="escobaCpu"></div></div>
+            <div class="hand-zone"><div class="hand-label">Mesa</div><div class="cards-row" id="escobaTable"></div></div>
+            <div class="hand-zone"><div class="hand-label">Tu mano</div><div class="cards-row" id="escobaHand"></div></div>
           </div>
           <button class="btn btn-gold" id="resetEscoba" type="button">Nueva mano</button>
         </div>
@@ -418,34 +359,17 @@
     ];
 
     const FAV_KEY = "vixi_favorites_v1";
-    function loadFavs() {
-      try { return JSON.parse(localStorage.getItem(FAV_KEY) || "[]"); } catch (_) { return []; }
-    }
+    function loadFavs() { try { return JSON.parse(localStorage.getItem(FAV_KEY) || "[]"); } catch (_) { return []; } }
     let favorites = loadFavs();
     const favId = it => `${(it.url || it.channel || it.name || "").toLowerCase().trim()}|${(it.name || "").toLowerCase().trim()}`;
     const isFav = it => favorites.some(f => favId(f) === favId(it));
-    function saveFavs() {
-      try { localStorage.setItem(FAV_KEY, JSON.stringify(favorites)); } catch (_) {}
-    }
+    function saveFavs() { try { localStorage.setItem(FAV_KEY, JSON.stringify(favorites)); } catch (_) {} }
     window.toggleFav = (event, i) => {
       event.stopPropagation();
-      const list = filtered();
-      const it = list[i];
-      if (!it) return;
+      const list = filtered(), it = list[i]; if (!it) return;
       const id = favId(it);
-      if (favorites.some(f => favId(f) === id)) {
-        favorites = favorites.filter(f => favId(f) !== id);
-      } else {
-        favorites.unshift({
-          name: it.name,
-          country: it.country || "FAV",
-          url: it.url || "",
-          audio: !!it.audio,
-          embed: it.embed || "",
-          channel: it.channel || "",
-          external: !!it.external
-        });
-      }
+      if (favorites.some(f => favId(f) === id)) favorites = favorites.filter(f => favId(f) !== id);
+      else favorites.unshift({ name: it.name, country: it.country || "FAV", url: it.url || "", audio: !!it.audio, embed: it.embed || "", channel: it.channel || "", external: !!it.external });
       saveFavs();
       if (cat === "favorites") items = [...favorites];
       render();
@@ -479,29 +403,18 @@
 
     function dedupe(arr) {
       const seen = new Set();
-      return arr.filter(x => {
-        const k = favId(x);
-        if (seen.has(k)) return false;
-        seen.add(k); return true;
-      });
+      return arr.filter(x => { const k = favId(x); if (seen.has(k)) return false; seen.add(k); return true; });
     }
 
     async function loadCat(next) {
       cat = next; idx = -1;
       document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.cat === cat));
-      if (cat === "games") {
-        grid.style.display = "none"; arcadePanel.style.display = "block";
-        document.getElementById("count").textContent = "16 juegos";
-        return;
-      }
-      clearInterval(loopTimer);
-      grid.style.display = "grid"; arcadePanel.style.display = "none";
+      if (cat === "games") { grid.style.display = "none"; arcadePanel.style.display = "block"; document.getElementById("count").textContent = "16 juegos"; return; }
+      clearInterval(loopTimer); grid.style.display = "grid"; arcadePanel.style.display = "none";
 
-      if (cat === "favorites") {
-        items = [...favorites];
-      } else if (cat === "streaming") {
-        items = dedupe(STREAMING_WEB);
-      } else {
+      if (cat === "favorites") items = [...favorites];
+      else if (cat === "streaming") items = dedupe(STREAMING_WEB);
+      else {
         grid.innerHTML = "<div class='meta'>Cargando señales activas...</div>";
         if (cat === "movies") {
           const rem = await fetchList(SOURCES.movies, "CINE/SERIE");
@@ -525,10 +438,7 @@
     }
 
     async function fetchList(urls, tag) {
-      const res = await Promise.all(urls.map(async u => {
-        const r = await fetch(u).catch(() => null);
-        return r && r.ok ? parseM3U(await r.text(), tag) : [];
-      }));
+      const res = await Promise.all(urls.map(async u => { const r = await fetch(u).catch(() => null); return r && r.ok ? parseM3U(await r.text(), tag) : []; }));
       return res.flat();
     }
 
@@ -541,20 +451,12 @@
       const list = filtered();
       document.getElementById("count").textContent = `${list.length} títulos`;
       if (!list.length) {
-        grid.innerHTML = cat === "favorites"
-          ? "<div class='meta'>Todavía no guardaste favoritos. Tocá la estrellita ☆ en cualquier canal, película o dibujo.</div>"
-          : "<div class='meta'>Sin resultados.</div>";
+        grid.innerHTML = cat === "favorites" ? "<div class='meta'>Todavía no guardaste favoritos. Tocá ☆ en cualquier canal.</div>" : "<div class='meta'>Sin resultados.</div>";
         return;
       }
       grid.innerHTML = list.map((it, i) => {
         const starred = isFav(it);
-        return `<div class="card ${i === idx ? "active" : ""}" tabindex="0" onclick="playAt(${i})">
-          <div class="card-top">
-            <strong>${it.name.replace(/</g,"<")}</strong>
-            <button type="button" class="fav-btn ${starred ? "active" : ""}" title="Favorito" onclick="toggleFav(event, ${i})">${starred ? "★" : "☆"}</button>
-          </div>
-          <span class="meta">${it.country || "TV"}</span>
-        </div>`;
+        return `<div class="card ${i === idx ? "active" : ""}" tabindex="0" onclick="playAt(${i})"><div class="card-top"><strong>${it.name.replace(/</g,"&lt;")}</strong><button type="button" class="fav-btn ${starred ? "active" : ""}" title="Favorito" onclick="toggleFav(event, ${i})">${starred ? "★" : "☆"}</button></div><span class="meta">${it.country || "TV"}</span></div>`;
       }).join("");
     }
 
@@ -568,42 +470,23 @@
       video.style.display = "none"; embedFrame.style.display = "none"; camView.style.display = "none"; audio.style.display = "none";
 
       if (it.embed === "twitch" && it.channel) {
-        const parentHost = location.hostname || "localhost";
         embedFrame.style.display = "block";
-        embedFrame.src = `https://player.twitch.tv/?channel=${encodeURIComponent(it.channel)}&parent=${encodeURIComponent(parentHost)}&autoplay=true`;
-        statusEl.textContent = "Streaming web (Twitch).";
-        render();
-        return;
+        embedFrame.src = `https://player.twitch.tv/?channel=${encodeURIComponent(it.channel)}&parent=${encodeURIComponent(location.hostname || "localhost")}&autoplay=true`;
+        statusEl.textContent = "Streaming web (Twitch)."; render(); return;
       }
       if (it.external) {
-        statusEl.innerHTML = `Canal de streaming web externo: <a href="${it.url}" target="_blank" rel="noopener" style="color:#38bdf8;">Abrir transmisión en vivo</a>`;
-        window.open(it.url, "_blank", "noopener");
-        render();
-        return;
+        statusEl.innerHTML = `Streaming web externo: <a href="${it.url}" target="_blank" rel="noopener" style="color:#38bdf8;">Abrir transmisión en vivo</a>`;
+        window.open(it.url, "_blank", "noopener"); render(); return;
       }
-      if (it.audio) {
-        audio.style.display = "block"; audio.src = it.url; audio.play().catch(() => {});
-      } else if (it.url.includes(".m3u8") && window.Hls && Hls.isSupported()) {
+      if (it.audio) { audio.style.display = "block"; audio.src = it.url; audio.play().catch(() => {}); }
+      else if (it.url.includes(".m3u8") && window.Hls && Hls.isSupported()) {
         video.style.display = "block"; hls = new Hls(); hls.loadSource(it.url); hls.attachMedia(video);
         hls.on(Hls.Events.MANIFEST_PARSED, () => { clearTimeout(watchDog); statusEl.textContent = "En vivo."; video.play().catch(() => {}); });
-        hls.on(Hls.Events.ERROR, (_, d) => {
-          if (d.fatal) {
-            statusEl.textContent = "Link caído, saltando...";
-            watchDog = setTimeout(() => { if (list.length > 1) playAt((idx + 1) % list.length); }, 700);
-          }
-        });
-        watchDog = setTimeout(() => {
-          if (video.readyState < 2 && list.length > 1) {
-            statusEl.textContent = "Sin señal, saltando...";
-            playAt((idx + 1) % list.length);
-          }
-        }, 3500);
+        hls.on(Hls.Events.ERROR, (_, d) => { if (d.fatal) { statusEl.textContent = "Link caído, saltando..."; watchDog = setTimeout(() => { if (list.length > 1) playAt((idx + 1) % list.length); }, 700); } });
+        watchDog = setTimeout(() => { if (video.readyState < 2 && list.length > 1) { statusEl.textContent = "Sin señal, saltando..."; playAt((idx + 1) % list.length); } }, 3500);
       } else {
         video.style.display = "block"; video.src = it.url;
-        video.play().catch(() => {
-          statusEl.textContent = "Link caído, saltando...";
-          watchDog = setTimeout(() => { if (list.length > 1) playAt((idx + 1) % list.length); }, 700);
-        });
+        video.play().catch(() => { statusEl.textContent = "Link caído, saltando..."; watchDog = setTimeout(() => { if (list.length > 1) playAt((idx + 1) % list.length); }, 700); });
       }
       render();
     };
@@ -611,17 +494,13 @@
     function toggleTvFullscreen() {
       const app = document.getElementById("appRoot"), wrap = document.getElementById("videoWrap");
       const isTvFs = app.classList.toggle("tv-fullscreen");
-      if (isTvFs) { wrap.requestFullscreen?.().catch(() => {}); }
-      else if (document.fullscreenElement) { document.exitFullscreen?.().catch(() => {}); }
+      if (isTvFs) wrap.requestFullscreen?.().catch(() => {});
+      else if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
     }
 
     let cursorOn = false, cx = window.innerWidth / 2, cy = window.innerHeight / 2;
     const tvCursor = document.getElementById("tvCursor");
-    document.getElementById("cursorBtn").onclick = e => {
-      cursorOn = !cursorOn; tvCursor.style.display = cursorOn ? "block" : "none";
-      tvCursor.style.left = cx + "px"; tvCursor.style.top = cy + "px";
-      e.target.textContent = "Cursor TV: " + (cursorOn ? "ON" : "OFF");
-    };
+    document.getElementById("cursorBtn").onclick = e => { cursorOn = !cursorOn; tvCursor.style.display = cursorOn ? "block" : "none"; tvCursor.style.left = cx + "px"; tvCursor.style.top = cy + "px"; e.target.textContent = "Cursor TV: " + (cursorOn ? "ON" : "OFF"); };
     document.addEventListener("keydown", e => {
       if (e.key.toLowerCase() === "f") toggleTvFullscreen();
       if (e.key === "Escape") document.getElementById("appRoot").classList.remove("tv-fullscreen");
@@ -635,301 +514,93 @@
       tvCursor.style.left = cx + "px"; tvCursor.style.top = cy + "px";
     });
 
-    // --- HELPER VISUAL DE CARTAS ---
     function makePlayingCardEl({ rank, suit, red = false, faceDown = false, selected = false, onClick = null }) {
-      const el = document.createElement("button");
-      el.type = "button";
+      const el = document.createElement("button"); el.type = "button";
       el.className = "playing-card" + (faceDown ? " back" : (red ? " red" : "")) + (selected ? " selected" : "");
-      if (faceDown) {
-        el.textContent = "🂠";
-      } else {
-        el.innerHTML = `<span class="card-mini">${rank}${suit}</span><span class="card-center">${suit}</span><span class="card-mini" style="align-self:flex-end;">${rank}${suit}</span>`;
-      }
+      el.textContent = faceDown ? "🂠" : "";
+      if (!faceDown) el.innerHTML = `<span class="card-mini">${rank}${suit}</span><span class="card-center">${suit}</span><span class="card-mini" style="align-self:flex-end;">${rank}${suit}</span>`;
       if (onClick) el.onclick = onClick;
       return el;
     }
 
-    // --- JUEGOS ---
     function openGame(id) {
       clearInterval(loopTimer);
       document.querySelectorAll(".game-area").forEach(a => a.style.display = "none");
       document.getElementById(id).style.display = "block";
-      if (id === "trucoArea") initTruco();
-      if (id === "solArea") initSol();
-      if (id === "bjArea") initBj();
-      if (id === "pokerArea") initPoker();
-      if (id === "escobaArea") initEscoba();
-      if (id === "chessArea") drawChess();
-      if (id === "checkersArea") initCheckers();
-      if (id === "c4Area") initC4();
-      if (id === "othelloArea") initOthello();
-      if (id === "tttArea") { ttt = Array(9).fill(""); drawTtt(); }
-      if (id === "minesArea") initMines();
-      if (id === "g2048Area") init2048();
-      if (id === "sudokuArea") initSudoku();
-      if (id === "memArea") initMem();
-      if (id === "simonArea") initSimon();
-      if (id === "pongArea") startPong();
+      if (id === "trucoArea") initTruco(); if (id === "solArea") initSol(); if (id === "bjArea") initBj(); if (id === "pokerArea") initPoker(); if (id === "escobaArea") initEscoba();
+      if (id === "chessArea") drawChess(); if (id === "checkersArea") initCheckers(); if (id === "c4Area") initC4(); if (id === "othelloArea") initOthello();
+      if (id === "tttArea") { ttt = Array(9).fill(""); drawTtt(); } if (id === "minesArea") initMines(); if (id === "g2048Area") init2048();
+      if (id === "sudokuArea") initSudoku(); if (id === "memArea") initMem(); if (id === "simonArea") initSimon(); if (id === "pongArea") startPong();
     }
     document.querySelectorAll("[data-game]").forEach(b => b.onclick = () => openGame(b.dataset.game));
 
-    // Truco Español
     let tScore=[0,0], tHand=[], tCpu=[], tTable=[];
-    const PALOS_ES = [{n:"Espada",s:"⚔️"},{n:"Basto",s:"🪵"},{n:"Oro",s:"🪙"},{n:"Copa",s:"🏆"}];
-    const VAL_ES = [
-      {n:"1",v:1,p:14},{n:"7",v:7,p:12},{n:"3",v:3,p:10},{n:"2",v:2,p:9},
-      {n:"12",v:0,p:7},{n:"11",v:0,p:6},{n:"10",v:0,p:5},{n:"6",v:6,p:4},{n:"5",v:5,p:3},{n:"4",v:4,p:2}
-    ];
-    function randEs(){
-      const x=VAL_ES[Math.floor(Math.random()*VAL_ES.length)];
-      const pa=PALOS_ES[Math.floor(Math.random()*4)];
-      const p = x.n==="1"&&pa.n==="Espada"?14:x.n==="1"&&pa.n==="Basto"?13:x.p;
-      return { rank:x.n, suit:pa.s, label:`${x.n} de ${pa.n}`, v:x.v, p, red:pa.n==="Oro"||pa.n==="Copa" };
-    }
-    function initTruco(){ tHand=[randEs(),randEs(),randEs()]; tCpu=[randEs(),randEs(),randEs()]; tTable=[]; drawTruco(); gameStatus.textContent="Truco Español: elegí una carta de tu mano"; }
+    const PALOS_ES=[{n:"Espada",s:"⚔️"},{n:"Basto",s:"🪵"},{n:"Oro",s:"🪙"},{n:"Copa",s:"🏆"}];
+    const VAL_ES=[{n:"1",v:1,p:14},{n:"7",v:7,p:12},{n:"3",v:3,p:10},{n:"2",v:2,p:9},{n:"12",v:0,p:7},{n:"11",v:0,p:6},{n:"10",v:0,p:5},{n:"6",v:6,p:4},{n:"5",v:5,p:3},{n:"4",v:4,p:2}];
+    function randEs(){const x=VAL_ES[Math.floor(Math.random()*VAL_ES.length)],pa=PALOS_ES[Math.floor(Math.random()*4)];return{rank:x.n,suit:pa.s,label:`${x.n} de ${pa.n}`,v:x.v,p:x.n==="1"&&pa.n==="Espada"?14:x.n==="1"&&pa.n==="Basto"?13:x.p,red:pa.n==="Oro"||pa.n==="Copa"};}
+    function initTruco(){tHand=[randEs(),randEs(),randEs()];tCpu=[randEs(),randEs(),randEs()];tTable=[];drawTruco();gameStatus.textContent="Truco Español: elegí una carta";}
     function drawTruco(){
       document.getElementById("trucoScore").textContent=`Vos: ${tScore[0]} | Máquina: ${tScore[1]}`;
-      const cpuEl=document.getElementById("trucoCpuCards"); cpuEl.innerHTML="";
-      tCpu.forEach(()=>cpuEl.appendChild(makePlayingCardEl({ rank:"?", suit:"?", faceDown:true })));
-
-      const tblEl=document.getElementById("trucoTableCards"); tblEl.innerHTML="";
-      tTable.forEach(item=>{
-        tblEl.appendChild(makePlayingCardEl({ rank:item.card.rank, suit:item.card.suit, red:item.card.red }));
-      });
-
-      const handEl=document.getElementById("trucoHand"); handEl.innerHTML="";
-      tHand.forEach((c,i)=>{
-        handEl.appendChild(makePlayingCardEl({
-          rank:c.rank, suit:c.suit, red:c.red,
-          onClick:()=>{
-            const cpuCard = tCpu.pop() || randEs();
-            tHand.splice(i,1);
-            tTable = [{ who:"pc", card:cpuCard }, { who:"vos", card:c }];
-            if (c.p >= cpuCard.p) { tScore[0]++; gameStatus.textContent=`Ganaste la baza (${c.label} vs ${cpuCard.label})`; }
-            else { tScore[1]++; gameStatus.textContent=`Perdiste la baza (${c.label} vs ${cpuCard.label})`; }
-            drawTruco();
-            if (!tHand.length) setTimeout(initTruco, 1400);
-          }
-        }));
-      });
+      const cpuEl=document.getElementById("trucoCpuCards");cpuEl.innerHTML="";tCpu.forEach(()=>cpuEl.appendChild(makePlayingCardEl({rank:"?",suit:"?",faceDown:true})));
+      const tblEl=document.getElementById("trucoTableCards");tblEl.innerHTML="";tTable.forEach(item=>tblEl.appendChild(makePlayingCardEl({rank:item.card.rank,suit:item.card.suit,red:item.card.red})));
+      const handEl=document.getElementById("trucoHand");handEl.innerHTML="";
+      tHand.forEach((c,i)=>handEl.appendChild(makePlayingCardEl({rank:c.rank,suit:c.suit,red:c.red,onClick:()=>{const cpuCard=tCpu.pop()||randEs();tHand.splice(i,1);tTable=[{who:"pc",card:cpuCard},{who:"vos",card:c}];if(c.p>=cpuCard.p){tScore[0]++;gameStatus.textContent=`Ganaste (${c.label} vs ${cpuCard.label})`;}else{tScore[1]++;gameStatus.textContent=`Perdiste (${c.label} vs ${cpuCard.label})`;}drawTruco();if(!tHand.length)setTimeout(initTruco,1400);}})));
     }
-    document.getElementById("trucoEnvido").onclick=()=>{tScore[0]+=2;drawTruco();gameStatus.textContent="Envido ganado (+2)";};
-    document.getElementById("trucoTruco").onclick=()=>{tScore[0]+=2;drawTruco();gameStatus.textContent="¡Truco! La PC se fue al mazo (+2)";};
+    document.getElementById("trucoEnvido").onclick=()=>{tScore[0]+=2;drawTruco();gameStatus.textContent="Envido (+2)";};
+    document.getElementById("trucoTruco").onclick=()=>{tScore[0]+=2;drawTruco();gameStatus.textContent="¡Truco! (+2)";};
     document.getElementById("resetTruco").onclick=initTruco;
 
-    // Solitario Clásico
-    let solStock=[], solWaste=[], solCols=[], solFound=0;
-    const SUITS_USA=["♠","♥","♦","♣"], RANKS_USA=["A","2","3","4","5","6","7","8","9","10","J","Q","K"];
-    function makeDeckUSA(){ const d=[]; for(const s of SUITS_USA)for(let i=0;i<13;i++)d.push({rank:RANKS_USA[i],v:i+1,suit:s,red:s==="♥"||s==="♦"}); return d.sort(()=>Math.random()-.5); }
-    function initSol(){
-      const d=makeDeckUSA(); solCols=[]; solFound=0; solWaste=[];
-      for(let c=0;c<7;c++){ const col=[]; for(let r=0;r<=c;r++)col.push({...d.pop(),face:r===c}); solCols.push(col); }
-      solStock=d; drawSol(); gameStatus.textContent="Solitario Clásico: tocá una carta para pasarla a bases o moverla";
-    }
-    function drawSol(){
-      document.getElementById("solWaste").textContent=`Mazo: ${solStock.length} | Descarte: ${solWaste.length?solWaste[solWaste.length-1].rank+solWaste[solWaste.length-1].suit:"-"}`;
-      document.getElementById("solFound").textContent=`Bases: ${solFound}/52`;
-      const el=document.getElementById("solCols"); el.innerHTML="";
-      solCols.forEach((col,ci)=>{
-        const box=document.createElement("div"); box.className="kl-col";
-        col.forEach((card,ri)=>{
-          box.appendChild(makePlayingCardEl({
-            rank:card.rank, suit:card.suit, red:card.red, faceDown:!card.face,
-            onClick:()=>{
-              if(!card.face){ card.face=true; drawSol(); return; }
-              if(ri===col.length-1 && card.v===solFound%13+1){ solFound++; col.pop(); if(col.length)col[col.length-1].face=true; drawSol(); return; }
-              const dest=(ci+1)%7; solCols[dest].push(card); col.splice(ri,1); if(col.length)col[col.length-1].face=true; drawSol();
-            }
-          }));
-        });
-        el.appendChild(box);
-      });
-    }
-    document.getElementById("solDraw").onclick=()=>{
-      if(!solStock.length){ solStock=solWaste.reverse().map(c=>({...c,face:false})); solWaste=[]; }
-      else { const c=solStock.pop(); c.face=true; solWaste.push(c); solCols[solWaste.length%7].push(c); }
-      drawSol();
-    };
+    let solStock=[],solWaste=[],solCols=[],solFound=0;
+    const SUITS_USA=["♠","♥","♦","♣"],RANKS_USA=["A","2","3","4","5","6","7","8","9","10","J","Q","K"];
+    function makeDeckUSA(){const d=[];for(const s of SUITS_USA)for(let i=0;i<13;i++)d.push({rank:RANKS_USA[i],v:i+1,suit:s,red:s==="♥"||s==="♦"});return d.sort(()=>Math.random()-.5);}
+    function initSol(){const d=makeDeckUSA();solCols=[];solFound=0;solWaste=[];for(let c=0;c<7;c++){const col=[];for(let r=0;r<=c;r++)col.push({...d.pop(),face:r===c});solCols.push(col);}solStock=d;drawSol();}
+    function drawSol(){document.getElementById("solWaste").textContent=`Mazo: ${solStock.length} | Descarte: ${solWaste.length?solWaste[solWaste.length-1].rank+solWaste[solWaste.length-1].suit:"-"}`;document.getElementById("solFound").textContent=`Bases: ${solFound}/52`;const el=document.getElementById("solCols");el.innerHTML="";solCols.forEach((col,ci)=>{const box=document.createElement("div");box.className="kl-col";col.forEach((card,ri)=>box.appendChild(makePlayingCardEl({rank:card.rank,suit:card.suit,red:card.red,faceDown:!card.face,onClick:()=>{if(!card.face){card.face=true;drawSol();return;}if(ri===col.length-1&&card.v===solFound%13+1){solFound++;col.pop();if(col.length)col[col.length-1].face=true;drawSol();return;}const dest=(ci+1)%7;solCols[dest].push(card);col.splice(ri,1);if(col.length)col[col.length-1].face=true;drawSol();}})));el.appendChild(box);});}
+    document.getElementById("solDraw").onclick=()=>{if(!solStock.length){solStock=solWaste.reverse().map(c=>({...c,face:false}));solWaste=[];}else{const c=solStock.pop();c.face=true;solWaste.push(c);solCols[solWaste.length%7].push(c);}drawSol();};
     document.getElementById("resetSol").onclick=initSol;
 
-    // Blackjack USA
-    let bjDeck=[], bjP=[], bjD=[], bjStandDone=false;
+    let bjDeck=[],bjP=[],bjD=[],bjStandDone=false;
     const bjVal=h=>{let s=0,a=0;for(const c of h){if(c.v===1){s+=11;a++;}else s+=Math.min(10,c.v);}while(s>21&&a){s-=10;a--;}return s;};
-    function initBj(){ bjDeck=makeDeckUSA(); bjP=[bjDeck.pop(),bjDeck.pop()]; bjD=[bjDeck.pop(),bjDeck.pop()]; bjStandDone=false; drawBj(); gameStatus.textContent="Blackjack USA: carta tapada de la PC — pedí o plantate"; }
-    function drawBj(){
-      const dEl=document.getElementById("bjDealerCards"); dEl.innerHTML="";
-      bjD.forEach((c,i)=>{
-        const hide = !bjStandDone && i === 1;
-        dEl.appendChild(makePlayingCardEl({ rank:c.rank, suit:c.suit, red:c.red, faceDown:hide }));
-      });
-      document.getElementById("bjDealerLabel").textContent = bjStandDone ? `Crupier (${bjVal(bjD)})` : "Crupier (1 carta tapada)";
-
-      const pEl=document.getElementById("bjPlayerCards"); pEl.innerHTML="";
-      bjP.forEach(c=>pEl.appendChild(makePlayingCardEl({ rank:c.rank, suit:c.suit, red:c.red })));
-      document.getElementById("bjPlayerLabel").textContent = `Tu mano (${bjVal(bjP)})`;
-    }
-    document.getElementById("bjHit").onclick=()=>{
-      if(bjStandDone)return;
-      bjP.push(bjDeck.pop()); drawBj();
-      if(bjVal(bjP)>21){ bjStandDone=true; drawBj(); gameStatus.textContent="Te pasaste de 21"; }
-    };
-    document.getElementById("bjStand").onclick=()=>{
-      bjStandDone=true;
-      while(bjVal(bjD)<17)bjD.push(bjDeck.pop());
-      drawBj();
-      const p=bjVal(bjP),d=bjVal(bjD);
-      gameStatus.textContent=d>21||p>d?`¡Ganaste! (${p} vs ${d})`:p===d?`Empate (${p})`:`Gana el crupier (${d} vs ${p})`;
-    };
+    function initBj(){bjDeck=makeDeckUSA();bjP=[bjDeck.pop(),bjDeck.pop()];bjD=[bjDeck.pop(),bjDeck.pop()];bjStandDone=false;drawBj();}
+    function drawBj(){const dEl=document.getElementById("bjDealerCards");dEl.innerHTML="";bjD.forEach((c,i)=>dEl.appendChild(makePlayingCardEl({rank:c.rank,suit:c.suit,red:c.red,faceDown:!bjStandDone&&i===1})));document.getElementById("bjDealerLabel").textContent=bjStandDone?`Crupier (${bjVal(bjD)})`:"Crupier (1 carta tapada)";const pEl=document.getElementById("bjPlayerCards");pEl.innerHTML="";bjP.forEach(c=>pEl.appendChild(makePlayingCardEl({rank:c.rank,suit:c.suit,red:c.red})));document.getElementById("bjPlayerLabel").textContent=`Tu mano (${bjVal(bjP)})`;}
+    document.getElementById("bjHit").onclick=()=>{if(bjStandDone)return;bjP.push(bjDeck.pop());drawBj();if(bjVal(bjP)>21){bjStandDone=true;drawBj();gameStatus.textContent="Te pasaste de 21";}};
+    document.getElementById("bjStand").onclick=()=>{bjStandDone=true;while(bjVal(bjD)<17)bjD.push(bjDeck.pop());drawBj();const p=bjVal(bjP),d=bjVal(bjD);gameStatus.textContent=d>21||p>d?`¡Ganaste! (${p} vs ${d})`:p===d?`Empate (${p})`:`Gana el crupier (${d} vs ${p})`;};
     document.getElementById("resetBj").onclick=initBj;
 
-    // Poker 5 Cartas
-    let pkDeck=[], pkHand=[], pkCpu=[], pkHold=[], pkRevealed=false;
-    function initPoker(){ pkDeck=makeDeckUSA(); pkHand=[0,1,2,3,4].map(()=>pkDeck.pop()); pkCpu=[0,1,2,3,4].map(()=>pkDeck.pop()); pkHold=Array(5).fill(false); pkRevealed=false; drawPoker(); gameStatus.textContent="Poker: marcá cartas para cambiar y tocá Cambiar y ver rival"; }
-    function handScore(h){ return h.reduce((a,c)=>a+c.v*10,0) + new Set(h.map(c=>c.suit)).size*-5; }
-    function drawPoker(){
-      const cEl=document.getElementById("pokerCpuCards"); cEl.innerHTML="";
-      pkCpu.forEach(c=>cEl.appendChild(makePlayingCardEl({ rank:c.rank, suit:c.suit, red:c.red, faceDown:!pkRevealed })));
-      document.getElementById("pokerCpuLabel").textContent = pkRevealed ? `Mano de la PC (${handScore(pkCpu)} pts)` : "Mano de la PC (boca abajo)";
-
-      const pEl=document.getElementById("pokerHand"); pEl.innerHTML="";
-      pkHand.forEach((c,i)=>pEl.appendChild(makePlayingCardEl({
-        rank:c.rank, suit:c.suit, red:c.red, selected:pkHold[i],
-        onClick:()=>{ if(!pkRevealed){ pkHold[i]=!pkHold[i]; drawPoker(); } }
-      })));
-    }
-    document.getElementById("pokerDraw").onclick=()=>{
-      for(let i=0;i<5;i++)if(pkHold[i])pkHand[i]=pkDeck.pop();
-      pkHold=Array(5).fill(false); pkRevealed=true; drawPoker();
-      const p=handScore(pkHand), d=handScore(pkCpu);
-      gameStatus.textContent = p>=d ? `¡Ganaste la mano! (${p} vs ${d})` : `Ganó la PC (${d} vs ${p})`;
-    };
+    let pkDeck=[],pkHand=[],pkCpu=[],pkHold=[],pkRevealed=false;
+    function initPoker(){pkDeck=makeDeckUSA();pkHand=[0,1,2,3,4].map(()=>pkDeck.pop());pkCpu=[0,1,2,3,4].map(()=>pkDeck.pop());pkHold=Array(5).fill(false);pkRevealed=false;drawPoker();}
+    const handScore=h=>h.reduce((a,c)=>a+c.v*10,0)+new Set(h.map(c=>c.suit)).size*-5;
+    function drawPoker(){const cEl=document.getElementById("pokerCpuCards");cEl.innerHTML="";pkCpu.forEach(c=>cEl.appendChild(makePlayingCardEl({rank:c.rank,suit:c.suit,red:c.red,faceDown:!pkRevealed})));document.getElementById("pokerCpuLabel").textContent=pkRevealed?`PC (${handScore(pkCpu)} pts)`:"PC (boca abajo)";const pEl=document.getElementById("pokerHand");pEl.innerHTML="";pkHand.forEach((c,i)=>pEl.appendChild(makePlayingCardEl({rank:c.rank,suit:c.suit,red:c.red,selected:pkHold[i],onClick:()=>{if(!pkRevealed){pkHold[i]=!pkHold[i];drawPoker();}}})));}
+    document.getElementById("pokerDraw").onclick=()=>{for(let i=0;i<5;i++)if(pkHold[i])pkHand[i]=pkDeck.pop();pkHold=Array(5).fill(false);pkRevealed=true;drawPoker();gameStatus.textContent=handScore(pkHand)>=handScore(pkCpu)?"¡Ganaste!":"Ganó la PC";};
     document.getElementById("resetPoker").onclick=initPoker;
 
-    // Escoba del 15
-    let esTable=[], esHand=[], esCpu=[];
-    function initEscoba(){
-      esTable=[{rank:"5",suit:"🪙",v:5,red:true},{rank:"4",suit:"🏆",v:4,red:true},{rank:"6",suit:"🪵",v:6,red:false}];
-      esHand=[{rank:"6",suit:"🪙",v:6,red:true},{rank:"7",suit:"⚔️",v:7,red:false},{rank:"3",suit:"🏆",v:3,red:true}];
-      esCpu=[{rank:"5",suit:"⚔️",v:5,red:false},{rank:"4",suit:"🪙",v:4,red:true},{rank:"2",suit:"🏆",v:2,red:true}];
-      drawEscoba(); gameStatus.textContent="Escoba del 15: tocá una carta tuya";
-    }
-    function drawEscoba(){
-      const cEl=document.getElementById("escobaCpu"); cEl.innerHTML="";
-      esCpu.forEach(()=>cEl.appendChild(makePlayingCardEl({ rank:"?", suit:"?", faceDown:true })));
-
-      const tEl=document.getElementById("escobaTable"); tEl.innerHTML="";
-      esTable.forEach(c=>tEl.appendChild(makePlayingCardEl({ rank:c.rank, suit:c.suit, red:c.red })));
-
-      const hEl=document.getElementById("escobaHand"); hEl.innerHTML="";
-      esHand.forEach((c,i)=>hEl.appendChild(makePlayingCardEl({
-        rank:c.rank, suit:c.suit, red:c.red,
-        onClick:()=>{
-          const sum=esTable.reduce((a,b)=>a+b.v,0)+c.v;
-          esHand.splice(i,1); esCpu.pop();
-          gameStatus.textContent = sum===15 ? "¡Escoba del 15!" : `Jugaste ${c.rank}${c.suit} (mesa + carta = ${sum})`;
-          if(!esHand.length) initEscoba(); else drawEscoba();
-        }
-      })));
-    }
+    let esTable=[],esHand=[],esCpu=[];
+    function initEscoba(){esTable=[{rank:"5",suit:"🪙",v:5,red:true},{rank:"4",suit:"🏆",v:4,red:true},{rank:"6",suit:"🪵",v:6,red:false}];esHand=[{rank:"6",suit:"🪙",v:6,red:true},{rank:"7",suit:"⚔️",v:7,red:false},{rank:"3",suit:"🏆",v:3,red:true}];esCpu=[{rank:"5",suit:"⚔️",v:5,red:false},{rank:"4",suit:"🪙",v:4,red:true},{rank:"2",suit:"🏆",v:2,red:true}];drawEscoba();}
+    function drawEscoba(){const cEl=document.getElementById("escobaCpu");cEl.innerHTML="";esCpu.forEach(()=>cEl.appendChild(makePlayingCardEl({rank:"?",suit:"?",faceDown:true})));const tEl=document.getElementById("escobaTable");tEl.innerHTML="";esTable.forEach(c=>tEl.appendChild(makePlayingCardEl({rank:c.rank,suit:c.suit,red:c.red})));const hEl=document.getElementById("escobaHand");hEl.innerHTML="";esHand.forEach((c,i)=>hEl.appendChild(makePlayingCardEl({rank:c.rank,suit:c.suit,red:c.red,onClick:()=>{const sum=esTable.reduce((a,b)=>a+b.v,0)+c.v;esHand.splice(i,1);esCpu.pop();gameStatus.textContent=sum===15?"¡Escoba del 15!":`Jugaste ${c.rank}${c.suit}`;if(!esHand.length)initEscoba();else drawEscoba();}})));}
     document.getElementById("resetEscoba").onclick=initEscoba;
 
-    // Sudoku
     const BASE_SUDOKU=[5,3,0,0,7,0,0,0,0,6,0,0,1,9,5,0,0,0,0,9,8,0,0,0,0,6,0,8,0,0,0,6,0,0,0,3,4,0,0,8,0,3,0,0,1,7,0,0,0,2,0,0,0,6,0,6,0,0,0,0,2,8,0,0,0,0,4,1,9,0,0,5,0,0,0,0,8,0,0,7,9];
-    let sudGrid=[];
-    function initSudoku(){ sudGrid=[...BASE_SUDOKU]; drawSudoku(); gameStatus.textContent="Sudoku listo"; }
-    function drawSudoku(){
-      const el=document.getElementById("sudokuBoard"); el.innerHTML="";
-      sudGrid.forEach((v,i)=>{const inp=document.createElement("input");inp.className="cell-sm";inp.maxLength=1;inp.value=v||"";inp.oninput=()=>{sudGrid[i]=Number(inp.value.replace(/[^1-9]/g,""))||0;};el.appendChild(inp);});
-    }
-    document.getElementById("resetSudoku").onclick=initSudoku;
+    let sudGrid=[];function initSudoku(){sudGrid=[...BASE_SUDOKU];drawSudoku();}function drawSudoku(){const el=document.getElementById("sudokuBoard");el.innerHTML="";sudGrid.forEach((v,i)=>{const inp=document.createElement("input");inp.className="cell-sm";inp.maxLength=1;inp.value=v||"";inp.oninput=()=>{sudGrid[i]=Number(inp.value.replace(/[^1-9]/g,""))||0;};el.appendChild(inp);});}document.getElementById("resetSudoku").onclick=initSudoku;
 
-    // Juegos de tablero / arcade
-    let chess = typeof Chess !== "undefined" ? new Chess() : null, chessSel = null;
-    const GLYPHS = { p:"♟", r:"♜", n:"♞", b:"♝", q:"♛", k:"♚", P:"♙", R:"♖", N:"♘", B:"♗", Q:"♕", K:"♔" };
-    function drawChess() {
-      const b = document.getElementById("chessBoard"); b.innerHTML = "";
-      if (!chess) { gameStatus.textContent = "Ajedrez requiere chess.js"; return; }
-      const files = "abcdefgh";
-      for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
-        const sq = files[c] + (8 - r), p = chess.get(sq), cell = document.createElement("div");
-        cell.className = "cell " + ((r+c)%2===0?"light":"dark") + (chessSel===sq?" sel":"");
-        if (p) cell.textContent = GLYPHS[p.color==="w"?p.type.toUpperCase():p.type];
-        cell.onclick = () => {
-          if (chess.turn()!=="w"||chess.game_over()) return;
-          if (!chessSel) { chessSel = sq; drawChess(); return; }
-          const m = chess.move({ from: chessSel, to: sq, promotion: "q" }); chessSel = null; drawChess();
-          if (m && !chess.game_over()) setTimeout(() => { const mv = chess.moves(); if (mv.length) chess.move(mv[Math.floor(Math.random()*mv.length)]); drawChess(); }, 250);
-        };
-        b.appendChild(cell);
-      }
-      gameStatus.textContent = chess.game_over() ? "Ajedrez: fin" : (chess.turn()==="w"?"Ajedrez: tu turno":"Turno de la PC...");
-    }
-    document.getElementById("resetChess").onclick = () => { chess = typeof Chess !== "undefined" ? new Chess() : null; chessSel = null; drawChess(); };
+    let chess=typeof Chess!=="undefined"?new Chess():null,chessSel=null;
+    const GLYPHS={p:"♟",r:"♜",n:"♞",b:"♝",q:"♛",k:"♚",P:"♙",R:"♖",N:"♘",B:"♗",Q:"♕",K:"♔"};
+    function drawChess(){const b=document.getElementById("chessBoard");b.innerHTML="";if(!chess)return;const files="abcdefgh";for(let r=0;r<8;r++)for(let c=0;c<8;c++){const sq=files[c]+(8-r),p=chess.get(sq),cell=document.createElement("div");cell.className="cell "+((r+c)%2===0?"light":"dark")+(chessSel===sq?" sel":"");if(p)cell.textContent=GLYPHS[p.color==="w"?p.type.toUpperCase():p.type];cell.onclick=()=>{if(chess.turn()!=="w"||chess.game_over())return;if(!chessSel){chessSel=sq;drawChess();return;}const m=chess.move({from:chessSel,to:sq,promotion:"q"});chessSel=null;drawChess();if(m&&!chess.game_over())setTimeout(()=>{const mv=chess.moves();if(mv.length)chess.move(mv[Math.floor(Math.random()*mv.length)]);drawChess();},250);};b.appendChild(cell);}}
+    document.getElementById("resetChess").onclick=()=>{chess=typeof Chess!=="undefined"?new Chess():null;chessSel=null;drawChess();};
 
-    let chk = [], chkTurn = "r", chkSel = null;
-    function initCheckers() { chk = Array.from({length:8},(_,r)=>Array.from({length:8},(_,c)=>((r+c)%2===1?(r<3?"b":r>4?"r":""):""))); chkTurn="r"; chkSel=null; drawCheckers(); }
-    function drawCheckers() {
-      const el = document.getElementById("checkersBoard"); el.innerHTML = "";
-      for (let r=0;r<8;r++) for (let c=0;c<8;c++) {
-        const v=chk[r][c], cell=document.createElement("div");
-        cell.className="cell "+((r+c)%2===0?"light":"dark")+(chkSel&&chkSel[0]===r&&chkSel[1]===c?" sel":"");
-        cell.textContent=v==="r"?"🔴":v==="R"?"👑":v==="b"?"⚫":v==="B"?"♚":"";
-        cell.onclick=()=>{ if(chkTurn!=="r")return; if(v==="r"||v==="R"){chkSel=[r,c];drawCheckers();return;} if(chkSel&&!v&&moveChk(chkSel[0],chkSel[1],r,c,"r")){chkSel=null;chkTurn="b";drawCheckers();setTimeout(aiChk,250);} };
-        el.appendChild(cell);
-      }
-      gameStatus.textContent = chkTurn==="r"?"Damas: tu turno":"Damas: turno de la PC...";
-    }
+    let chk=[],chkTurn="r",chkSel=null;
+    function initCheckers(){chk=Array.from({length:8},(_,r)=>Array.from({length:8},(_,c)=>((r+c)%2===1?(r<3?"b":r>4?"r":""):"")));chkTurn="r";chkSel=null;drawCheckers();}
+    function drawCheckers(){const el=document.getElementById("checkersBoard");el.innerHTML="";for(let r=0;r<8;r++)for(let c=0;c<8;c++){const v=chk[r][c],cell=document.createElement("div");cell.className="cell "+((r+c)%2===0?"light":"dark")+(chkSel&&chkSel[0]===r&&chkSel[1]===c?" sel":"");cell.textContent=v==="r"?"🔴":v==="R"?"👑":v==="b"?"⚫":v==="B"?"♚":"";cell.onclick=()=>{if(chkTurn!=="r")return;if(v==="r"||v==="R"){chkSel=[r,c];drawCheckers();return;}if(chkSel&&!v&&moveChk(chkSel[0],chkSel[1],r,c,"r")){chkSel=null;chkTurn="b";drawCheckers();setTimeout(aiChk,250);}};el.appendChild(cell);}}
     function moveChk(r1,c1,r2,c2,side){const p=chk[r1][c1];if(!p||p.toLowerCase()!==side)return false;const dr=r2-r1,dc=c2-c1,k=p==="R"||p==="B",ok=k||(side==="r"?dr<0:dr>0);if(Math.abs(dr)===1&&Math.abs(dc)===1&&ok){chk[r2][c2]=(side==="r"&&r2===0)?"R":(side==="b"&&r2===7)?"B":p;chk[r1][c1]="";return true;}if(Math.abs(dr)===2&&Math.abs(dc)===2&&ok){const mr=(r1+r2)/2,mc=(c1+c2)/2,mid=chk[mr][mc];if(mid&&mid.toLowerCase()!==side){chk[r2][c2]=(side==="r"&&r2===0)?"R":(side==="b"&&r2===7)?"B":p;chk[r1][c1]="";chk[mr][mc]="";return true;}}return false;}
     function aiChk(){const caps=[],norm=[];for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(chk[r][c]==="b"||chk[r][c]==="B")for(const[dr,dc]of[[2,-2],[2,2],[-2,-2],[-2,2],[1,-1],[1,1],[-1,-1],[-1,1]]){const nr=r+dr,nc=c+dc;if(nr>=0&&nr<8&&nc>=0&&nc<8&&!chk[nr][nc])(Math.abs(dr)===2?caps:norm).push([r,c,nr,nc]);}for(const[r1,c1,r2,c2]of[...caps.sort(()=>Math.random()-.5),...norm.sort(()=>Math.random()-.5)]){const s=chk.map(x=>[...x]);if(moveChk(r1,c1,r2,c2,"b"))break;chk=s;}chkTurn="r";drawCheckers();}
-    document.getElementById("resetCheckers").onclick = initCheckers;
+    document.getElementById("resetCheckers").onclick=initCheckers;
 
-    let c4 = [];
-    function initC4(){ c4=Array.from({length:6},()=>Array(7).fill(0)); drawC4(); gameStatus.textContent="Conecta 4: tu turno"; }
-    function drawC4(){ const el=document.getElementById("c4Board"); el.innerHTML=""; for(let r=0;r<6;r++)for(let c=0;c<7;c++){const d=document.createElement("div");d.className="c4-cell";d.style.background=c4[r][c]===1?"#facc15":c4[r][c]===2?"#ef4444":"#070d1a";d.onclick=()=>dropC4(c);el.appendChild(d);} }
-    function dropC4(c){for(let r=5;r>=0;r--)if(!c4[r][c]){c4[r][c]=1;drawC4();if(winC4(1)){gameStatus.textContent="Conecta 4: ¡ganaste!";return;}const cols=[0,1,2,3,4,5,6].filter(x=>!c4[0][x]);if(cols.length){const ac=cols[Math.floor(Math.random()*cols.length)];for(let ar=5;ar>=0;ar--)if(!c4[ar][ac]){c4[ar][ac]=2;break;}drawC4();if(winC4(2))gameStatus.textContent="Conecta 4: ganó la PC";}return;}}
-    function winC4(p){for(let r=0;r<6;r++)for(let c=0;c<7;c++)for(const[dr,dc]of[[0,1],[1,0],[1,1],[1,-1]])if(r+3*dr>=0&&r+3*dr<6&&c+3*dc>=0&&c+3*dc<7&&[0,1,2,3].every(k=>c4[r+k*dr][c+k*dc]===p))return true;return false;}
-    document.getElementById("resetC4").onclick = initC4;
-
-    let oth = [];
-    function initOthello(){oth=Array.from({length:8},()=>Array(8).fill(0));oth[3][3]=2;oth[3][4]=1;oth[4][3]=1;oth[4][4]=2;drawOthello();}
-    function flips(r,c,p){if(oth[r][c])return[];const out=[];for(const[dr,dc]of[[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[-1,1],[1,-1],[1,1]]){const tmp=[];let nr=r+dr,nc=c+dc;while(nr>=0&&nr<8&&nc>=0&&nc<8&&oth[nr][nc]===3-p){tmp.push([nr,nc]);nr+=dr;nc+=dc;}if(tmp.length&&nr>=0&&nr<8&&nc>=0&&nc<8&&oth[nr][nc]===p)out.push(...tmp);}return out;}
-    function drawOthello(){const el=document.getElementById("othelloBoard");el.innerHTML="";for(let r=0;r<8;r++)for(let c=0;c<8;c++){const cell=document.createElement("div");cell.className="cell dark";cell.textContent=oth[r][c]===1?"⚫":oth[r][c]===2?"⚪":"";cell.onclick=()=>{const f=flips(r,c,1);if(!f.length)return;oth[r][c]=1;f.forEach(([x,y])=>oth[x][y]=1);const ai=[];for(let x=0;x<8;x++)for(let y=0;y<8;y++){const af=flips(x,y,2);if(af.length)ai.push([x,y,af]);}if(ai.length){const[ax,ay,af]=ai[Math.floor(Math.random()*ai.length)];oth[ax][ay]=2;af.forEach(([x,y])=>oth[x][y]=2);}drawOthello();};el.appendChild(cell);}gameStatus.textContent="Otello: ⚫ vos vs ⚪ PC";}
-    document.getElementById("resetOthello").onclick = initOthello;
-
-    let ttt = Array(9).fill("");
-    function drawTtt(){const el=document.getElementById("tttBoard");el.innerHTML="";ttt.forEach((v,i)=>{const b=document.createElement("button");b.className="ttt-cell";b.textContent=v;b.onclick=()=>{if(ttt[i]||wTtt())return;ttt[i]="X";if(!wTtt()){const e=ttt.map((x,k)=>x?null:k).filter(x=>x!==null);if(e.length)ttt[e[Math.floor(Math.random()*e.length)]]="O";}drawTtt();};el.appendChild(b);});const w=wTtt();gameStatus.textContent=w?`Tateti: ganó ${w}`:"Tateti: tu turno (X)";}
-    function wTtt(){for(const[a,b,c]of[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]])if(ttt[a]&&ttt[a]===ttt[b]&&ttt[a]===ttt[c])return ttt[a];return "";}
-    document.getElementById("resetTtt").onclick = () => { ttt=Array(9).fill(""); drawTtt(); };
-
-    let mines=[], rev=[];
-    function initMines(){mines=Array.from({length:8},()=>Array(8).fill(0));rev=Array.from({length:8},()=>Array(8).fill(false));let n=0;while(n<10){const r=Math.floor(Math.random()*8),c=Math.floor(Math.random()*8);if(!mines[r][c]){mines[r][c]=1;n++;}}drawMines();}
-    function drawMines(){const el=document.getElementById("minesBoard");el.innerHTML="";for(let r=0;r<8;r++)for(let c=0;c<8;c++){const cell=document.createElement("div");cell.className="cell "+((r+c)%2===0?"light":"dark");cell.textContent=rev[r][c]?(mines[r][c]?"💣":cntM(r,c)||""):"";cell.onclick=()=>{rev[r][c]=true;drawMines();if(mines[r][c])gameStatus.textContent="Buscaminas: ¡Boom!";};el.appendChild(cell);}gameStatus.textContent="Buscaminas activo";}
-    function cntM(r,c){let s=0;for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++)if(mines[r+dr]?.[c+dc])s++;return s;}
-    document.getElementById("resetMines").onclick=initMines;
-
-    let g2048=[];
-    function init2048(){g2048=Array.from({length:4},()=>Array(4).fill(0));add2048();add2048();draw2048();}
-    function add2048(){const e=[];for(let r=0;r<4;r++)for(let c=0;c<4;c++)if(!g2048[r][c])e.push([r,c]);if(e.length){const[r,c]=e[Math.floor(Math.random()*e.length)];g2048[r][c]=Math.random()<.9?2:4;}}
-    function slideRow(row){const a=row.filter(Boolean);for(let i=0;i<a.length-1;i++)if(a[i]===a[i+1]){a[i]*=2;a[i+1]=0;}const b=a.filter(Boolean);while(b.length<4)b.push(0);return b;}
-    function move2048(dir){const prev=JSON.stringify(g2048);if(dir==="left")g2048=g2048.map(slideRow);if(dir==="right")g2048=g2048.map(r=>slideRow([...r].reverse()).reverse());if(dir==="up"||dir==="down"){for(let c=0;c<4;c++){let col=g2048.map(r=>r[c]);col=dir==="up"?slideRow(col):slideRow([...col].reverse()).reverse();for(let r=0;r<4;r++)g2048[r][c]=col[r];}}if(JSON.stringify(g2048)!==prev){add2048();draw2048();}}
-    function draw2048(){const el=document.getElementById("g2048Board");el.innerHTML="";g2048.flat().forEach(v=>{const d=document.createElement("div");d.className="tile-2048";d.textContent=v||"";el.appendChild(d);});gameStatus.textContent="2048 activo";}
-    ["Up","Down","Left","Right"].forEach(d=>document.getElementById("m"+d).onclick=()=>move2048(d.toLowerCase()));
-    document.getElementById("reset2048").onclick=init2048;
-
-    let memCards=[], memOpen=[], memDone=[];
-    function initMem(){const p=["🍕","⚽","🎸","🚗","🎬","🐶","🔥","⭐"];memCards=[...p,...p].sort(()=>Math.random()-.5);memOpen=[];memDone=[];drawMem();}
-    function drawMem(){const el=document.getElementById("memBoard");el.innerHTML="";memCards.forEach((v,i)=>{const b=document.createElement("button");b.className="mem-card";b.textContent=memDone.includes(i)||memOpen.includes(i)?v:"❓";b.onclick=()=>{if(memOpen.length===2||memDone.includes(i)||memOpen.includes(i))return;memOpen.push(i);drawMem();if(memOpen.length===2){const[a,c]=memOpen;if(memCards[a]===memCards[c])memDone.push(a,c);setTimeout(()=>{memOpen=[];drawMem();},500);}};el.appendChild(b);});gameStatus.textContent=`Memotest: ${memDone.length/2}/8 pares`;}
-    document.getElementById("resetMem").onclick=initMem;
-
-    let simSeq=[], simStep=0;
-    function beep(freq){try{const ctx=new(window.AudioContext||window.webkitAudioContext)();const o=ctx.createOscillator();o.frequency.value=freq;o.connect(ctx.destination);o.start();setTimeout(()=>{o.stop();ctx.close();},180);}catch(_){}}
-    function playSimonSeq(){const freqs=[330,440,554,659];simSeq.forEach((n,i)=>setTimeout(()=>{const btn=document.querySelector(`[data-s="${n}"]`);beep(freqs[n]);btn.style.transform="scale(1.06)";setTimeout(()=>btn.style.transform="",160);},i*420));}
-    function initSimon(){simSeq=[Math.floor(Math.random()*4)];simStep=0;gameStatus.textContent="Simon: escuchá y repetí";playSimonSeq();}
-    document.querySelectorAll(".simon-btn").forEach(b=>b.onclick=()=>{const v=+b.dataset.s;beep([330,440,554,659][v]);if(v===simSeq[simStep]){simStep++;if(simStep===simSeq.length){simSeq.push(Math.floor(Math.random()*4));simStep=0;gameStatus.textContent="Ronda "+simSeq.length;setTimeout(playSimonSeq,500);}}else{gameStatus.textContent="Fallaste. Tocá Reiniciar.";}});
-    document.getElementById("resetSimon").onclick=initSimon;
-
-    function startPong(){clearInterval(loopTimer);const cv=document.getElementById("pongCanvas"),ctx=cv.getContext("2d");let py=90,ay=90,bx=210,by=120,vx=3.5,vy=2.5,sp=0,sa=0;const moveP=e=>{const r=cv.getBoundingClientRect();const y=(e.touches?e.touches[0].clientY:e.clientY)-r.top;py=Math.max(0,Math.min(170,y-35));};cv.onmousemove=moveP;cv.ontouchmove=moveP;loopTimer=setInterval(()=>{bx+=vx;by+=vy;if(by<0||by>240)vy*=-1;ay+=(by-(ay+35))*0.08;if(bx<24&&by>py&&by<py+70)vx=Math.abs(vx);if(bx>396&&by>ay&&by<ay+70)vx=-Math.abs(vx);if(bx<0){sa++;bx=210;by=120;}if(bx>420){sp++;bx=210;by=120;}ctx.fillStyle="#020617";ctx.fillRect(0,0,420,240);ctx.fillStyle="#38bdf8";ctx.fillRect(10,py,10,70);ctx.fillStyle="#f59e0b";ctx.fillRect(400,ay,10,70);ctx.fillRect(bx-5,by-5,10,10);gameStatus.textContent=`Ping Pong: Vos ${sp} - ${sa} PC`;},20);}
-    document.getElementById("resetPong").onclick=startPong;
+    let c4=[];function initC4(){c4=Array.from({length:6},()=>Array(7).fill(0));drawC4();}function drawC4(){const el=document.getElementById("c4Board");el.innerHTML="";for(let r=0;r<6;r++)for(let c=0;c<7;c++){const d=document.createElement("div");d.className="c4-cell";d.style.background=c4[r][c]===1?"#facc15":c4[r][c]===2?"#ef4444":"#070d1a";d.onclick=()=>dropC4(c);el.appendChild(d);}}function dropC4(c){for(let r=5;r>=0;r--)if(!c4[r][c]){c4[r][c]=1;drawC4();const cols=[0,1,2,3,4,5,6].filter(x=>!c4[0][x]);if(cols.length){const ac=cols[Math.floor(Math.random()*cols.length)];for(let ar=5;ar>=0;ar--)if(!c4[ar][ac]){c4[ar][ac]=2;break;}drawC4();}return;}}document.getElementById("resetC4").onclick=initC4;
+    let oth=[];function initOthello(){oth=Array.from({length:8},()=>Array(8).fill(0));oth[3][3]=2;oth[3][4]=1;oth[4][3]=1;oth[4][4]=2;drawOthello();}function flips(r,c,p){if(oth[r][c])return[];const out=[];for(const[dr,dc]of[[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[-1,1],[1,-1],[1,1]]){const tmp=[];let nr=r+dr,nc=c+dc;while(nr>=0&&nr<8&&nc>=0&&nc<8&&oth[nr][nc]===3-p){tmp.push([nr,nc]);nr+=dr;nc+=dc;}if(tmp.length&&nr>=0&&nr<8&&nc>=0&&nc<8&&oth[nr][nc]===p)out.push(...tmp);}return out;}function drawOthello(){const el=document.getElementById("othelloBoard");el.innerHTML="";for(let r=0;r<8;r++)for(let c=0;c<8;c++){const cell=document.createElement("div");cell.className="cell dark";cell.textContent=oth[r][c]===1?"⚫":oth[r][c]===2?"⚪":"";cell.onclick=()=>{const f=flips(r,c,1);if(!f.length)return;oth[r][c]=1;f.forEach(([x,y])=>oth[x][y]=1);const ai=[];for(let x=0;x<8;x++)for(let y=0;y<8;y++){const af=flips(x,y,2);if(af.length)ai.push([x,y,af]);}if(ai.length){const[ax,ay,af]=ai[Math.floor(Math.random()*ai.length)];oth[ax][ay]=2;af.forEach(([x,y])=>oth[x][y]=2);}drawOthello();};el.appendChild(cell);}}document.getElementById("resetOthello").onclick=initOthello;
+    let ttt=Array(9).fill("");function drawTtt(){const el=document.getElementById("tttBoard");el.innerHTML="";ttt.forEach((v,i)=>{const b=document.createElement("button");b.className="ttt-cell";b.textContent=v;b.onclick=()=>{if(ttt[i]||wTtt())return;ttt[i]="X";if(!wTtt()){const e=ttt.map((x,k)=>x?null:k).filter(x=>x!==null);if(e.length)ttt[e[Math.floor(Math.random()*e.length)]]="O";}drawTtt();};el.appendChild(b);});}function wTtt(){for(const[a,b,c]of[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]])if(ttt[a]&&ttt[a]===ttt[b]&&ttt[a]===ttt[c])return ttt[a];return "";}document.getElementById("resetTtt").onclick=()=>{ttt=Array(9).fill("");drawTtt();};
+    let mines=[],rev=[];function initMines(){mines=Array.from({length:8},()=>Array(8).fill(0));rev=Array.from({length:8},()=>Array(8).fill(false));let n=0;while(n<10){const r=Math.floor(Math.random()*8),c=Math.floor(Math.random()*8);if(!mines[r][c]){mines[r][c]=1;n++;}}drawMines();}function drawMines(){const el=document.getElementById("minesBoard");el.innerHTML="";for(let r=0;r<8;r++)for(let c=0;c<8;c++){const cell=document.createElement("div");cell.className="cell "+((r+c)%2===0?"light":"dark");cell.textContent=rev[r][c]?(mines[r][c]?"💣":cntM(r,c)||""):"";cell.onclick=()=>{rev[r][c]=true;drawMines();};el.appendChild(cell);}}function cntM(r,c){let s=0;for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++)if(mines[r+dr]?.[c+dc])s++;return s;}document.getElementById("resetMines").onclick=initMines;
+    let g2048=[];function init2048(){g2048=Array.from({length:4},()=>Array(4).fill(0));add2048();add2048();draw2048();}function add2048(){const e=[];for(let r=0;r<4;r++)for(let c=0;c<4;c++)if(!g2048[r][c])e.push([r,c]);if(e.length){const[r,c]=e[Math.floor(Math.random()*e.length)];g2048[r][c]=Math.random()<.9?2:4;}}function slideRow(row){const a=row.filter(Boolean);for(let i=0;i<a.length-1;i++)if(a[i]===a[i+1]){a[i]*=2;a[i+1]=0;}const b=a.filter(Boolean);while(b.length<4)b.push(0);return b;}function move2048(dir){const prev=JSON.stringify(g2048);if(dir==="left")g2048=g2048.map(slideRow);if(dir==="right")g2048=g2048.map(r=>slideRow([...r].reverse()).reverse());if(dir==="up"||dir==="down"){for(let c=0;c<4;c++){let col=g2048.map(r=>r[c]);col=dir==="up"?slideRow(col):slideRow([...col].reverse()).reverse();for(let r=0;r<4;r++)g2048[r][c]=col[r];}}if(JSON.stringify(g2048)!==prev){add2048();draw2048();}}function draw2048(){const el=document.getElementById("g2048Board");el.innerHTML="";g2048.flat().forEach(v=>{const d=document.createElement("div");d.className="tile-2048";d.textContent=v||"";el.appendChild(d);});}["Up","Down","Left","Right"].forEach(d=>document.getElementById("m"+d).onclick=()=>move2048(d.toLowerCase()));document.getElementById("reset2048").onclick=init2048;
+    let memCards=[],memOpen=[],memDone=[];function initMem(){const p=["🍕","⚽","🎸","🚗","🎬","🐶","🔥","⭐"];memCards=[...p,...p].sort(()=>Math.random()-.5);memOpen=[];memDone=[];drawMem();}function drawMem(){const el=document.getElementById("memBoard");el.innerHTML="";memCards.forEach((v,i)=>{const b=document.createElement("button");b.className="mem-card";b.textContent=memDone.includes(i)||memOpen.includes(i)?v:"❓";b.onclick=()=>{if(memOpen.length===2||memDone.includes(i)||memOpen.includes(i))return;memOpen.push(i);drawMem();if(memOpen.length===2){const[a,c]=memOpen;if(memCards[a]===memCards[c])memDone.push(a,c);setTimeout(()=>{memOpen=[];drawMem();},500);}};el.appendChild(b);});}document.getElementById("resetMem").onclick=initMem;
+    let simSeq=[],simStep=0;function beep(freq){try{const ctx=new(window.AudioContext||window.webkitAudioContext)();const o=ctx.createOscillator();o.frequency.value=freq;o.connect(ctx.destination);o.start();setTimeout(()=>{o.stop();ctx.close();},180);}catch(_){}}function playSimonSeq(){const freqs=[330,440,554,659];simSeq.forEach((n,i)=>setTimeout(()=>{const btn=document.querySelector(`[data-s="${n}"]`);beep(freqs[n]);btn.style.transform="scale(1.06)";setTimeout(()=>btn.style.transform="",160);},i*420));}function initSimon(){simSeq=[Math.floor(Math.random()*4)];simStep=0;playSimonSeq();}document.querySelectorAll(".simon-btn").forEach(b=>b.onclick=()=>{const v=+b.dataset.s;beep([330,440,554,659][v]);if(v===simSeq[simStep]){simStep++;if(simStep===simSeq.length){simSeq.push(Math.floor(Math.random()*4));simStep=0;setTimeout(playSimonSeq,500);}}else{gameStatus.textContent="Fallaste.";}});document.getElementById("resetSimon").onclick=initSimon;
+    function startPong(){clearInterval(loopTimer);const cv=document.getElementById("pongCanvas"),ctx=cv.getContext("2d");let py=90,ay=90,bx=210,by=120,vx=3.5,vy=2.5,sp=0,sa=0;const moveP=e=>{const r=cv.getBoundingClientRect();const y=(e.touches?e.touches[0].clientY:e.clientY)-r.top;py=Math.max(0,Math.min(170,y-35));};cv.onmousemove=moveP;cv.ontouchmove=moveP;loopTimer=setInterval(()=>{bx+=vx;by+=vy;if(by<0||by>240)vy*=-1;ay+=(by-(ay+35))*0.08;if(bx<24&&by>py&&by<py+70)vx=Math.abs(vx);if(bx>396&&by>ay&&by<ay+70)vx=-Math.abs(vx);if(bx<0){sa++;bx=210;by=120;}if(bx>420){sp++;bx=210;by=120;}ctx.fillStyle="#020617";ctx.fillRect(0,0,420,240);ctx.fillStyle="#38bdf8";ctx.fillRect(10,py,10,70);ctx.fillStyle="#f59e0b";ctx.fillRect(400,ay,10,70);ctx.fillRect(bx-5,by-5,10,10);gameStatus.textContent=`Ping Pong: Vos ${sp} - ${sa} PC`;},20);}document.getElementById("resetPong").onclick=startPong;
 
     document.querySelectorAll(".tab").forEach(b => b.onclick = () => loadCat(b.dataset.cat));
     document.getElementById("prevBtn").onclick = () => { const l = filtered(); if (l.length) playAt((idx - 1 + l.length) % l.length); };
@@ -939,19 +610,59 @@
     document.getElementById("fullscreenBtn").onclick = toggleTvFullscreen;
     q.oninput = render; country.onchange = render;
 
-    // --- SESIÓN ÚNICA POR DNI + EXCEPCIÓN ADMIN (SUPABASE EDGE FUNCTION) ---
+    // --- ACCESO, PRUEBA 2 DÍAS, VENCIMIENTO DÍA 10 Y EXCEPCIÓN ADMIN ---
     const AUTH_API = "https://optiexpimacnbutxjyvc.supabase.co/functions/v1/session";
     const ADMIN_DNIS = new Set(["25003638"]);
+    const TRIAL_MS = 2 * 24 * 60 * 60 * 1000;
+    const REG_KEY = "vixi_user_reg_v1";
     const deviceId = localStorage.getItem("vixi_device_id") || (() => {
       const id = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2));
-      localStorage.setItem("vixi_device_id", id);
-      return id;
+      localStorage.setItem("vixi_device_id", id); return id;
     })();
-    let sessionToken = sessionStorage.getItem("vixi_session_token") || "";
-    let heartbeatId = null;
+    let sessionToken = sessionStorage.getItem("vixi_session_token") || "", heartbeatId = null;
 
-    function unlockApp() {
+    function loadReg() { try { return JSON.parse(localStorage.getItem(REG_KEY) || "null"); } catch (_) { return null; } }
+    function saveReg(obj) { try { localStorage.setItem(REG_KEY, JSON.stringify(obj)); } catch (_) {} }
+
+    function nextDueDay10(now = new Date()) {
+      const y = now.getFullYear(), m = now.getMonth();
+      const candidate = new Date(y, m, 10, 23, 59, 59);
+      return now <= candidate ? candidate : new Date(y, m + 1, 10, 23, 59, 59);
+    }
+
+    function evaluateAccess(reg) {
+      if (!reg || !reg.dni) return { ok: false, reason: "Completá Nombre, Apellido y DNI para activar tu prueba de 2 días." };
+      if (ADMIN_DNIS.has(reg.dni)) return { ok: true, label: "Admin exento (25003638)" };
+      if (reg.blocked) return { ok: false, reason: "Cuenta bloqueada. Realizá la transferencia para reactivar." };
+      const now = Date.now();
+      if (reg.paidUntil) {
+        if (now > reg.paidUntil) return { ok: false, reason: "Membresía vencida (vencimiento día 10). Transferí para continuar." };
+        return { ok: true, label: `Membresía activa hasta ${new Date(reg.paidUntil).toLocaleDateString("es-AR")}` };
+      }
+      const trialEnd = (reg.registeredAt || now) + TRIAL_MS;
+      if (now > trialEnd) return { ok: false, reason: "Tu prueba gratis de 2 días venció. Transferí la membresía para continuar." };
+      const restHs = Math.max(1, Math.ceil((trialEnd - now) / 3600000));
+      return { ok: true, label: `Prueba 2 días: ~${restHs}h restantes` };
+    }
+
+    function syncUserToAdmin(reg) {
+      fetch(`${AUTH_API}/claim`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          dni: reg.dni,
+          nombre: reg.nombre || "",
+          apellido: reg.apellido || "",
+          deviceId,
+          trialEndsAt: (reg.registeredAt || Date.now()) + TRIAL_MS,
+          dueDay: 10
+        })
+      }).catch(() => {});
+    }
+
+    function unlockApp(label) {
       document.getElementById("lockScreen").style.display = "none";
+      document.getElementById("membershipBadge").textContent = label ? `• ${label}` : "";
       if (!items.length) loadCat("argentina");
     }
 
@@ -962,59 +673,88 @@
       if (hls) { hls.destroy(); hls = null; }
     }
 
-    async function claimSession(dni) {
+    async function claimSession(dni, nombre = "", apellido = "") {
       const cleanDni = String(dni || "").replace(/\D/g, "");
+      const cleanNombre = String(nombre || "").trim();
+      const cleanApellido = String(apellido || "").trim();
       if (!cleanDni) { showLock("Ingresá un DNI válido."); return; }
+
+      let reg = loadReg();
+      if (!reg || reg.dni !== cleanDni) {
+        reg = {
+          dni: cleanDni,
+          nombre: cleanNombre || "Usuario",
+          apellido: cleanApellido || "",
+          registeredAt: Date.now(),
+          paidUntil: ADMIN_DNIS.has(cleanDni) ? nextDueDay10().getTime() : null,
+          blocked: false
+        };
+      } else {
+        if (cleanNombre) reg.nombre = cleanNombre;
+        if (cleanApellido) reg.apellido = cleanApellido;
+      }
+      saveReg(reg);
       localStorage.setItem("vixi_dni", cleanDni);
+
+      const status = evaluateAccess(reg);
+      syncUserToAdmin(reg);
 
       if (ADMIN_DNIS.has(cleanDni)) {
         sessionToken = sessionToken || ("admin-" + deviceId);
         sessionStorage.setItem("vixi_session_token", sessionToken);
-        unlockApp();
-        fetch(`${AUTH_API}/claim`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ dni: cleanDni, deviceId })
-        }).catch(() => {});
+        unlockApp(status.label);
         startHeartbeat();
         return;
       }
 
+      if (!status.ok) { showLock(status.reason); return; }
+
       const r = await fetch(`${AUTH_API}/claim`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ dni: cleanDni, deviceId })
+        body: JSON.stringify({ dni: cleanDni, nombre: reg.nombre, apellido: reg.apellido, deviceId })
       }).catch(() => null);
       const data = r ? await r.json().catch(() => ({})) : {};
-      if (!r || !r.ok || !data.ok) {
-        showLock(data.error || "Ya está abierto en otro equipo.");
-        return;
+      if (r && r.ok && data.token) {
+        sessionToken = data.token;
+        sessionStorage.setItem("vixi_session_token", sessionToken);
       }
-      sessionToken = data.token;
-      sessionStorage.setItem("vixi_session_token", sessionToken);
-      unlockApp();
+      unlockApp(status.label);
       startHeartbeat();
     }
 
     function startHeartbeat() {
       clearInterval(heartbeatId);
-      heartbeatId = setInterval(async () => {
-        const dni = localStorage.getItem("vixi_dni") || "";
-        if (!dni || !sessionToken) return;
-        const r = await fetch(`${AUTH_API}/ping`, {
+      heartbeatId = setInterval(() => {
+        const reg = loadReg();
+        if (!reg || !reg.dni) return;
+        const status = evaluateAccess(reg);
+        if (!status.ok) { showLock(status.reason); return; }
+        fetch(`${AUTH_API}/ping`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ dni, deviceId, token: sessionToken })
-        }).catch(() => null);
-        if (ADMIN_DNIS.has(dni)) return;
-        if (!r || !r.ok) showLock("Sesión cerrada por otro equipo.");
+          body: JSON.stringify({ dni: reg.dni, deviceId, token: sessionToken })
+        }).catch(() => {});
       }, 25000);
     }
 
-    document.getElementById("dniEnterBtn").onclick = () => claimSession(document.getElementById("dniInput").value);
-    const savedDni = localStorage.getItem("vixi_dni");
-    if (savedDni) claimSession(savedDni);
-    else showLock("Ingresá tu DNI para vincular este equipo.");
+    document.getElementById("dniEnterBtn").onclick = () => claimSession(
+      document.getElementById("dniInput").value,
+      document.getElementById("nombreInput").value,
+      document.getElementById("apellidoInput").value
+    );
+
+    const savedReg = loadReg();
+    if (savedReg && savedReg.dni) {
+      document.getElementById("nombreInput").value = savedReg.nombre || "";
+      document.getElementById("apellidoInput").value = savedReg.apellido || "";
+      document.getElementById("dniInput").value = savedReg.dni || "";
+      const st = evaluateAccess(savedReg);
+      if (st.ok || ADMIN_DNIS.has(savedReg.dni)) claimSession(savedReg.dni, savedReg.nombre, savedReg.apellido);
+      else showLock(st.reason);
+    } else {
+      showLock("Completá Nombre, Apellido y DNI para activar tu prueba de 2 días.");
+    }
   </script>
 </body>
 </html>
