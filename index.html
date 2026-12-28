@@ -833,7 +833,6 @@
     });
 
     // --- ACCESO: EXCEPCIÓN TOTAL SOLO PARA 25003638 / REGISTRO Y VENCIMIENTO DÍA 10 PARA EL RESTO ---
-    const AUTH_API = "https://optiexpimacnbutxjyvc.supabase.co/functions/v1/session";
     const OWNER_DNI = "25003638";
     const TRIAL_MS = 2 * 24 * 60 * 60 * 1000;
     const REG_KEY = "vixi_user_reg_v1";
@@ -843,8 +842,25 @@
     })();
     let heartbeatId = null;
 
+    function normalizeDocKey(dni) {
+      return String(dni || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+    }
+
     function loadReg() { try { return JSON.parse(localStorage.getItem(REG_KEY) || "null"); } catch (_) { return null; } }
     function saveReg(obj) { try { localStorage.setItem(REG_KEY, JSON.stringify(obj)); } catch (_) {} }
+
+    async function fetchMemberCloud(dni) {
+      const key = normalizeDocKey(dni);
+      if (!key) return null;
+      try {
+        const res = await fetch(`${CATALOG_SB_URL}/rest/v1/vixi_members?doc_key=eq.${encodeURIComponent(key)}&select=*&limit=1`, {
+          headers: { apikey: CATALOG_SB_ANON, Authorization: `Bearer ${CATALOG_SB_ANON}` }
+        });
+        if (!res.ok) return null;
+        const rows = await res.json();
+        return Array.isArray(rows) && rows[0] ? rows[0] : null;
+      } catch (_) { return null; }
+    }
 
     function evaluateAccess(reg) {
       if (!reg || !reg.dni) return { ok: false, reason: "Completá Nombre, Apellido y DNI para activar tu prueba de 2 días." };
@@ -861,20 +877,39 @@
       return { ok: true, label: `Prueba 2 días: ~${restHs}h restantes` };
     }
 
-    function syncUserToAdmin(reg) {
-      if (reg.dni === OWNER_DNI) return;
-      fetch(`${AUTH_API}/claim`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          dni: reg.dni,
-          nombre: reg.nombre || "",
-          apellido: reg.apellido || "",
-          deviceId,
-          trialEndsAt: (reg.registeredAt || Date.now()) + TRIAL_MS,
-          dueDay: 10
-        })
-      }).catch(() => {});
+    async function syncUserToAdmin(reg) {
+      if (!reg || !reg.dni || reg.dni === OWNER_DNI) return;
+      const key = normalizeDocKey(reg.dni);
+      const fullName = `${reg.nombre || ""} ${reg.apellido || ""}`.trim() || "Usuario";
+      const trialEnd = (reg.registeredAt || Date.now()) + TRIAL_MS;
+
+      try {
+        const res = await fetch(`${CATALOG_SB_URL}/rest/v1/vixi_members?on_conflict=doc_key`, {
+          method: "POST",
+          headers: {
+            apikey: CATALOG_SB_ANON,
+            Authorization: `Bearer ${CATALOG_SB_ANON}`,
+            "Content-Type": "application/json",
+            Prefer: "resolution=merge-duplicates,return=representation"
+          },
+          body: JSON.stringify({
+            doc_key: key,
+            doc_raw: String(reg.dni),
+            full_name: fullName,
+            country: "AR",
+            trial_used: true,
+            valid_until: new Date(reg.paidUntil || trialEnd).toISOString(),
+            blocked: !!reg.blocked,
+            exception_access: false,
+            updated_at: new Date().toISOString()
+          })
+        });
+        if (!res.ok) {
+          console.warn("vixi_members sync error:", res.status, await res.text());
+        }
+      } catch (err) {
+        console.warn("vixi_members network error:", err);
+      }
     }
 
     function unlockApp(label) {
@@ -904,24 +939,34 @@
       const cleanNombre = String(nombre || "").trim();
       const cleanApellido = String(apellido || "").trim();
       let reg = loadReg();
+      const cloud = await fetchMemberCloud(cleanDni);
+
       if (!reg || reg.dni !== cleanDni) {
+        const cloudValidMs = cloud?.valid_until ? Date.parse(cloud.valid_until) : 0;
         reg = {
           dni: cleanDni,
-          nombre: cleanNombre || "Usuario",
+          nombre: cleanNombre || (cloud?.full_name ? cloud.full_name.split(" ")[0] : "Usuario"),
           apellido: cleanApellido || "",
-          registeredAt: Date.now(),
-          paidUntil: null,
-          blocked: false
+          registeredAt: cloudValidMs ? (cloudValidMs - TRIAL_MS) : Date.now(),
+          paidUntil: cloudValidMs || null,
+          blocked: !!cloud?.blocked
         };
       } else {
         if (cleanNombre) reg.nombre = cleanNombre;
         if (cleanApellido) reg.apellido = cleanApellido;
+        if (cloud) {
+          reg.blocked = !!cloud.blocked;
+          if (cloud.valid_until) {
+            const parsed = Date.parse(cloud.valid_until);
+            if (!Number.isNaN(parsed)) reg.paidUntil = parsed;
+          }
+        }
       }
       saveReg(reg);
       localStorage.setItem("vixi_dni", cleanDni);
 
+      await syncUserToAdmin(reg);
       const status = evaluateAccess(reg);
-      syncUserToAdmin(reg);
 
       if (!status.ok) { showLock(status.reason); return; }
 
@@ -931,16 +976,21 @@
 
     function startHeartbeat() {
       clearInterval(heartbeatId);
-      heartbeatId = setInterval(() => {
+      heartbeatId = setInterval(async () => {
         const reg = loadReg();
         if (!reg || !reg.dni || reg.dni === OWNER_DNI) return;
+        const cloud = await fetchMemberCloud(reg.dni);
+        if (cloud) {
+          reg.blocked = !!cloud.blocked;
+          if (cloud.valid_until) {
+            const parsed = Date.parse(cloud.valid_until);
+            if (!Number.isNaN(parsed)) reg.paidUntil = parsed;
+          }
+          saveReg(reg);
+        }
         const status = evaluateAccess(reg);
         if (!status.ok) { showLock(status.reason); return; }
-        fetch(`${AUTH_API}/ping`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ dni: reg.dni, deviceId })
-        }).catch(() => {});
+        document.getElementById("membershipBadge").textContent = status.label ? `• ${status.label}` : "";
       }, 25000);
     }
 
@@ -958,9 +1008,7 @@
       document.getElementById("nombreInput").value = savedReg.nombre || "";
       document.getElementById("apellidoInput").value = savedReg.apellido || "";
       document.getElementById("dniInput").value = savedReg.dni || "";
-      const st = evaluateAccess(savedReg);
-      if (st.ok) claimSession(savedReg.dni, savedReg.nombre, savedReg.apellido);
-      else showLock(st.reason);
+      claimSession(savedReg.dni, savedReg.nombre, savedReg.apellido);
     } else {
       showLock("Completá Nombre, Apellido y DNI para activar tu prueba de 2 días.");
     }
