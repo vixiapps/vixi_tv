@@ -12,7 +12,7 @@
     * { box-sizing: border-box; }
     body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #070d1a; color: #f8fafc; }
     .app { display: grid; grid-template-columns: 230px 1fr; min-height: 100vh; }
-    .app.theater aside, .app.theater .grid, .app.theater .filter-bar, .app.theater .ad-panel, .app.theater .support-footer, .app.theater .arcade-panel { display: none; }
+    .app.theater aside, .app.theater .grid, .app.theater .filter-bar, .app.theater .ad-panel, .app.theater .support-footer, .app.theater .arcade-panel, .app.theater #cineMp3Bar { display: none; }
     .app.theater { grid-template-columns: 1fr; }
     .app.tv-fullscreen aside,
     .app.tv-fullscreen .header,
@@ -21,6 +21,7 @@
     .app.tv-fullscreen .ad-panel,
     .app.tv-fullscreen .arcade-panel,
     .app.tv-fullscreen .support-footer,
+    .app.tv-fullscreen #cineMp3Bar,
     .app.tv-fullscreen main > .bar,
     .app.tv-fullscreen #streamStatus,
     .app.tv-fullscreen #tvCursor { display: none !important; }
@@ -70,7 +71,7 @@
     .video-wrap { position: relative; width: 100%; background: #000; border-radius: 12px; overflow: hidden; border: 1px solid #1e293b; }
     video, iframe { width: 100%; min-height: 360px; max-height: 64vh; display: block; border: 0; background: #000; }
     #camView { width: 100%; max-height: 64vh; object-fit: cover; display: none; }
-    #karaokeBar { display: none; background: #0a1224; border: 1px solid #38bdf8; border-radius: 12px; padding: 12px 14px; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+    #karaokeBar, #cineMp3Bar { display: none; background: #0a1224; border: 1px solid #38bdf8; border-radius: 12px; padding: 12px 14px; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
     #tvCursor { position: fixed; width: 22px; height: 22px; border-radius: 50%; border: 3px solid #38bdf8; background: rgba(245, 158, 11, 0.35); pointer-events: none; z-index: 99999; display: none; transform: translate(-50%, -50%); box-shadow: 0 0 12px #38bdf8; }
     .bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     input, select, .btn, .btn-link { padding: 8px 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; font-weight: 700; cursor: pointer; font-size: 0.9rem; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
@@ -158,7 +159,7 @@
       <button class="tab" data-cat="africa_oceania" type="button">🌐 África y Oceanía</button>
       <button class="tab" data-cat="mundo" type="button">🌐 Mundo (Todo)</button>
       <button class="tab" data-cat="news" type="button">📰 Noticias 24/7</button>
-      <button class="tab" data-cat="movies" type="button">🎬 Cine y Series</button>
+      <button class="tab" data-cat="movies" type="button">🎬 Cine y MP3</button>
       <button class="tab" data-cat="telenovelas" type="button">💃 Telenovelas</button>
       <button class="tab" data-cat="cartoons" type="button">🎨 Dibujos / Anime</button>
       <button class="tab" data-cat="docs" type="button">🌍 Documentales</button>
@@ -183,6 +184,23 @@
           <button id="fullscreenBtn" class="btn btn-gold" type="button">Pantalla completa</button>
         </div>
       </header>
+
+      <div id="cineMp3Bar">
+        <div>
+          <strong style="color:#38bdf8;">🎬 Cine y MP3</strong>
+          <div class="meta">Películas (MP4) y Música (MP3) publicadas desde tu panel.</div>
+        </div>
+        <div class="bar">
+          <select id="cineMp3Kind">
+            <option value="all">Todo (Películas y MP3)</option>
+            <option value="movie">🎬 Películas (MP4)</option>
+            <option value="audio">🎵 Música (MP3)</option>
+          </select>
+          <select id="cineMp3Folder">
+            <option value="">Todas las subcarpetas</option>
+          </select>
+        </div>
+      </div>
 
       <div id="karaokeBar">
         <div>
@@ -212,7 +230,7 @@
       <div id="streamStatus" class="meta"></div>
 
       <div class="bar filter-bar">
-        <input id="q" type="search" placeholder="Buscar canal, película, karaoke o país..." />
+        <input id="q" type="search" placeholder="Buscar canal, película, MP3, karaoke o país..." />
         <select id="country"><option value="">Todos</option></select>
         <span id="count" class="meta">0</span>
       </div>
@@ -345,11 +363,25 @@
       sports: [`${IPTV_BASE}/categories/sports.m3u`]
     };
 
+    const MOVIE_SUBFOLDERS = [
+      "Acción", "Aventura", "Ciencia ficción", "Terror", "Suspenso", "Drama",
+      "Comedia", "Romance", "Bélico", "Crimen / Policial", "Misterio", "Fantasía",
+      "Animación", "Documental", "Familia", "Western"
+    ];
+    const AUDIO_SUBFOLDERS = [
+      "Folclore argentino", "Cuarteto", "Cumbia argentina", "Cumbia colombiana",
+      "Bachata", "Tango", "Rock nacional", "Rock internacional", "Pop", "Clásica",
+      "Jazz / Blues", "Electrónica", "Reggaetón / Urbano", "Salsa", "Brasileros", "Románticos"
+    ];
+
+    const CATALOG_SB_URL = "https://optlexpimacnbutxjyvc.supabase.co";
+    const CATALOG_SB_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9wdGxleHBpbWFjbmJ1dHhqeXZjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgxNTQyNDQsImV4cCI6MjExMzczMDI0NH0.4UVE7LkHtwHN-766mHM6EZk7xz3iEEuSQi6TVEtIEto";
+
     const HISPANIC_MOVIES = [
-      { name: "Cine en Castellano — Clásicos Archive (ES/LAT)", country: "ESPAÑOL", url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4" },
-      { name: "Cine Independiente — Corto Abierto", country: "ESPAÑOL", url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4" },
-      { name: "Película Abierta — Big Buck Bunny HD", country: "CINE", url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" },
-      { name: "Película Corta — Elephants Dream", country: "CINE", url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4" }
+      { name: "Cine en Castellano — Clásicos Archive (ES/LAT)", country: "ESPAÑOL", url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4", kind: "movie", folder: "Ciencia ficción" },
+      { name: "Cine Independiente — Corto Abierto", country: "ESPAÑOL", url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4", kind: "movie", folder: "Fantasía" },
+      { name: "Película Abierta — Big Buck Bunny HD", country: "CINE", url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4", kind: "movie", folder: "Animación" },
+      { name: "Película Corta — Elephants Dream", country: "CINE", url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4", kind: "movie", folder: "Ciencia ficción" }
     ];
 
     const HISPANIC_CARTOONS = [
@@ -441,10 +473,11 @@
     };
 
     const video = document.getElementById("video"), embedFrame = document.getElementById("embedFrame"), camView = document.getElementById("camView"), audio = document.getElementById("audio");
-    const karaokeBar = document.getElementById("karaokeBar");
+    const karaokeBar = document.getElementById("karaokeBar"), cineMp3Bar = document.getElementById("cineMp3Bar");
+    const cineMp3Kind = document.getElementById("cineMp3Kind"), cineMp3Folder = document.getElementById("cineMp3Folder");
     const grid = document.getElementById("grid"), q = document.getElementById("q"), country = document.getElementById("country"), statusEl = document.getElementById("streamStatus");
     const arcadePanel = document.getElementById("arcadePanel"), gameStatus = document.getElementById("gameStatus");
-    let cat = "argentina", items = [], idx = -1, hls = null, camTimer = null, loopTimer = null, watchDog = null, activeObjectUrl = null;
+    let cat = "argentina", items = [], cineMp3Items = [], idx = -1, hls = null, camTimer = null, loopTimer = null, watchDog = null, activeObjectUrl = null;
 
     const isBrokenStream = u => !u || /pluto\.tv|plutotv|placeholder|offline|test\.m3u8|archive\.org\/download\/(night_of_the_living_dead|his_girl_friday|charade_1963|nosferatu_1922|Metropolis_1927|TheGeneral1926|popeye_sinbad_the_sailor)/i.test(u);
     const isStreamUrl = u => !isBrokenStream(u) && (/\.(m3u8|mp4|webm|mp3|aac|ogg)(\?|$)/i.test(u) || u.includes("/chunks.m3u8"));
@@ -472,10 +505,38 @@
       return arr.filter(x => { const k = favId(x); if (seen.has(k)) return false; seen.add(k); return true; });
     }
 
+    async function fetchSupabaseCatalog() {
+      try {
+        const res = await fetch(`${CATALOG_SB_URL}/rest/v1/catalogo?select=*&order=created_at.desc`, {
+          headers: { apikey: CATALOG_SB_ANON, Authorization: `Bearer ${CATALOG_SB_ANON}` }
+        });
+        if (!res.ok) return [];
+        const rows = await res.json();
+        if (!Array.isArray(rows)) return [];
+        return rows.map(r => ({
+          name: r.titulo || "Sin título",
+          country: r.carpeta || (r.tipo === "audio" ? "MP3" : "MP4"),
+          url: r.url,
+          audio: r.tipo === "audio",
+          kind: r.tipo === "audio" ? "audio" : "movie",
+          folder: r.carpeta || "General"
+        }));
+      } catch (_) { return []; }
+    }
+
+    function syncCineMp3Folders() {
+      const kind = cineMp3Kind.value;
+      const base = kind === "movie" ? MOVIE_SUBFOLDERS : kind === "audio" ? AUDIO_SUBFOLDERS : [...MOVIE_SUBFOLDERS, ...AUDIO_SUBFOLDERS];
+      const extra = [...new Set(cineMp3Items.filter(x => kind === "all" || x.kind === kind).map(x => x.folder).filter(Boolean))];
+      const all = [...new Set([...base, ...extra])];
+      cineMp3Folder.innerHTML = `<option value="">Todas las subcarpetas</option>` + all.map(f => `<option value="${f}">${f}</option>`).join("");
+    }
+
     async function loadCat(next) {
       cat = next; idx = -1;
       document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.cat === cat));
       karaokeBar.style.display = cat === "karaoke" ? "flex" : "none";
+      cineMp3Bar.style.display = cat === "movies" ? "flex" : "none";
       if (cat === "games") { grid.style.display = "none"; arcadePanel.style.display = "block"; document.getElementById("count").textContent = "16 juegos"; return; }
       clearInterval(loopTimer); grid.style.display = "grid"; arcadePanel.style.display = "none";
 
@@ -494,8 +555,14 @@
       } else {
         grid.innerHTML = "<div class='meta'>Cargando señales activas...</div>";
         if (cat === "movies") {
-          const rem = await fetchList(SOURCES.movies, "CINE/SERIE");
-          items = dedupe([...HISPANIC_MOVIES, ...rem.filter(x => !isNews(x.name) && !isDeadAntena(x.name))]);
+          const [cloudRows, rem] = await Promise.all([
+            fetchSupabaseCatalog(),
+            fetchList([`${IPTV_BASE}/categories/movies.m3u`, `${IPTV_BASE}/categories/series.m3u`], "CINE")
+          ]);
+          const fallbackMovies = rem.filter(x => !isNews(x.name) && !isDeadAntena(x.name)).map(x => ({ ...x, kind: "movie", folder: "Cine y Series" }));
+          cineMp3Items = dedupe([...cloudRows, ...HISPANIC_MOVIES, ...fallbackMovies]);
+          syncCineMp3Folders();
+          items = [...cineMp3Items];
         } else if (cat === "cartoons") {
           const rem = await fetchList(SOURCES.cartoons, "ANIME");
           items = dedupe([...HISPANIC_CARTOONS, ...rem.filter(x => !isNews(x.name))]);
@@ -504,8 +571,12 @@
           const d = r && r.ok ? await r.json() : [];
           items = dedupe(d.filter(s => s.url_resolved && !isBrokenStream(s.url_resolved)).map(s => ({ name: s.name, country: s.countrycode || "RAD", url: s.url_resolved, audio: true })));
         } else {
+          const extraCine = ["argentina", "hispanos", "latam", "america", "europe", "asia", "africa_oceania", "mundo"].includes(cat)
+            ? await fetchList([`${IPTV_BASE}/categories/movies.m3u`, `${IPTV_BASE}/categories/series.m3u`], "CINE")
+            : [];
           const rem = await fetchList(SOURCES[cat] || [], cat.toUpperCase());
-          items = dedupe(cat === "docs" ? rem.filter(x => !isNews(x.name)) : rem);
+          const merged = [...rem, ...extraCine.filter(x => !isNews(x.name) && !isDeadAntena(x.name))];
+          items = dedupe(cat === "docs" ? rem.filter(x => !isNews(x.name)) : merged);
         }
       }
 
@@ -521,7 +592,15 @@
 
     function filtered() {
       const s = q.value.trim().toLowerCase(), c = country.value;
-      return items.filter(x => (!s || x.name.toLowerCase().includes(s) || (x.country || "").toLowerCase().includes(s)) && (!c || x.country === c));
+      return items.filter(x => {
+        if (cat === "movies") {
+          const kind = cineMp3Kind.value;
+          const folder = cineMp3Folder.value;
+          if (kind !== "all" && x.kind !== kind) return false;
+          if (folder && x.folder !== folder) return false;
+        }
+        return (!s || x.name.toLowerCase().includes(s) || (x.country || "").toLowerCase().includes(s) || (x.folder || "").toLowerCase().includes(s)) && (!c || x.country === c);
+      });
     }
 
     function render() {
@@ -538,7 +617,8 @@
       grid.innerHTML = list.map((it, i) => {
         const starred = isFav(it);
         const delBtn = it.karaokeId ? `<button type="button" class="del-btn" title="Borrar pista" onclick="removeKaraokeItem(event, ${i})">🗑</button>` : "";
-        return `<div class="card ${i === idx ? "active" : ""}" tabindex="0" onclick="playAt(${i})"><div class="card-top"><strong>${it.name.replace(/</g,"<")}</strong><div class="card-actions">${delBtn}<button type="button" class="fav-btn ${starred ? "active" : ""}" title="Favorito" onclick="toggleFav(event, ${i})">${starred ? "★" : "☆"}</button></div></div><span class="meta">${it.country || "TV"}</span></div>`;
+        const subLbl = cat === "movies" && it.folder ? `${it.kind === "audio" ? "MP3" : "MP4"} · ${it.folder}` : (it.country || "TV");
+        return `<div class="card ${i === idx ? "active" : ""}" tabindex="0" onclick="playAt(${i})"><div class="card-top"><strong>${it.name.replace(/</g,"<")}</strong><div class="card-actions">${delBtn}<button type="button" class="fav-btn ${starred ? "active" : ""}" title="Favorito" onclick="toggleFav(event, ${i})">${starred ? "★" : "☆"}</button></div></div><span class="meta">${subLbl}</span></div>`;
       }).join("");
     }
 
@@ -622,6 +702,9 @@
       await loadCat("karaoke");
       statusEl.textContent = "Lista de karaoke limpiada.";
     };
+
+    cineMp3Kind.onchange = () => { syncCineMp3Folders(); idx = -1; render(); };
+    cineMp3Folder.onchange = () => { idx = -1; render(); };
 
     function toggleTvFullscreen() {
       const app = document.getElementById("appRoot"), wrap = document.getElementById("videoWrap");
