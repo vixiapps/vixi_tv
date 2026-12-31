@@ -9,7 +9,7 @@
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chess.js@0.10.3/chess.min.js"></script>
   <style>
-    * { box-sizing: border-box; }
+- { box-sizing: border-box; }
     body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #070d1a; color: #f8fafc; }
     .app { display: grid; grid-template-columns: 230px 1fr; min-height: 100vh; }
     .app.theater aside, .app.theater .grid, .app.theater .filter-bar, .app.theater .ad-panel, .app.theater .support-footer, .app.theater .arcade-panel, .app.theater #cineMp3Bar { display: none; }
@@ -65,7 +65,7 @@
     .tab:focus, .btn:focus, .card:focus { outline: 3px solid #f59e0b; outline-offset: 1px; }
     main { padding: 12px 16px 28px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
     .header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; background: #0a1224; border: 1px solid #1e293b; border-radius: 12px; padding: 10px 14px; }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 1.25rem; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 1.25rem; flex-wrap: wrap; }
     .logo { width: 54px; height: 54px; border-radius: 10px; background: #0b1630; border: 1.5px solid #38bdf8; overflow: hidden; display: grid; place-items: center; }
     .logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .video-wrap { position: relative; width: 100%; background: #000; border-radius: 12px; overflow: hidden; border: 1px solid #1e293b; }
@@ -122,6 +122,23 @@
     .kl-col { min-height: 110px; border: 1px dashed #334155; border-radius: 8px; padding: 6px; display: flex; flex-direction: column; gap: 5px; background: #070d1a; }
     .gate-overlay { display: flex; position: fixed; inset: 0; z-index: 999999; background: rgba(4, 9, 20, 0.96); backdrop-filter: blur(8px); color: #f8fafc; align-items: center; justify-content: center; padding: 20px; }
     .gate-card { max-width: 460px; width: 100%; background: #0a1224; border: 2px solid #38bdf8; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 20px 50px rgba(0,0,0,0.7); }
+
+    /* PANEL MEMBRESÍA */
+    .mem-overlay { display: none; position: fixed; inset: 0; z-index: 1000000; background: rgba(2, 6, 23, 0.92); padding: 14px; overflow-y: auto; }
+    .mem-overlay.open { display: block; }
+    .mem-modal { max-width: 520px; margin: 16px auto; background: #101b31; border: 1px solid rgba(148, 163, 184, 0.28); border-radius: 20px; padding: 18px; color: #f8fafc; box-shadow: 0 24px 60px rgba(0,0,0,0.65); }
+    .mem-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .mem-close { width: 38px; height: 38px; border-radius: 50%; background: rgba(239,68,68,0.2); border: 1px solid rgba(239,68,68,0.55); color: #fca5a5; font-size: 18px; font-weight: 900; cursor: pointer; flex-shrink: 0; }
+    .mem-box { background: #09101f; border: 1px solid rgba(56,189,248,0.3); border-radius: 13px; padding: 13px; margin-top: 10px; font-size: 14px; line-height: 1.5; }
+    .mem-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,0.07); }
+    .mem-row:last-of-type { border-bottom: none; }
+    .mem-val { word-break: break-all; }
+    .mem-copy { background: #162542; color: #7dd3fc; border: 1px solid rgba(56,189,248,0.45); border-radius: 8px; padding: 6px 12px; font-size: 12.5px; font-weight: 800; cursor: pointer; flex-shrink: 0; }
+    .mem-inp, .mem-sel { width: 100%; background: #09101f; border: 1px solid rgba(148,163,184,0.28); color: #f8fafc; border-radius: 10px; padding: 11px 12px; font-size: 14px; margin-top: 8px; }
+    .mem-btn-green { width: 100%; background: linear-gradient(180deg, #22c55e, #16a34a); color: #052e16; border: none; border-radius: 12px; padding: 13px; font-size: 15px; font-weight: 900; cursor: pointer; margin-top: 10px; }
+    .mem-btn-blue { width: 100%; background: linear-gradient(180deg, #3b82f6, #2563eb); color: #fff; border: none; border-radius: 12px; padding: 13px; font-size: 15px; font-weight: 900; cursor: pointer; margin-top: 10px; }
+    .mem-btn-top { background: #132038; color: #fde68a; border: 1px solid rgba(245,158,11,0.55); border-radius: 10px; padding: 7px 12px; font-size: 0.85rem; font-weight: 800; cursor: pointer; white-space: nowrap; }
+
     @media (max-width: 820px) { .app { grid-template-columns: 1fr; } aside { flex-direction: row; flex-wrap: wrap; } .tab { width: auto; flex: 1 1 135px; } .klondike-cols { grid-template-columns: repeat(2, 1fr); } }
   </style>
 </head>
@@ -143,6 +160,72 @@
       <input id="dniInput" type="text" inputmode="numeric" placeholder="DNI / Documento" style="padding:10px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#fff;" />
       <button id="dniEnterBtn" type="button" class="btn btn-primary" style="padding:11px;">OK — Registrar y activar 2 días</button>
       <div id="lockMsg" style="font-size:13px;color:#fbbf24;min-height:18px;"></div>
+    </div>
+  </div>
+
+  <!-- MODAL MEMBRESÍA VIXI TV -->
+  <div id="panelMembresiaVixiTv" class="mem-overlay" onclick="if(event.target===this) cerrarMembresiaTv()">
+    <div class="mem-modal">
+      <div class="mem-head">
+        <strong style="font-size:18px;">Membresía Vixi TV • Lemon & GrabrFi (USD)</strong>
+        <button type="button" class="mem-close" onclick="cerrarMembresiaTv()">✕</button>
+      </div>
+
+      <div class="mem-box">
+        <strong style="color:#4ade80;">✅ Prueba inicial (2 días gratis)</strong>
+        <div style="margin-top:4px; color:#e2e8f0;">
+          La membresía de <strong>Vixi TV</strong> es de <strong>$5.000 ARS/mes</strong> y se paga del <strong>1 al 10 de cada mes</strong>.
+        </div>
+        <div style="margin-top:6px; font-size:12.5px; color:#94a3b8;">
+          Sujeto a disponibilidad operativa y tracción de la plataforma; la administración puede ajustar la duración o el arancel mensual previa notificación.
+        </div>
+      </div>
+
+      <div class="mem-box">
+        <strong style="color:#38bdf8;">🇦🇷 Datos de cobro Argentina (Lemon):</strong>
+        <div class="mem-row"><span class="mem-val"><strong>$lemontag:</strong> norber2212</span><button type="button" class="mem-copy" onclick="copiarDatoTv('norber2212')">Copiar</button></div>
+        <div class="mem-row"><span class="mem-val"><strong>Alias:</strong> njv2026</span><button type="button" class="mem-copy" onclick="copiarDatoTv('njv2026')">Copiar</button></div>
+        <div class="mem-row"><span class="mem-val"><strong>CVU:</strong> 0000168300000015976372</span><button type="button" class="mem-copy" onclick="copiarDatoTv('0000168300000015976372')">Copiar</button></div>
+        <div style="margin-top:8px; font-size:13px; color:#cbd5e1;">
+          <strong>Monto:</strong> $5.000 ARS/mes (pago del 1 al 10 de cada mes, pasados los 2 días de prueba).<br />
+          <strong>Medios aceptados:</strong> Transferencia en pesos (o cambio de moneda local a ARS), dólares digitales o Bitcoin.
+        </div>
+      </div>
+
+      <div class="mem-box">
+        <strong style="color:#38bdf8;">🌎 Pagos Internacionales en Dólares (GrabrFi - USD):</strong>
+        <div style="color:#7dd3fc; font-weight:800; margin-top:8px;">Opción 1: USDT (Dólar digital - Red Polygon • Tarifa 0%)</div>
+        <div class="mem-row"><span class="mem-val"><strong>Red:</strong> Polygon (Mín. 2,00 US$)</span><button type="button" class="mem-copy" onclick="copiarDatoTv('Polygon')">Copiar</button></div>
+        <div class="mem-row"><span class="mem-val"><strong>Wallet USDT:</strong> 0x55c8d3f03304d6bbbdde62cdfe0e7667c84a0dee</span><button type="button" class="mem-copy" onclick="copiarDatoTv('0x55c8d3f03304d6bbbdde62cdfe0e7667c84a0dee')">Copiar</button></div>
+
+        <div style="color:#7dd3fc; font-weight:800; margin-top:10px;">Opción 2: Transferencia Bancaria USD (SWIFT Mundial / ACH EE. UU.)</div>
+        <div class="mem-row"><span class="mem-val"><strong>Beneficiario:</strong> NORBERTO JOSE VILLARREAL</span><button type="button" class="mem-copy" onclick="copiarDatoTv('NORBERTO JOSE VILLARREAL')">Copiar</button></div>
+        <div class="mem-row"><span class="mem-val"><strong>Account Number:</strong> 210701218425</span><button type="button" class="mem-copy" onclick="copiarDatoTv('210701218425')">Copiar</button></div>
+        <div class="mem-row"><span class="mem-val"><strong>SWIFT / BIC:</strong> LEADUS49</span><button type="button" class="mem-copy" onclick="copiarDatoTv('LEADUS49')">Copiar</button></div>
+        <div class="mem-row"><span class="mem-val"><strong>Routing (ABA):</strong> 101019644</span><button type="button" class="mem-copy" onclick="copiarDatoTv('101019644')">Copiar</button></div>
+        <div class="mem-row"><span class="mem-val"><strong>Banco:</strong> Lead Bank, 1801 Main Street, Kansas City, MO, 64108, US</span><button type="button" class="mem-copy" onclick="copiarDatoTv('Lead Bank, 1801 Main Street, Kansas City, MO, 64108, US')">Copiar</button></div>
+        <div class="mem-row"><span class="mem-val"><strong>Dirección titular:</strong> ANTARTIDA, Banda del rio salí, 4109, AR</span><button type="button" class="mem-copy" onclick="copiarDatoTv('ANTARTIDA, Banda del rio salí, 4109, AR')">Copiar</button></div>
+        <div style="margin-top:6px; font-size:12px; color:#94a3b8;">
+          Moneda admitida: <strong>USD</strong> (sin IBAN; usar Account Number). Comisiones bancarias del emisor a cargo del remitente.
+        </div>
+      </div>
+
+      <div style="margin-top:12px;">
+        <div style="font-size:13px; color:#cbd5e1; font-weight:700;">Medio de pago utilizado:</div>
+        <select id="selMedioPagoTv" class="mem-sel">
+          <option value="lemon">Transferencia en pesos / Cambio a ARS (Lemon CVU / Alias)</option>
+          <option value="usdt">USDT (Red Polygon)</option>
+          <option value="usd">Transferencia Bancaria USD (SWIFT / ACH)</option>
+        </select>
+        <input id="inpComprobanteTv" type="text" class="mem-inp" placeholder="N° de operación, hash o detalle de transferencia" />
+        <button type="button" class="mem-btn-green" onclick="informarPagoTv()">Informar pago de $5.000 ARS</button>
+      </div>
+
+      <div style="margin-top:12px; font-size:12.5px; color:#94a3b8; line-height:1.45;">
+        <strong style="color:#cbd5e1;">Control administrador (Norberto):</strong> si ya verificaste el ingreso en Lemon o GrabrFi, desbloqueá al usuario y marcá el mes como pagado.
+      </div>
+      <button type="button" class="mem-btn-blue" onclick="confirmarCobroTv()">Confirmar cobro recibido y desbloquear</button>
+      <div id="memMsgTv" style="margin-top:8px; font-size:13px; color:#fde68a; min-height:18px;"></div>
     </div>
   </div>
 
@@ -176,6 +259,7 @@
             <img src="./logo.jpeg" alt="Vixi TV" onerror="this.style.display='none';" />
           </div>
           <span>VIXI <span style="color:#38bdf8;">TV</span></span>
+          <button id="btnMembresiaTv" type="button" class="mem-btn-top" onclick="abrirMembresiaTv()">💳 Membresía</button>
         </div>
         <div class="bar">
           <a id="apkDownloadBtn" href="https://github.com/vixiapps/vixi_tv/releases/download/v1.0/vixi-tv.apk" download="vixi-tv.apk" class="btn-link btn-apk">⬇️ Descargar APK</a>
@@ -344,6 +428,51 @@
   </div>
 
   <script>
+    function abrirMembresiaTv() {
+      document.getElementById("panelMembresiaVixiTv").classList.add("open");
+      document.getElementById("memMsgTv").textContent = "";
+    }
+    function cerrarMembresiaTv() {
+      document.getElementById("panelMembresiaVixiTv").classList.remove("open");
+    }
+    function copiarDatoTv(txt) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => {
+          document.getElementById("memMsgTv").textContent = "Copiado: " + txt;
+        }).catch(() => { alert("Copiá este dato: " + txt); });
+      } else {
+        alert("Copiá este dato: " + txt);
+      }
+    }
+    function informarPagoTv() {
+      const comp = (document.getElementById("inpComprobanteTv").value || "").trim();
+      const medio = document.getElementById("selMedioPagoTv").value;
+      if (!comp) {
+        document.getElementById("memMsgTv").textContent = "Ingresá el N° de operación, hash o detalle de transferencia.";
+        return;
+      }
+      try {
+        localStorage.setItem("vixi_tv_ultimo_comprobante", JSON.stringify({ medio, comprobante: comp, fecha: new Date().toISOString(), monto: 5000 }));
+      } catch (_) {}
+      document.getElementById("inpComprobanteTv").value = "";
+      document.getElementById("memMsgTv").textContent = "Pago de $5.000 ARS informado. Cuando el administrador verifique el ingreso, se desbloqueará tu cuenta.";
+    }
+    function confirmarCobroTv() {
+      const reg = (typeof loadReg === "function") ? loadReg() : null;
+      if (reg && reg.dni) {
+        const d = new Date();
+        d.setMonth(d.getMonth() + 1);
+        d.setDate(10);
+        reg.blocked = false;
+        reg.paidUntil = d.getTime();
+        if (typeof saveReg === "function") saveReg(reg);
+        if (typeof syncUserToAdmin === "function") syncUserToAdmin(reg);
+        if (typeof unlockApp === "function") unlockApp("Membresía activa hasta " + d.toLocaleDateString("es-AR"));
+      }
+      document.getElementById("memMsgTv").textContent = "Cobro confirmado y usuario desbloqueado.";
+      setTimeout(cerrarMembresiaTv, 800);
+    }
+
     const APK_URL = "https://github.com/vixiapps/vixi_tv/releases/download/v1.0/vixi-tv.apk";
     const IPTV_BASE = "https://iptv-org.github.io/iptv";
     const SOURCES = {
